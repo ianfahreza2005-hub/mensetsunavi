@@ -323,21 +323,16 @@
   /* ------------------------------------------------------------ pre-test & post-test */
   var testAns = { pre: [], post: [] };
   function cleanStem(t) { return String(t).split('\nTranskrip')[0].replace(/\s*\((Arti|Romaji)[^)]*(ditampilkan|menguji)[^)]*\)/g, ''); }
-  /* petunjuk tes: berapa soal dari tiap bab, sebagai rak mini berisi sampul bergaya buku di rak 3D (rak.html paintCover):
-     warna bab, seigaiha, cincin, kanji, label bab, dan jumlah soal di kaki sampul. Judul di bawah papan. Datar (2D), tanpa efek 3D.
-     Judul kartu ditandai stabilo dan diberi satu kalimat penjelasan. */
+  /* petunjuk tes: berapa soal dari tiap bab, dalam warna bab. Lencana tiap baris berupa sampul buku mini bergaya rak 3D
+     (rak.html paintCover: warna bab, seigaiha, cincin, kanji Mincho krem). Judul kartu ditandai stabilo + satu kalimat penjelasan. */
   function cakupan(Q, jenis) {
     var n = {}; Q.forEach(function (q) { n[q.bab] = (n[q.bab] || 0) + 1; });
-    var buku = D.bab.map(function (b, i) {
-      var k = b.kj.length, kj = k === 4 ? esc(b.kj.slice(0, 2)) + '<br>' + esc(b.kj.slice(2)) : esc(b.kj), jml = (n[b.no] || 0) + ' soal';
-      return '<div class="ck-buku" role="listitem" style="--c:' + b.col + ';--i:' + i + '"><div class="ck-jilid" aria-hidden="true">' +
-        '<span class="ck-sampul"><span class="ck-cincin"></span><small>' + esc(b.label) + '</small><b class="ck-kj" data-n="' + k + '">' + kj + '</b><em>' + jml + '</em></span>' +
-        '</div><span class="ck-t"><b>' + esc(b.title) + '</b><span class="ck-sr">' + esc(b.label) + ', ' + jml + '</span></span></div>';
-    });
     return '<div class="card cakup"><h3 class="sec-h ck-judul"><span>Yang diukur</span></h3>' +
-      '<p class="ck-ket">' + jenis + ' ini berisi <b>' + Q.length + ' soal</b> dari ' + D.bab.length + ' bab. Label di tiap buku menunjukkan jumlah soal dari bab itu.</p>' +
-      '<div class="ck-rak" role="list">' +
-      '<div class="ck-tingkat">' + buku.slice(0, 3).join('') + '</div><div class="ck-tingkat">' + buku.slice(3).join('') + '</div></div></div>';
+      '<p class="ck-ket">' + jenis + ' ini berisi <b>' + Q.length + ' soal</b> dari ' + D.bab.length + ' bab berikut.</p><div class="ck-grid">' + D.bab.map(function (b) {
+        var k = b.kj.length, kj = k === 4 ? esc(b.kj.slice(0, 2)) + '<br>' + esc(b.kj.slice(2)) : esc(b.kj);
+        return '<div class="ck-bab" style="--c:' + b.col + ';--cl:' + b.colL + '"><span class="ck-sampul" aria-hidden="true"><span class="ck-cincin"></span><b class="ck-kj" data-n="' + k + '">' + kj + '</b></span>' +
+          '<span class="ck-t"><small>' + esc(b.label) + '</small><b>' + esc(b.title) + '</b></span><em>' + (n[b.no] || 0) + ' soal</em></div>';
+      }).join('') + '</div></div>';
   }
   /* Layar soal (kuis bab, pre/post-test) di laptop: panel soal berwarna di kiri, pilihan + umpan balik di kanan.
      Bagian Jepang 「…」 memakai huruf Jepang; keterangan dalam kurung (romaji/arti) ditulis lebih ringan. */

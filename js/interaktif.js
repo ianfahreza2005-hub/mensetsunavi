@@ -77,7 +77,13 @@
     return '<p>' + md(p) + '</p>';
   }
   function blocksFor(code, list) {
-    return groups(list).map(function (g) { return g.li ? staticLi(g.li) : g.table ? staticTable(g.table) : para(code, g.i, g.p); }).join('');
+    return gabungKotak(groups(list).map(function (g) { return g.li ? staticLi(g.li) : g.table ? staticTable(g.table) : para(code, g.i, g.p); }).join(''));
+  }
+  /* naskah 'Kotak "Hindari":' tanpa isi yang langsung diikuti daftar (B5-11): daftarnya masuk ke dalam kotak, bukan kotak kosong + daftar terpisah */
+  function gabungKotak(h) {
+    return h.replace(/<aside class="callout (\w+)"><b class="ct">([^<]*)<\/b><p><\/p><\/aside>(<ul class="items">[\s\S]*?<\/ul>)/g, function (_, k, t, ul) {
+      return '<aside class="callout ' + k + '"><b class="ct">' + t + '</b>' + ul.replace('<ul class="items">', '<ul class="ct-li">') + '</aside>';
+    });
   }
   function staticLi(items) {
     return '<ul class="items">' + items.map(function (b) {
@@ -108,11 +114,17 @@
   /* ---------------------------------------------------- widget */
   var W = {};
 
+  /* susunan kartu buka di kolom isi yang lebar: ≥3 kartu berlabel pendek → tiga kolom, ≥4 kartu → dua kolom, sisanya satu kolom */
+  function kolomKartu(cards) {
+    var maks = Math.max.apply(null, cards.map(function (c) { return plain(c.label).length; }));
+    return cards.length >= 3 && maks <= 34 ? ' ix-grid ix-grid3' : cards.length >= 4 ? ' ix-grid' : '';
+  }
   /* T03/T06/T08: kartu yang dibuka satu per satu */
   W.open = function (cards, hint) {
     return {
-      html: '<div class="ix-open" role="list">' + cards.map(function (c, i) {
-        return '<div class="ix-card" role="listitem"><button class="ix-head" aria-expanded="false" data-i="' + i + '"><span class="ix-n">' + (i + 1) + '</span><span class="ix-l">' + md(c.label) + '</span><span class="ix-ck" aria-hidden="true"></span></button><div class="ix-lipat"><div class="ix-body">' + c.body + '</div></div></div>';
+      html: '<div class="ix-open' + kolomKartu(cards) + '" role="list">' + cards.map(function (c, i) {
+        var lab = String(c.label).replace(new RegExp('^' + (i + 1) + '[.)]\\s+'), '');   /* "1. Masuk ruangan" di kartu bernomor 1: nomor tidak diulang */
+        return '<div class="ix-card" role="listitem"><button class="ix-head" aria-expanded="false" data-i="' + i + '"><span class="ix-n">' + (i + 1) + '</span><span class="ix-l">' + md(lab) + '</span><span class="ix-ck" aria-hidden="true"></span></button><div class="ix-lipat"><div class="ix-body">' + c.body + '</div></div></div>';
       }).join('') + '</div><p class="ix-hint">' + esc(hint || 'Ketuk setiap kartu untuk membukanya.') + ' <span class="ix-count"></span></p>',
       bind: function (el, done) {
         var seen = {}, n = cards.length, cnt = el.querySelector('.ix-count');
@@ -141,23 +153,27 @@
     });
   }
 
-  /* T05/T15: kartu ungkapan dengan suara, Romaji dan Arti */
-  W.phrase = function (t) {
+  /* T05/T15: kartu ungkapan dengan suara, Romaji dan Arti. Ungkapan pendek tersusun dua kolom; sangat pendek tiga kolom
+     (daftar panjang seperti usia: empat).
+     o.lepas: isi tambahan (pop-up naskah) yang tidak wajib didengar semua dan tanpa tombol Romaji/Arti sendiri. */
+  W.phrase = function (t, o) {
+    o = o || {};
     var jp = -1, ro = hdr(t, /cara baca|romaji/i), ar = hdr(t, /^arti|pasangan/i);
     for (var c = 0; c < t[0].length; c++) { if (c !== ro && t.slice(1).some(function (r) { return CJK.test(r[c]); })) { jp = c; break; } }
     var rest = t[0].map(function (_, i) { return i; }).filter(function (i) { return i !== jp && i !== ro && i !== ar; });
-    var rows = t.slice(1);
+    var rows = t.slice(1), rata = rows.reduce(function (a, r) { return a + plain(r[jp]).length; }, 0) / Math.max(1, rows.length);
+    var kolom = rows.length < 3 ? '' : rata <= 8 ? (rows.length >= 7 ? ' ix-grid ix-g4' : ' ix-grid ix-g3') : rata <= 40 ? ' ix-grid' : '';
     return {
-      html: '<div class="ix-phr"><div class="ix-tog"><button class="btn soft on" data-t="ro" aria-pressed="true">Romaji</button><button class="btn soft on" data-t="ar" aria-pressed="true">Arti</button></div>' +
+      html: '<div class="ix-phr' + kolom + '">' + (o.lepas ? '' : '<div class="ix-tog"><button class="btn soft on" data-t="ro" aria-pressed="true">Romaji</button><button class="btn soft on" data-t="ar" aria-pressed="true">Arti</button></div>') +
         rows.map(function (r, i) {
           return '<div class="ix-pc" data-i="' + i + '">' +
             (rest.length ? '<div class="ix-meta">' + rest.map(function (c) { return r[c] ? '<span>' + md(r[c]) + '</span>' : ''; }).join('') + '</div>' : '') +
             '<div class="ix-jrow"><span class="jp ix-j">' + md(r[jp]) + '</span><button class="ix-sp" aria-label="Dengarkan ungkapan" data-i="' + i + '">' + SPK + '</button></div>' +
             (ro >= 0 ? '<div class="ix-ro">' + md(r[ro]) + '</div>' : '') + (ar >= 0 ? '<div class="ix-ar">' + md(r[ar]) + '</div>' : '') + '</div>';
-        }).join('') + '<p class="ix-hint">Dengarkan setiap ungkapan, lalu tirukan. Matikan Romaji atau Arti untuk menguji diri. <span class="ix-count"></span></p></div>',
+        }).join('') + '<p class="ix-hint">' + (o.lepas ? 'Ketuk tombol suara untuk mendengar.' : 'Dengarkan setiap ungkapan, lalu tirukan. Matikan Romaji atau Arti untuk menguji diri.') + ' <span class="ix-count"></span></p></div>',
       bind: function (el, done) {
         var heard = {}, cnt = el.querySelector('.ix-count');
-        function upd() { var k = Object.keys(heard).length; cnt.textContent = k + '/' + rows.length; if (k === rows.length) done(); }
+        function upd() { var k = Object.keys(heard).length; cnt.textContent = o.lepas ? '' : k + '/' + rows.length; if (k === rows.length || o.lepas) done(); }
         el.querySelectorAll('.ix-sp').forEach(function (b) {
           b.addEventListener('click', function () {
             var r = rows[+b.dataset.i]; if (!sayJa(r[jp])) toast2(el, 'Suara Jepang belum tersedia di perangkat ini.');
@@ -183,8 +199,10 @@
     var cats = []; rows.forEach(function (r) { if (cats.indexOf(r[ja]) < 0) cats.push(r[ja]); });
     var many = cats.length > 4;
     var order = shuffle(rows.map(function (_, i) { return i; }));
+    /* banyak kartu dengan tombol pendek (報告/連絡/相談, Siap/Belum siap): tiga kolom */
+    var tiga = rows.length >= 6 && !many && cats.every(function (c) { return plain(c).length <= 12; });
     return {
-      html: '<div class="ix-sort">' + order.map(function (i) {
+      html: '<div class="ix-sort' + (tiga ? ' ix-sort3' : '') + '">' + order.map(function (i) {
         var r = rows[i], opts = many ? shuffle([r[ja]].concat(shuffle(cats.filter(function (c) { return c !== r[ja]; })).slice(0, 2))) : cats;
         return '<div class="ix-sc" data-i="' + i + '"><p class="ix-q">' + md(r[0]) + '</p><div class="ix-opts">' + opts.map(function (c) { return '<button class="ix-o" data-v="' + esc(c) + '">' + md(c) + '</button>'; }).join('') + '</div><p class="ix-fb" hidden></p></div>';
       }).join('') + '<p class="ix-hint">Pilih jawaban untuk setiap kartu. <span class="ix-count"></span></p></div>',
@@ -638,6 +656,68 @@
   };
 
   /* T11 tahap A: urutkan langkah */
+  /* T06 Bagian B (B5-08): latihan dengar. Satu pertanyaan sekali waktu: putar suaranya, pilih topiknya. Teks pertanyaan
+     (Jepang · romaji · arti) baru tampil setelah jawaban tepat, sesuai naskah "teks disembunyikan". Pilihan topik diambil
+     dari paragraf naskah sebelum tabel (sembilan kartu); bila tidak ada, dari kolom Topik. */
+  W.dengarTopik = function (t, topik) {
+    var au = hdr(t, /audio/i), tp = hdr(t, /^topik/i), rows = shuffle(t.slice(1)), n = rows.length;
+    var sama = function (a, b) { return plain(a).trim().toLowerCase() === plain(b).trim().toLowerCase(); };
+    var opsi = (topik && topik.length >= 3 && rows.every(function (r) { return topik.some(function (x) { return sama(x, r[tp]); }); })) ? topik : rows.map(function (r) { return r[tp]; });
+    var bagi = rows.map(function (r) { return pecahJp(r[au]) || { jp: r[au], ro: '', ar: '' }; });
+    return {
+      html: '<div class="dt"><div class="dt-atas"><span class="dt-no">Pertanyaan <b>1</b> dari ' + n + '</span><span class="dt-titik">' + rows.map(function (_, i) { return '<i' + (i ? '' : ' class="now"') + '></i>'; }).join('') + '</span></div>' +
+        '<div class="dt-panggung"><button class="dt-main" aria-label="Putar pertanyaan">' + SPK + '</button><div class="dt-teks"><p class="dt-ajak">Putar pertanyaannya, lalu pilih topiknya.</p></div></div>' +
+        '<div class="ix-opts dt-opsi">' + opsi.map(function (x) { return '<button class="ix-o" data-v="' + esc(plain(x)) + '">' + md(cap(String(x).trim())) + '</button>'; }).join('') + '</div>' +
+        '<p class="ix-fb" hidden></p><div class="dt-bar"><button class="btn soft dt-lanjut" hidden>Pertanyaan berikutnya</button></div>' +
+        '<p class="ix-hint">Teks pertanyaan muncul setelah kamu memilih topik yang tepat. <span class="ix-count"></span></p></div>',
+      bind: function (el, done) {
+        var at = 0, ok = 0, beres = false, no = el.querySelector('.dt-no b'), titik = el.querySelectorAll('.dt-titik i'), teks = el.querySelector('.dt-teks'),
+          fb = el.querySelector('.ix-fb'), lanjut = el.querySelector('.dt-lanjut'), cnt = el.querySelector('.ix-count'), main = el.querySelector('.dt-main');
+        function putar() {
+          main.classList.remove('on'); void main.offsetWidth; main.classList.add('on');
+          if (!sayJa(plain(bagi[at].jp).replace(/[「」]/g, ''), 0.9, function () { main.classList.remove('on'); })) {
+            main.classList.remove('on');
+            teks.innerHTML = '<p class="dt-ajak"><b>Suara Jepang belum tersedia di perangkat ini.</b> Baca pertanyaannya:</p><p class="jp dt-jp">' + md(bagi[at].jp) + '</p>';
+          }
+        }
+        function tampil() {
+          no.textContent = at + 1; fb.hidden = true; lanjut.hidden = true; beres = false;
+          titik.forEach(function (x, i) { x.className = i < at ? 'ok' : i === at ? 'now' : ''; });
+          teks.innerHTML = '<p class="dt-ajak">Putar pertanyaannya, lalu pilih topiknya.</p>';
+          el.querySelectorAll('.dt-opsi .ix-o').forEach(function (b) { b.disabled = false; b.classList.remove('good', 'bad'); });
+          cnt.textContent = ok + '/' + n + ' tepat';
+        }
+        main.addEventListener('click', putar);
+        el.querySelectorAll('.dt-opsi .ix-o').forEach(function (b) {
+          b.addEventListener('click', function () {
+            if (beres) return;
+            var r = rows[at], q = bagi[at];
+            if (sama(b.dataset.v, r[tp])) {
+              beres = true; ok++; b.classList.add('good');
+              el.querySelectorAll('.dt-opsi .ix-o').forEach(function (x) { x.disabled = true; });
+              teks.innerHTML = '<p class="jp dt-jp">' + md(q.jp) + '</p>' + (q.ro ? '<div class="ix-ro">' + md(q.ro) + '</div>' : '') + (q.ar ? '<div class="ix-ar">“' + md(q.ar) + '”</div>' : '');
+              fb.hidden = false; fb.className = 'ix-fb good'; fb.innerHTML = '<b>Tepat.</b> Topiknya: ' + md(cap(String(r[tp]).trim())) + '.';
+              cnt.textContent = ok + '/' + n + ' tepat';
+              titik[at].className = 'ok';
+              if (at < n - 1) lanjut.hidden = false; else { lanjut.hidden = true; done(); }
+            } else {
+              b.classList.add('bad'); b.disabled = true;
+              fb.hidden = false; fb.className = 'ix-fb bad'; fb.innerHTML = '<b>Belum tepat.</b> Dengarkan sekali lagi, lalu pilih topik lain.';
+              b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+            }
+          });
+        });
+        lanjut.addEventListener('click', function () { if (at < n - 1) { at++; tampil(); putar(); } });
+        tampil();
+      }
+    };
+  };
+  /* daftar topik dari paragraf naskah: "... dari sembilan kartu: a · b · c." */
+  function topikDari(p) {
+    var m = /:\s*([^:]+·[^:]+)$/.exec(plain(p || '')); if (!m) return null;
+    return m[1].split('·').map(function (x) { return x.replace(/[.;]\s*$/, '').trim(); }).filter(Boolean);
+  }
+
   W.order = function (steps) {
     var ord = shuffle(steps.map(function (_, i) { return i; }));
     return {
@@ -948,7 +1028,7 @@
     }
     function add(w) { var id = ws.length; ws.push(w); parts.push('<div class="ix" data-w="' + id + '">' + w.html + '</div>'); }
 
-    var choiceAt = -1, choiceLabels = null, vsAt = -1, vidBuka = false;
+    var choiceAt = -1, choiceLabels = null, vsAt = -1, vidBuka = false, bagian = [], RX_BAG = /^\*\*(Bagian|Tahap)\s+([A-Z])\b[^*]*\*\*/;
     /* B4-02: dua kandidat ber-durasi + "Pertanyaan 1 … Pertanyaan 2 …" → layar terbelah dengan suara (W.vsDengar) */
     var dg = tpl === 'T02' ? dengarCfg(gs) : null;
     /* komik kasus: ≥2 pasangan "Kasus N (tempat): …" + tabel Pilihan|Hasil → satu panggung bertab (W.kasus) */
@@ -961,8 +1041,17 @@
       if (g.p && /^Panel penutup:/i.test(g.p)) { var pm = /"([^"]+)"/.exec(g.p); penutup = pm ? pm[1] : null; if (kasus.length >= 2) pakai[gi] = 1; }
     });
     if (kasus.length < 2) { pakai = {}; kasus = []; }
+    /* paragraf naskah 'Pop-up "Judul" (dibuka lewat tombol ...)' + tabel → tombol buka-tutup berisi tabel itu (tidak wajib) */
+    var pop = {}, RX_POP = /^Pop-up\s+"([^"]+)"/i;
+    gs.forEach(function (g, gi) { var nx = gs[gi + 1]; if (g.p && RX_POP.test(g.p) && nx && nx.table) pop[gi] = RX_POP.exec(g.p)[1]; });
     gs.forEach(function (g, gi) {
       if (pakai[gi]) { if (kasus.length && gi === kasus[0].at) add(W.kasus(kasus, penutup)); return; }
+      if (pop[gi] != null) return;
+      if (g.table && pop[gi - 1] != null) {
+        var wp = W.phrase(g.table, { lepas: true }), idp = ws.length; ws.push(wp);
+        parts.push('<details class="ix-pop"><summary><span>' + md(pop[gi - 1]) + '</span><small>Buka</small></summary><div class="ix" data-w="' + idp + '">' + wp.html + '</div></details>');
+        return;
+      }
       if (dg && gi === dg.liAt) return add(W.vsDengar(dg));
       if (dg && gi === dg.pAt) return;
       if (g.table) {
@@ -971,6 +1060,7 @@
         if (tpl === 'T09' && /sudut/i.test(h)) return add(W.ojigi(t));
         if (/pengecoh/i.test(h)) return add(W.fill(t));
         if (/^pilihan\|hasil/i.test(h)) return add(W.cases(t));
+        if (hdr(t, /audio/i) >= 0 && hdr(t, /^topik/i) >= 0) return add(W.dengarTopik(t, topikDari(gi > 0 && gs[gi - 1].p)));
         if (/\|tepat\|kurang tepat\|salah|jawaban jujur/i.test(h)) return add(W.pick(t));
         if (hdr(t, /^jawaban$/i) >= 0 && hdr(t, /umpan balik/i) >= 0) return add(W.sort(t));
         if (hdr(t, /cara baca|romaji/i) >= 0 && t.slice(1).some(function (r) { return r.some(function (c) { return CJK.test(c); }); })) return add(W.phrase(t));
@@ -985,6 +1075,7 @@
         if (/^T0[3678]$|^T16$/.test(tpl)) {
           var lc = [0]; if (t[0].length >= 4 && t.slice(1).every(function (r) { return String(r[1]).length < 40; })) lc = [0, 1];
           if (/pertanyaan/i.test(t[0][1]) && /^no$/i.test(t[0][0])) lc = [1];
+          if (t[0].length >= 2 && t.slice(1).every(function (r) { return /^\d+$/.test(String(r[0]).trim()); })) lc = [1];   /* kolom pertama hanya nomor: nomor sudah tampil di lencana kartu */
           return add(W.open(tableCards(t, lc), tpl === 'T08' ? 'Ketuk setiap titik untuk melihat kesalahannya.' : null));
         }
         return parts.push(staticTable(t));
@@ -1011,7 +1102,15 @@
         return;
       }
       var ref = tpl === 'T11' && /urutkan/i.test(g.p) && /\((B\d-\d\d)\)/.exec(g.p);
-      parts.push(para(code, g.i, g.p));
+      /* paragraf "**Bagian A, …**" / "**Tahap B, …**": awal satu bagian slide (nanti jadi tab). Judul tab dari teks tebal setelah koma;
+         di dalam tab, awalan tebal itu tidak diulang. */
+      var mb = RX_BAG.exec(g.p);
+      if (mb && tpl !== 'T02') {
+        var tampil = para(code, g.i, g.p), tb = /^<p><b>([^<]*)<\/b>\s*/.exec(tampil), jud = tb ? tb[1].split(',').slice(1).join(',').replace(/[:.\s]+$/, '').trim() : '';
+        bagian.push({ jenis: mb[1], huruf: mb[2], judul: jud ? cap(jud) : '', at: parts.length });
+        if (tb) { tampil = tampil.slice(tb[0].length); tampil = '<p>' + tampil.charAt(0).toUpperCase() + tampil.slice(1); }
+        parts.push(tampil);
+      } else parts.push(para(code, g.i, g.p));
       if (ref && D.slides[ref[1]]) {
         var steps = D.slides[ref[1]].screen.filter(function (b) { return b.li != null && (b.lvl || 0) === 0; }).map(function (b) { return b.li; });
         if (steps.length >= 3) add(W.order(steps));
@@ -1033,14 +1132,48 @@
     if (tpl === 'T09' && !ws.length) return null;
     if (/Kepercayaan/.test((s.screen[0] || {}).p || '')) parts.unshift('<div class="ix-trust" aria-label="Indikator kepercayaan"><span>信頼 Kepercayaan</span><b><i data-v="50" style="transform:scaleX(.5)"></i></b></div>');
     if (!ws.length) return null;
+    /* dua bagian atau lebih (B3-12 Tahap A/B, B5-08 Bagian A/B): satu tab per bagian, jadi satu layar per bagian.
+       Semua widget tetap ada di halaman (tab lain hanya disembunyikan), jadi syarat selesai slide tidak berubah. */
+    if (bagian.length >= 2 && !vidBuka && choiceAt === -1) {
+      var awal = parts.slice(0, bagian[0].at).join('');
+      var panel = bagian.map(function (bg, bi) {
+        var isi = parts.slice(bg.at, bi + 1 < bagian.length ? bagian[bi + 1].at : parts.length).join('');
+        var nx = bagian[bi + 1];
+        return '<div class="ix-tp" role="tabpanel" id="tp-' + code + '-' + bi + '" data-t="' + bi + '"' + (bi ? ' hidden' : '') + '>' + isi +
+          (nx ? '<div class="ix-tp-bar"><button class="btn soft ix-tp-lanjut" data-ke="' + (bi + 1) + '">' + esc(nx.jenis + ' ' + nx.huruf) + (nx.judul ? ': ' + esc(nx.judul) : '') + ' ' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div>' : '') + '</div>';
+      }).join('');
+      parts = [awal + '<div class="ix-tabs" role="tablist">' + bagian.map(function (bg, bi) {
+        return '<button class="ix-tab' + (bi ? '' : ' on') + '" role="tab" aria-selected="' + (bi ? 'false' : 'true') + '" aria-controls="tp-' + code + '-' + bi + '" data-t="' + bi + '">' +
+          '<b>' + esc(bg.huruf) + '</b><span><small>' + esc(bg.jenis + ' ' + bg.huruf) + '</small>' + esc(bg.judul || bg.jenis + ' ' + bg.huruf) + '</span><i class="ix-tab-ok" aria-hidden="true"></i></button>';
+      }).join('') + '</div>' + panel];
+    }
     return {
-      html: parts.join(''),
+      html: gabungKotak(parts.join('')),
       gated: true,
       bind: function (root, onDone) {
         var left = ws.length, fired = {};
+        function bukaTab(i) {
+          root.querySelectorAll('.ix-tab').forEach(function (b) { var on = b.dataset.t === String(i); b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+          root.querySelectorAll('.ix-tp').forEach(function (p) {
+            var on = p.dataset.t === String(i); p.hidden = !on; if (!on) return;
+            p.classList.add('ix-in');
+            if (!p.querySelector('.ix[data-w]')) { var tb = root.querySelector('.ix-tab[data-t="' + p.dataset.t + '"]'); if (tb) tb.classList.add('ok'); }   /* bagian tanpa aktivitas: selesai saat dibaca */
+          });
+        }
+        root.querySelectorAll('.ix-tab').forEach(function (b) { b.addEventListener('click', function () { bukaTab(b.dataset.t); }); });
+        root.querySelectorAll('.ix-tp-lanjut').forEach(function (b) {
+          b.addEventListener('click', function () { bukaTab(b.dataset.ke); var t = root.querySelector('.ix-tabs'); if (t) try { t.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { /* peramban lama */ } });
+        });
         root.querySelectorAll('.ix[data-w]').forEach(function (el) {
           var id = +el.dataset.w;
-          ws[id].bind(el, function () { if (fired[id]) return; fired[id] = 1; if (--left === 0) onDone(); });
+          ws[id].bind(el, function () {
+            if (fired[id]) return; fired[id] = 1;
+            var tp = el.closest('.ix-tp');   /* tab bagian: centang bila semua widget di bagian itu selesai */
+            if (tp && Array.prototype.every.call(tp.querySelectorAll('.ix[data-w]'), function (w) { return fired[+w.dataset.w]; })) {
+              var tab = root.querySelector('.ix-tab[data-t="' + tp.dataset.t + '"]'); if (tab) tab.classList.add('ok');
+            }
+            if (--left === 0) onDone();
+          });
         });
       }
     };

@@ -71,9 +71,33 @@ Catatan keputusan yang sudah dikunci. Semua dokumen T1/T2 harus mengikuti ini.
 
 ## Khusus laptop & Mac (24 Nov)
 - Atas permintaan pemilik repo, semua tampilan HP, tablet, dan HP landscape dihapus sementara. Tata letak laptop
-  (bilah atas, sidebar, panel kanan) berlaku di semua lebar; `html { min-width: 1024px }`, dan `index.html` memakai
+  (bilah atas, sidebar) berlaku di semua lebar; `html { min-width: 1024px }`, dan `index.html` memakai
   viewport `width=1280` sehingga HP menampilkan versi laptop yang diperkecil.
 - Uji tampilan cukup di laptop: 1276×675 (laptop Windows 150%) dan 1440×900.
+
+## Tata letak materi v4 (Des)
+Pemilik repo: tampilan materi kurang rapi, kurang menarik, dan padat (sebelumnya 69 dari 82 slide lebih panjang dari layar laptop,
+terpanjang ±3,7 layar). Disepakati: panel Navi yang tidak penting untuk belajar dihapus, progres tetap terlihat.
+- Panel Navi di kanan slide materi dihapus (balonnya mengulang materi dan menyempitkan kolom isi ke ±640 px). Narasi tetap bisa diputar:
+  tombol **Dengarkan** di samping judul, tombol audio di bilah atas, atau spasi. Navi tetap ada di tempat yang membantu: Petunjuk Navi di
+  aktivitas, Kata Mutiara, saran di rak, sampul bab (ilustrasi), petunjuk pre/post-test, layar soal, dan Rapor.
+- Progres tetap terlihat di tiga tingkat: kursus ("n/10 bagian" di bilah atas), bab (pita satu baris di atas slide: pelajaran, jalur titik
+  per slide, persen dipelajari; % di sidebar; bar per pelajaran di sampul dan pembuka kuis), dan posisi slide ("4 / 12" di bilah bawah).
+- Kolom isi selebar layar (maks. 1040 px); kosakata slide pindah ke bawah materi sebagai kartu kecil.
+- Sidebar: hanya pelajaran yang sedang dibuka yang memperlihatkan judul slidenya; pelajaran lain satu baris (nama + n/total).
+- Isi yang memanjang dibuat berkolom (kartu buka, kartu ungkapan, pilah situasi, urutkan, penyusun jikoshoukai, rangkuman).
+- Slide berbagian di naskah (B3-12 & B6-09 Tahap A/B, B5-08 Bagian A/B) memakai tab, satu layar per bagian.
+- Kotak catatan diseragamkan jadi tiga jenis (catatan/tips emas, hindari merah, kalimat kunci warna bab); emoji diganti ikon.
+- Hanya penyajian yang berubah, bukan isi naskah: semua kode slide tetap; arahan storyboard yang tampil ke peserta ditulis ulang di
+  `js/data/tampilan.js` (B5-08, judul tab B3-12/B6-09). Dua hal mengikuti naskah yang sebelumnya belum diterapkan: daftar usia B4-06
+  menjadi pop-up "Baca usiamu" (tidak wajib didengar semua), dan B5-08 Bagian B menjadi latihan dengar (teks disembunyikan sampai topik
+  tepat dipilih); sebelumnya kartunya berjudul angka 1–5 dan teksnya langsung terlihat.
+- Belum dikerjakan (perlu SME): B3-12 Tahap B di naskah adalah aktivitas "lengkapi ucapan" pada empat langkah; langkah mana yang kosong
+  belum ditentukan, jadi sementara tampil sebagai daftar ungkapan.
+- Kotak "Hindari" yang di naskah diikuti daftar (B5-11) kini memuat daftar itu di dalamnya (sebelumnya kotak kosong + daftar terpisah).
+- Hasil di 1276×675 (70 slide isi): slide lebih dari dua layar 12 → 2, lebih dari 1,5 layar 24 → 18, terpanjang 2421 → 1540 px,
+  rata-rata 980 → 892 px (kosakata kini ikut di halaman, sebelumnya di panel samping). Sampul bab muat satu layar. Aktivitas di slide
+  yang widgetnya berubah tetap bisa diselesaikan (uji otomatis di 1276×675 dan 1440×900).
 - Versi responsif terakhir (HP/tablet/landscape) ada di commit `64fc85a` (main, 24 Nov). Dibahas lagi setelah tampilan laptop rapi;
   peserta LPK kebanyakan memakai HP, jadi ini perlu diputuskan sebelum uji coba ke peserta.
 - Pratinjau di panel kanan aplikasi Claude memuat aplikasi selebar 1280 px lalu memperkecilnya (`tools/pratinjau.py`).

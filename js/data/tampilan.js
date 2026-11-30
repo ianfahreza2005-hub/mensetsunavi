@@ -20,10 +20,9 @@ window.MN_TAMPIL = {
   'B3-08': { 0: 'お辞儀 (ojigi) = membungkuk untuk memberi hormat. Geser untuk melihat tiga jenis ojigi.' },
   'B3-09': { 8: 'Kesalahan yang sering terjadi: berbicara sambil membungkuk; hanya menunduk dengan leher; membungkuk terlalu cepat tanpa berhenti.' },
   'B3-11': { 0: 'Ketuk setiap bagian tubuh untuk melihat posisi duduk yang benar.' },
-  'B3-12': { 0: null, 1: '**Tahap A:** susun tujuh langkah dari pintu ke kursi.', 2: '**Tahap B:** ungkapan yang dipakai saat masuk ruangan:' },
+  'B3-12': { 0: null, 1: '**Tahap A, susun langkah:** urutkan tujuh langkah dari pintu ke kursi.', 2: '**Tahap B, ungkapan saat masuk:** ungkapan yang dipakai saat masuk ruangan:' },
   'B4-02': { 0: 'Dengarkan dua jikoshoukai berikut.' },
   'B4-05': { 0: 'Lima blok jikoshoukai. Cara mudah mengingat: **Siapa → Dari mana → Pernah apa → Bisa apa → Mau apa.**' },
-  'B4-06': { 1: 'Cara membaca usia:' },
   'B4-10': { 0: 'Jikoshoukai lengkap Rani (±40 detik), blok demi blok. Dengarkan, lalu tirukan.' },
   'B4-11': { 0: null },
   'B4-12': { 0: 'Enam tips pelafalan:' },
@@ -34,6 +33,7 @@ window.MN_TAMPIL = {
     5: 'Pertanyaan tadi: 「志望動機を教えていただけますか。」 (Shibou douki o oshiete itadakemasu ka. "Bolehkah Anda menceritakan alasan melamar?")'
   },
   'B5-04': { 0: null },
+  'B5-08': { 1: '**Bagian A, contoh pertanyaan tak terduga:** ketuk setiap pertanyaan untuk melihat contoh jawabannya.', 8: '**Bagian B, latihan pertanyaan acak:** dengarkan lima pertanyaan dalam urutan acak, lalu pilih topik setiap pertanyaan dari sembilan kartu.' },
   'B5-10': { 0: 'Dua situasi. Pilih jawaban jujur atau jawaban "menyelamatkan diri", lalu lihat akibatnya.' },
   'B5-12': { 0: 'Empat pertanyaan pewawancara. Pilih jawaban yang paling tepat.' },
   'B5-13': { 0: 'Jawab pertanyaan pewawancara dengan suaramu sendiri memakai pola **Jawab → Alasan → Semangat**.' },
@@ -42,6 +42,6 @@ window.MN_TAMPIL = {
   'B4-14': { 0: 'Isi lima blok di bawah. Kalimat Jepangnya dirangkai dari materi Bab 4, lengkap dengan romaji dan arti.', 2: null },
   'B6-02': { 0: 'Wawancara Dimas berjalan lancar. Lihat apa yang ia lakukan setelahnya, lalu temukan tiga hal yang perlu diperhatikan.' },   /* kesalahan tidak disebut di depan: peserta menemukannya di adegan */
   'B6-03': { 0: 'Lima langkah dari kursi ke pintu:' },
-  'B6-09': { 0: null, 1: '**Tahap A:** susun lima langkah keluar ruangan.', 2: '**Tahap B:** pilih ungkapan yang tepat untuk langkah 2–4.' },
+  'B6-09': { 0: null, 1: '**Tahap A, susun langkah:** urutkan lima langkah keluar ruangan.', 2: '**Tahap B, lengkapi ucapan:** pilih ungkapan yang tepat untuk langkah 2–4.' },
   'PRE-00': { 0: 'Pre-test berisi ' + (window.MN_DATA && MN_DATA.preSub ? MN_DATA.preSub.length : 10) + ' soal pilihan ganda, satu soal per layar, sekitar 8 menit. Jawab sesuai yang kamu ketahui sekarang; hasilnya dipakai untuk melihat kemampuan awalmu, bukan untuk menentukan lulus.' }, 'SIM-00': {}
 };

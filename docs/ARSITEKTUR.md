@@ -90,13 +90,15 @@ yang cocok dengan widget. Pemilihan widget berdasarkan kode template dan judul k
 | T09 + kolom Sudut | penggeser ojigi |
 | kolom Pengecoh | pilih ungkapan benar (T11 tahap B) |
 | kolom Pilihan, Hasil | kasus bercabang + indikator Kepercayaan |
+| kolom Audio + Topik (B5-08 Bagian B) | dengar lalu pilih topik (`W.dengarTopik`): satu pertanyaan sekali waktu, teks muncul setelah jawaban tepat; pilihan topik dari paragraf naskah sebelum tabel |
 | kolom Tepat/Kurang tepat/Salah atau Jawaban jujur | pilih jawaban terbaik |
 | kolom Jawaban + Umpan balik | kelompokkan / pilih kategori |
 | kolom Cara baca/Romaji + teks Jepang | kartu ungkapan + suara + Romaji/Arti |
 | T04 | tabel bertahap |
 | T03 + daftar bernomor ≥3 langkah (bukan berlabel) | stepper: langkah muncul satu per satu |
 | T16 + tabel berjudul kolom Blok | penyusun jikoshoukai (`js/jikoshoukai.js`): 5 blok isian → kalimat Jepang + romaji + arti, durasi, salin/unduh |
-| T03/T06/T07/T08 tabel, atau daftar berlabel `**Judul:**` | kartu buka |
+| T03/T06/T07/T08 tabel, atau daftar berlabel `**Judul:**` | kartu buka (kolom pertama yang hanya nomor tidak dipakai sebagai judul; nomor "1." di awal label tidak diulang) |
+| paragraf `Pop-up "Judul" …` + tabel | tombol buka-tutup berisi tabel itu (kartu ungkapan tanpa syarat selesai), mis. "Baca usiamu" di B4-06 |
 | T11 + paragraf "urutkan … (Bx-xx)" | urutkan langkah dari slide rujukan |
 | T02 | pilih dulu, penjelasan terbuka setelahnya |
 | T15 + kode B4-15 / B5-13 | latihan lisan 3 lapis (`js/lisan.js`): rekam + analisis Lapis 1 + daftar periksa Lapis 2 + profil/unduh Lapis 3 |
@@ -104,6 +106,13 @@ yang cocok dengan widget. Pemilihan widget berdasarkan kode template dan judul k
 
 Jadi, **mengubah isi naskah cukup lewat `tools/gen_data.py`**; widget ikut menyesuaikan selama judul kolom tetap.
 Slide dengan widget baru tercatat selesai setelah semua widget-nya tuntas.
+
+Susunan di kolom isi yang lebar (Des): kartu buka ≥3 berlabel pendek tiga kolom, ≥4 dua kolom (`kolomKartu`); kartu ungkapan
+dua kolom, sangat pendek tiga kolom, daftar sangat pendek ≥7 (usia) empat kolom; pilah situasi dua kolom, tiga kolom bila ≥6 kartu
+bertombol pendek; urutkan langkah: slot di kiri, pilihan di kanan; penyusun jikoshoukai: blok dua kolom; rangkuman (T17) dua kolom.
+Paragraf `**Bagian A, …**` / `**Tahap B, …**` (B3-12, B5-08, B6-09) memecah slide menjadi **tab bagian** (`.ix-tabs`/`.ix-tp`): judul tab dari teks
+tebal setelah koma (atur lewat `js/data/tampilan.js`), tab bercentang bila semua widget di dalamnya selesai (bagian tanpa widget: saat dibuka),
+tombol "Bagian berikutnya" di akhir tiap tab. Semua widget tetap ada di halaman, jadi syarat selesai slide tidak berubah.
 
 ## Penyusun jikoshoukai (T16, B4-14)
 
@@ -189,7 +198,7 @@ Acuan: canvas interface v2 (`sumber/desain-canvas/`: D_* laptop, L_* HP landscap
 | Landscape ≥ 640px lebar (HP, tablet, laptop) | **Simulasi dua kolom** (`.screen.sim-split`): ilustrasi kiri, pilihan di panel kanan; teks lebih besar di ≥ 1100px |
 | ≥ 1024px | **kerangka laptop** (lihat bawah): header penuh lebar + sidebar navigasi di semua layar isi; Rapor dua kolom (`.rapor`) |
 | ≥ 1100px | halaman fitur (`.screen.fitur`) lebih lebar, daftar 3 kolom |
-| ≥ 1240px | panel kanan 300px di slide materi (`.rpanel`): Navi + **Kosakata di slide ini** (dari `D.bab[].glos` dengan `k` = indeks slide); gelembung Navi di bawah isi disembunyikan |
+| (dihapus Des) | panel kanan Navi (`.rpanel`) di slide materi; lihat "Kerangka slide materi" di bawah |
 
 `show()` menambahkan kelas `has-bar` pada `.screen` yang punya anak `.bottombar` (lewat JavaScript, bukan `:has()`, agar jalan di Chrome Android lama). Layar sim memakai `sim-split` di markup `scrSim`.
 
@@ -198,13 +207,26 @@ Acuan: canvas interface v2 (`sumber/desain-canvas/`: D_* laptop, L_* HP landscap
 ## Kerangka laptop (≥1024px)
 
 Semua layar isi (slide bab, kuis, Pre/Post-test, Rapor, halaman fitur, Pengaturan) dibungkus `div.with-side` oleh `show()` di `app.js`; pembuka, rak, dan simulasi (layar imersif) tidak.
-`.with-side` adalah grid: baris 1 = `header.appbar` (penuh lebar), baris 2 = `aside.side` (lebar `--sbw`, 272px) + `.screen` (+ `.rpanel` 300px di ≥ 1240px). Layar pendek (tinggi ≤ 820px) memakai sidebar lebih rapat. Ukuran acuan: laptop Windows 1920×1080 dengan skala 150% ≈ 1280×720 px CSS.
+`.with-side` adalah grid: baris 1 = `header.appbar` (penuh lebar), baris 2 = `aside.side` (lebar `--sbw`, 272px) + `.screen` (maks. 1040px). Layar pendek (tinggi ≤ 820px) memakai sidebar lebih rapat. Ukuran acuan: laptop Windows 1920×1080 dengan skala 150% ≈ 1280×720 px CSS.
 Di bawah 1024px `appbar` dan `side` disembunyikan CSS, jadi tampilan HP tidak berubah; `.topbar` kolom dipakai di HP, disembunyikan di laptop.
 
-- **`appbar(ws)`**: brand, breadcrumb (diambil dari `.topbar .sub/.title`), progres "n/10" (`bagianSelesai()`: pre-test + 6 stempel + Simulasi + Post-test + Rapor dilihat → `S.raporLihat`), tombol Romaji/Arti, tombol audio (memutar `[data-speak]` pertama), chip nama.
-- **`sidebar(cur)`**: Beranda, enam bab (badge warna bab, 済 bila selesai, % bila berjalan, gembok bila terkunci); bab aktif membuka daftar pelajaran (`pelajaran()`, per pelajaran, tanpa kode slide); Evaluasi (Simulasi, Post-test, Rapor; terkunci sesuai syarat); Sumber belajar; Pengaturan. `cur` = `{bab,k}` di slide, `{bab}` di kuis, `{page}` di layar lain (`curDariHash()`).
+- **`appbar(ws)`**: brand, breadcrumb (diambil dari `.topbar .sub/.title`), progres kursus "n/10 bagian" (`bagianSelesai()`: pre-test + 6 stempel + Simulasi + Post-test + Rapor dilihat → `S.raporLihat`), tombol Romaji/Arti, tombol audio (memutar `[data-speak]` pertama), chip nama.
+- **`sidebar(cur)`**: Beranda, enam bab (badge warna bab, 済 bila selesai, % bila berjalan, gembok bila terkunci); bab aktif membuka daftar isinya (`pelajaran()`, tanpa kode slide): sampul, lalu satu baris per pelajaran (nama + n/total slide dibuka); hanya pelajaran yang sedang dibuka yang memperlihatkan judul slidenya; Evaluasi (Simulasi, Post-test, Rapor; terkunci sesuai syarat); Sumber belajar; Pengaturan. `cur` = `{bab,k}` di slide, `{bab}` di kuis, `{page}` di layar lain (`curDariHash()`).
 - Tombol `.gt` (Romaji/Arti) diikat sekali di `show()` (header laptop dan baris di slide HP); jangan mengikatnya lagi di tempat lain agar tidak berubah dua kali.
 - Menu ☰ (HP) ikut tertutup saat halaman berganti (`route()`); ikon menu kini berukuran 22px.
+
+### Kerangka slide materi (Des, `scrBab` di `js/app.js`)
+
+- Tanpa panel kanan: kolom isi selebar layar (maks. 1040px). Urutan: **pita progres bab** (`petaBab`: aksara bab · "Pelajaran n dari m" + nama
+  pelajaran · jalur titik per slide · persen dipelajari; satu baris di semua tinggi layar) → **judul** (`.sl-head`; label Aktivitas di atasnya,
+  tombol **Dengarkan** `[data-speak]` di kanan bila slide punya narasi) → **kartu materi** (`.card[data-tpl]`) → Petunjuk Navi (aktivitas T08/T10/T11/T12)
+  → **Kosakata di slide ini** (`.kosa-sl`, dari `D.bab[].glos` dengan `k` = indeks slide; ikut tombol Romaji/Arti) → catatan Mode uji.
+- **Sampul bab**: hero warna bab (aksara; 4 huruf disusun 2×2, romaji aksara, durasi, Dengarkan pengantar, judul, pengantar, Navi menyapa) + kartu
+  tujuan dan kartu pelajaran (bar + n/total slide per pelajaran). Muat satu layar 1276×675 kecuali bab dengan tujuan sangat banyak.
+- **Pembuka kuis bab**: tanpa gelembung Navi; aturan mengulang ditulis di kartu ("Kalau belum mencapai 80, …").
+- Kotak catatan naskah (`para()` di `js/interaktif.js`) tampil dalam tiga jenis: catatan/tips/Tahukah kamu (`.callout.tip/.info`, emas, ikon
+  lampu), Hindari (`.callout.warn`, merah, ikon silang), kalimat kunci (`.kunci`, warna bab); "Keterangan/Catatan:" = teks kecil `.note`.
+- Video dan adegan 16:9 dibatasi lebarnya oleh tinggi layar (`max(540px, (100vh − 360px) × 16/9)`) supaya muat bersama judulnya.
 
 - **T02 tabel 3 kolom berkolom pertama kosong** (sekarang hanya B1-02) dirender `W.versus`: dua panel berdampingan (layar terbelah), kalimat "Pertanyaan: …" dipindah ke atas panel, pilihan di dalam panel membuka kunci Lanjut.
 - **T02 dua kandidat ber-durasi** (`**Kandidat X (±N detik):** …` + paragraf "Pertanyaan 1 … Pertanyaan 2 … — opsi · opsi"; sekarang hanya B4-02) dirender `W.vsDengar`: layar terbelah yang sama (`ikatSisi`), tiap panel berisi bar durasi, teks yang diucapkan (kandidat yang merujuk slide lain, mis. B4-10, mengambil kolom Bahasa Jepang/Romaji/Arti dari tabel slide itu), dan tombol Dengarkan (suara perangkat per blok, blok yang sedang diucapkan disorot; berhenti bila suara dipotong pihak lain atau slide ditinggalkan). Pertanyaan 2 (pilih lebih dari satu) muncul setelah kandidat dipilih; kunci Lanjut terbuka setelah kandidat + minimal satu alasan.

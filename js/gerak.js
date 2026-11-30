@@ -31,7 +31,7 @@
       el.classList.add('rv');
       el.addEventListener('animationend', function h(e) { if (e.target === el) { el.classList.remove('rv'); el.removeEventListener('animationend', h); } });
     });
-    Array.prototype.forEach.call(view.querySelectorAll('.slide-h, .hero h1'), function (h) {
+    Array.prototype.forEach.call(view.querySelectorAll('.slide-h, .hero h1:not(.hero-logo)'), function (h) {
       h.classList.add('rv-h');
       h.addEventListener('animationend', function f() { h.classList.remove('rv-h'); h.removeEventListener('animationend', f); });
     });

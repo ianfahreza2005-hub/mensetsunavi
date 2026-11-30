@@ -21,6 +21,7 @@ Maskot Navi (setengah badan, jempol + map CV) di dalam lingkaran bermotif seigai
 | `logo-ringkas-navy.svg` | Sama, versi terang | Header rak bab |
 | `logo-emblem-navy.svg` | Emblem saja | Layar muat rak |
 | `logo-emblem-putih.svg` | Emblem saja | Sama dengan `assets/favicon.svg`; dasar ikon aplikasi |
+| `logo-hidup.svg` | Tegak putih, dipecah jadi lapisan (alas, isi maskot, cincin, bintang, cap, 16 huruf) dengan `data-kotak` | Layar pembuka bergerak (`js/panggung.js`); saat diam sama persis dengan `logo-tegak-putih.svg` |
 | `*-navy.svg` lainnya | Versi terang | Dokumen dan slide berlatar putih |
 
 - **putih** = seni putih untuk latar gelap; **navy** = seni navy untuk latar putih/terang.

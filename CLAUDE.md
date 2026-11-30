@@ -18,6 +18,7 @@ Keputusan desain yang sudah dikunci ada di **`docs/KEPUTUSAN.md`**. Baca itu seb
 | `rak.html` | Rak buku 3D (Three.js r181 lokal di `vendor/`), dimuat dalam iframe; bicara ke induk lewat `window.parent.MN_DATA` / `MN_APP` |
 | `css/app.css` | Token gaya v3 + semua komponen (lapisan gaya & gerak v3 di akhir berkas) |
 | `js/gerak.js` | Gerak antarmuka v3: muncul bertahap, sorot kursor, riak tombol, hitung angka |
+| `js/panggung.js` | Layar pembuka hidup: logo berlapis (`assets/logo/logo-hidup.svg`) dengan intro, loop, dan reaksi kursor |
 | `sw.js`, `manifest.webmanifest` | PWA offline. `tools/build_sw.py` memperbarui daftar precache + VERSION |
 | `assets/` | Maskot Navi (`assets/navi/*.webp`), latar (`assets/bg/`), ikon, nanti `assets/audio/` dan video |
 | `tools/pratinjau.py` | Membangun pratinjau untuk Artifact claude.ai (panel kanan aplikasi Claude) |

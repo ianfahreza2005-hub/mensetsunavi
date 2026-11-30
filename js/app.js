@@ -311,6 +311,7 @@
       '<ol class="mission-steps"><li>Pre-test singkat</li><li>Kumpulkan 6 stempel <span class="jp">済</span></li><li>Yakinkan Tanaka-san di Simulasi</li></ol></div></div>' +
       '<button class="btn full" id="go">' + (S.pre ? 'Lanjut ke rak bab' : 'Mulai Pre-test') + ic('next') + '</button>' +
       '</div></div>');
+    if (window.MN_PANGGUNG) MN_PANGGUNG.pasang(view.querySelector('.screen.start .hero'));   /* logo hidup + latar (js/panggung.js) */
     document.getElementById('go').addEventListener('click', function () {
       var v = document.getElementById('nm').value.trim();
       if (!v) { toast('Isi nama panggilanmu dulu, ya.'); return; }

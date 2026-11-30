@@ -1655,3 +1655,187 @@ a.jl-t:hover { transform: translateY(-2px); background: var(--cl); color: var(--
 .pk-cat.nanti { display: none; }
 .pk-o.good .pk-cat.nanti, .pk-o.bad .pk-cat.nanti, .pk-o.mid .pk-cat.nanti { display: inline-block; }
 .pk-fb { scroll-margin-bottom: 104px; }
+
+/* =====================================================================================================
+   Panggung pembuka (GLB-00): logo hidup + latar yang menanggapi kursor (js/panggung.js)
+   Lapisan logo dari assets/logo/logo-hidup.svg. Pembungkus (.lh-l / .lh-h) membawa animasi intro, isi (.lh-i) membawa loop
+   diam, transform dari JS (kursor) memakai properti transform; jadi ketiganya tersusun tanpa saling menimpa.
+   Hanya transform/opacity (kecuali topeng cincin saat intro, ±1 detik).
+   ===================================================================================================== */
+.hero.ph { isolation: isolate; background-image: radial-gradient(120% 80% at 50% 0%, #1A4672 0%, var(--tetsukon) 70%); background-size: cover; }
+.ph-latar, .ph-atas { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ph-latar > * { position: absolute; }
+
+/* cahaya latar yang bergeser pelan */
+.ph-cahaya-w { inset: -14%; }
+.ph-cahaya { position: absolute; border-radius: 50%; aspect-ratio: 1; background: radial-gradient(closest-side, var(--w), transparent); }
+.ph-c1 { --w: rgba(58, 126, 200, .42); width: 74%; left: -14%; top: -16%; animation: phCahaya1 23s ease-in-out infinite alternate; }
+.ph-c2 { --w: rgba(179, 40, 47, .2); width: 62%; right: -12%; bottom: -8%; animation: phCahaya2 29s ease-in-out infinite alternate; }
+.ph-c3 { --w: rgba(150, 196, 245, .15); width: 54%; left: 26%; top: 36%; animation: phCahaya3 19s ease-in-out infinite alternate; }
+@keyframes phCahaya1 { to { translate: 24% 20%; } }
+@keyframes phCahaya2 { to { translate: -22% -26%; } }
+@keyframes phCahaya3 { from { translate: -18% 10%; } to { translate: 16% -14%; } }
+
+/* garis ombak (nami) mengalir ke kiri; satu ubin 340 px, jadi putarannya tanpa sambungan */
+.ph-ombak { top: 0; bottom: 0; left: 0; width: calc(100% + 340px); opacity: .5;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='48' viewBox='0 0 160 48'%3E%3Cg fill='none' stroke='%2378A6D2' stroke-opacity='.55' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M0 8q40-14 80 0t80 0'/%3E%3Cpath d='M0 24q40-14 80 0t80 0' opacity='.7'/%3E%3Cpath d='M0 40q40-14 80 0t80 0' opacity='.45'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 340px auto;
+  animation: phOmbak 52s linear infinite; }
+@keyframes phOmbak { to { translate: -340px 0; } }
+
+/* sorot: pola seigaiha menyala di sekitar kursor (lingkaran bergerak, polanya digeser balik supaya tetap di tempat) */
+.ph-sorot { left: 0; top: 0; width: 460px; height: 460px; opacity: 0; transition: opacity .45s var(--ease);
+  -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, .55) 48%, transparent 100%); mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, .55) 48%, transparent 100%); }
+.ph-sorot.on { opacity: 1; }
+.ph-sorot::before { content: ""; position: absolute; inset: 0; background: radial-gradient(closest-side, rgba(140, 186, 240, .2), transparent 75%); }
+.ph-sorot-pola { position: absolute; left: 0; top: 0; opacity: .5;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.4'%3E%3Ccircle cx='24' cy='24' r='21'/%3E%3Ccircle cx='24' cy='24' r='14'/%3E%3Ccircle cx='24' cy='24' r='7'/%3E%3Ccircle cx='0' cy='12' r='21'/%3E%3Ccircle cx='0' cy='12' r='14'/%3E%3Ccircle cx='48' cy='12' r='21'/%3E%3Ccircle cx='48' cy='12' r='14'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 48px 24px; }
+
+/* bintang kecil berkelip di tiga kedalaman + bokeh */
+.ph-bt { inset: 0; }
+.ph-d1 { animation: phApung 14s ease-in-out infinite alternate; }
+.ph-d2 { animation: phApung 11s ease-in-out -5s infinite alternate; }
+.ph-d3 { animation: phApung 8s ease-in-out -2s infinite alternate; }
+@keyframes phApung { from { translate: 0 8px; } to { translate: 0 -12px; } }
+.ph-b, .ph-pc { position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0-10C.9-2.6 2.6-.9 10 0 2.6.9.9 2.6 0 10-.9 2.6-2.6.9-10 0-2.6-.9-.9-2.6 0-10Z' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat; }
+.ph-b.ph-merah, .ph-pc.ph-merah { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0-10C.9-2.6 2.6-.9 10 0 2.6.9.9 2.6 0 10-.9 2.6-2.6.9-10 0-2.6-.9-.9-2.6 0-10Z' fill='%23F0B9BC'/%3E%3C/svg%3E"); }
+.ph-b { opacity: .15; animation: phKelip var(--t) ease-in-out var(--d) infinite; }
+@keyframes phKelip { 0%, 100% { opacity: .12; scale: .5; } 50% { opacity: .85; scale: 1; } }
+.ph-bk { position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(176, 208, 250, .3), rgba(176, 208, 250, .08) 60%, transparent); animation: phBokeh var(--t) ease-in-out var(--d) infinite alternate; }
+@keyframes phBokeh { from { opacity: .25; scale: .8; } to { opacity: .8; scale: 1.08; } }
+
+/* riak air: tiga lingkaran memuai dari titik klik (atau sesekali dengan sendirinya, lebih samar) */
+.ph-riak { inset: 0; }
+.ph-gel { position: absolute; width: 0; height: 0; }
+.ph-gel b { position: absolute; left: -170px; top: -170px; width: 340px; height: 340px; border-radius: 50%; opacity: 0;
+  border: 2.5px solid rgba(222, 236, 255, .9); box-shadow: 0 0 16px rgba(130, 186, 255, .5), inset 0 0 16px rgba(130, 186, 255, .35);
+  animation: phRiak 1.8s cubic-bezier(.2, .62, .35, 1) both; }
+.ph-gel b:nth-child(2) { animation-delay: .16s; }
+.ph-gel b:nth-child(3) { animation-delay: .32s; }
+.ph-gel::before { content: ""; position: absolute; left: -46px; top: -46px; width: 92px; height: 92px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .75), rgba(150, 200, 255, .28) 50%, transparent); animation: phKilatKlik .6s ease-out both; }
+@keyframes phKilatKlik { from { opacity: 1; scale: .3; } to { opacity: 0; scale: 1.5; } }
+.ph-gel.kecil::before { content: none; }
+.ph-gel.kecil b { width: 240px; height: 240px; left: -120px; top: -120px; border-width: 1.5px; border-color: rgba(206, 226, 250, .5); box-shadow: 0 0 10px rgba(130, 186, 255, .25); animation-duration: 2.4s; }
+@keyframes phRiak { 0% { opacity: 0; scale: .05; } 10% { opacity: 1; } 100% { opacity: 0; scale: 1; } }
+
+/* percikan bintang (di atas logo) */
+.ph-pc { animation: phPercik 1s cubic-bezier(.2, .8, .3, 1) both;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.7'/%3E%3Cstop offset='1' stop-color='%23A9CCFF' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle r='10' fill='url(%23g)'/%3E%3Cpath transform='scale(.72)' d='M0-10C.9-2.6 2.6-.9 10 0 2.6.9.9 2.6 0 10-.9 2.6-2.6.9-10 0-2.6-.9-.9-2.6 0-10Z' fill='%23fff'/%3E%3C/svg%3E"); }
+@keyframes phPercik { from { opacity: 1; translate: 0 0; scale: 1; rotate: 0deg; } 70% { opacity: .9; } to { opacity: 0; translate: var(--dx) var(--dy); scale: .25; rotate: var(--r); } }
+
+/* masuk: latar memudar, tagline menyusul logo (backwards: setelah selesai tidak menahan opacity) */
+.ph-masuk .ph-latar { animation: phLatarMasuk 1.4s ease-out backwards; }
+@keyframes phLatarMasuk { from { opacity: 0; } }
+.hero.ph-masuk .eyebrow { animation: phTagline .8s var(--ease) 2.05s backwards; }
+@keyframes phTagline { from { opacity: 0; translate: 0 10px; } }
+
+/* ---------- logo berlapis ---------- */
+.hero-logo.lh-tunggu img, .hero-logo.lh-siap img { visibility: hidden; }
+.lh { position: absolute; inset: 0; perspective: 1100px; pointer-events: none; }
+.lh-emb, .lh-teks, .lh-l, .lh-baris, .lh-h { position: absolute; }
+.lh-guncang, .lh-isi, .lh-i { position: absolute; inset: 0; }
+.lh svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
+.lh-jendela, .lh-kaca { border-radius: 50%; overflow: hidden; }
+.lh-sentuh { border-radius: 50%; pointer-events: auto; }
+.lh-i { isolation: isolate; }
+/* lapisan yang digeser JS tiap frame: skala raster dikunci supaya tidak di-raster ulang saat miring/bergeser */
+.lh-emb, .lh-isi, .lh-bintang, .lh-cap, .lh-teks, .lh-sorot, .ph-bt, .ph-cahaya-w, .ph-sorot, .ph-sorot-pola { will-change: transform; }
+
+/* aura: cahaya lembut di belakang emblem (bernapas pelan) */
+.lh-aura { border-radius: 50%; background: radial-gradient(closest-side, rgba(96, 154, 226, .34), rgba(96, 154, 226, .1) 62%, transparent); animation: lhAura 6s ease-in-out 2s infinite alternate; }
+@keyframes lhAura { from { opacity: .55; scale: .96; } to { opacity: 1; scale: 1.04; } }
+
+/* kilau kaca: sorot mengikuti kursor + sapuan berkala */
+.lh-sorot { position: absolute; left: 0; top: 0; width: 70%; height: 70%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .11), rgba(255, 255, 255, .035) 55%, transparent); }
+.lh-sapu { position: absolute; top: -25%; bottom: -25%; left: 0; width: 34%; rotate: 20deg; translate: -170% 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .1) 38%, rgba(255, 255, 255, .22) 50%, rgba(255, 255, 255, .1) 62%, transparent); }
+.lh-hidup .lh-sapu { animation: lhSapu 8.5s cubic-bezier(.45, .05, .3, 1) 2.25s infinite; }
+@keyframes lhSapu { 0% { translate: -170% 0; } 16%, 100% { translate: 330% 0; } }
+
+/* komet yang menggambar cincin saat intro */
+.lh-komet { opacity: 0; }
+.lh-komet i { position: absolute; left: 50%; top: var(--kt); width: 7%; aspect-ratio: 1; margin: -3.5% 0 0 -3.5%; border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 0 30%, rgba(196, 222, 255, .75) 48%, rgba(196, 222, 255, 0)); }
+
+/* ---- intro (sekali; .lh-masuk dilepas setelah ±3,4 detik) ---- */
+@property --lh-a { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
+.lh-masuk .lh-alas { animation: lhAlas .8s var(--spring) both; }
+.lh-masuk .lh-aura { animation: lhAlas 1.3s var(--ease) .1s both; }
+@keyframes lhAlas { from { opacity: 0; scale: .55; } }
+.lh-masuk .lh-cincin { -webkit-mask-image: conic-gradient(from 0deg at var(--cx) var(--cy), #000 var(--lh-a), transparent 0); mask-image: conic-gradient(from 0deg at var(--cx) var(--cy), #000 var(--lh-a), transparent 0);
+  animation: lhGores 1.05s cubic-bezier(.65, 0, .35, 1) .2s both; }
+@keyframes lhGores { from { --lh-a: 0deg; } to { --lh-a: 360deg; } }
+.lh-masuk .lh-komet { animation: lhKomet 1.05s cubic-bezier(.65, 0, .35, 1) .2s both; }
+@keyframes lhKomet { 0% { opacity: 0; rotate: 0deg; } 6%, 86% { opacity: 1; } 100% { opacity: 0; rotate: 360deg; } }
+.lh-masuk .lh-isi { animation: lhNaik 1s cubic-bezier(.3, 1.3, .5, 1) .6s both; }
+@keyframes lhNaik { from { translate: 0 104%; } }
+.lh-masuk .lh-bintang { animation: lhBintang .85s var(--spring) 1.1s both; }
+@keyframes lhBintang { from { opacity: 0; scale: 0; rotate: -160deg; } 55% { opacity: 1; scale: 1.45; } to { scale: 1; rotate: 0deg; } }
+.lh-bintang::before { content: ""; position: absolute; inset: -70%; border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .95), rgba(176, 210, 255, .4) 38%, transparent 72%); }
+.lh-masuk .lh-bintang::before { animation: lhKilat 1s ease-out 1.2s both; }
+@keyframes lhKilat { 0% { opacity: 0; scale: .2; } 25% { opacity: 1; } 100% { opacity: 0; scale: 1.7; } }
+.lh-masuk .lh-cap { animation: lhCap .62s cubic-bezier(.3, .8, .3, 1) 1.4s both; }
+@keyframes lhCap { 0% { opacity: 0; scale: 2.9; rotate: -28deg; } 48% { opacity: 1; scale: .86; rotate: 3deg; } 72% { scale: 1.07; rotate: -1deg; } 100% { scale: 1; rotate: 0deg; } }
+.lh-cap::after { content: ""; position: absolute; inset: -16%; border-radius: 50%; border: 3px solid rgba(214, 72, 80, .8); opacity: 0; }
+.lh-masuk .lh-cap::after { animation: lhTinta .8s ease-out 1.7s both; }
+@keyframes lhTinta { from { opacity: 1; scale: .6; } to { opacity: 0; scale: 2.1; } }
+.lh-masuk .lh-guncang { animation: lhGuncang .45s linear 1.7s both; }
+@keyframes lhGuncang { 0%, 100% { translate: 0 0; } 18% { translate: 1.1% .9%; } 38% { translate: -.9% -.6%; } 58% { translate: .5% .4%; } 78% { translate: -.2% -.15%; } }
+.lh-masuk .lh-b1 .lh-h { animation: lhHurufNaik .8s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(1.05s + var(--h) * 45ms); }
+.lh-masuk .lh-b2 .lh-h { transform-origin: 50% 100%; animation: lhHurufPop .85s var(--spring) both; animation-delay: calc(1.3s + var(--h) * 85ms); }
+.lh-masuk .lh-b3 .lh-h { animation: lhHurufNaik .75s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(1.8s + var(--h) * 70ms); }
+@keyframes lhHurufNaik { from { translate: 0 120%; } }
+@keyframes lhHurufPop { from { opacity: 0; scale: .15; } 55% { opacity: 1; } }
+.lh-b1, .lh-b3 { overflow: hidden; }
+.lh-langsung { animation: phLatarMasuk .3s ease-out backwards; }
+
+/* ---- loop diam (mulai setelah intro) ---- */
+.lh-hidup .lh-emb { animation: lhApung 7s ease-in-out 2.4s infinite, lhAyun 13s ease-in-out 2.4s infinite; }
+@keyframes lhApung { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2.2%; } }
+@keyframes lhAyun { 0%, 100% { rotate: y 0deg; } 25% { rotate: y 5deg; } 75% { rotate: y -5deg; } }
+.lh-hidup .lh-isi > .lh-i { transform-origin: 50% 100%; animation: lhNapas 4.2s ease-in-out 2.6s infinite; }
+@keyframes lhNapas { 0%, 100% { translate: 0 0; scale: 1; } 50% { translate: 0 -.9%; scale: 1.012; } }
+.lh-hidup .lh-bintang > .lh-i { animation: lhKelip 5.2s ease-in-out 3.2s infinite; }
+@keyframes lhKelip { 0%, 72%, 100% { scale: 1; } 81% { scale: 1.3; } 89% { scale: .95; } }
+.lh-bintang > .lh-i::before { content: ""; position: absolute; inset: -55%; border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .8), rgba(176, 210, 255, .3) 40%, transparent 72%); }
+.lh-bintang > .lh-i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 260%; height: 2px; margin: -1px 0 0 -130%; opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .9), transparent); box-shadow: 0 0 6px rgba(196, 222, 255, .8); }
+.lh-hidup .lh-bintang > .lh-i::before { animation: lhKelipCahaya 5.2s ease-in-out 3.2s infinite; }
+.lh-hidup .lh-bintang > .lh-i::after { animation: lhKilau 5.2s ease-in-out 3.2s infinite; }
+@keyframes lhKelipCahaya { 0%, 70%, 100% { opacity: 0; scale: .5; } 81% { opacity: .9; scale: 1.1; } }
+@keyframes lhKilau { 0%, 74%, 100% { opacity: 0; scale: .2 1; } 82% { opacity: 1; scale: 1 1; } 92% { opacity: 0; scale: .6 1; } }
+.lh-hidup .lh-cap > .lh-i { animation: lhCapTekan 11s ease-in-out 5s infinite; }
+@keyframes lhCapTekan { 0%, 86%, 100% { scale: 1; rotate: 0deg; } 90% { scale: .88; rotate: -5deg; } 94% { scale: 1.05; rotate: 1deg; } }
+.lh-hidup .lh-h > .lh-i { animation: lhGelombang 9s ease-in-out calc(3.4s + var(--o)) infinite; }
+@keyframes lhGelombang { 0%, 10%, 100% { translate: 0 0; } 4.5% { translate: 0 var(--amp, -14%); } }
+.lh-b2 .lh-i { --amp: -8%; }
+
+/* ---- sapaan: kursor menyentuh emblem / klik / nama diketik ---- */
+.lh-sapa .lh-isi { animation: lhLompat .75s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes lhLompat { 0% { translate: 0 0; scale: 1 1; } 28% { translate: 0 -6%; scale: .97 1.03; } 58% { translate: 0 0; scale: 1.03 .97; } 100% { translate: 0 0; scale: 1 1; } }
+.lh-sapa .lh-bintang { animation: lhPutar .9s cubic-bezier(.3, 1.3, .5, 1); }
+@keyframes lhPutar { from { rotate: 0deg; scale: 1; } 45% { scale: 1.35; } to { rotate: 360deg; scale: 1; } }
+.lh-tekan .lh-cap { animation: lhTekan .6s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes lhTekan { 0% { scale: 1; } 30% { scale: .8; rotate: -6deg; } 70% { scale: 1.08; rotate: 1deg; } 100% { scale: 1; rotate: 0deg; } }
+.lh-tekan .lh-cap::after { animation: lhTinta .7s ease-out .12s both; }
+
+/* balon sapaan maskot (dekoratif; formulir di kanan tetap sumber utamanya) */
+.lh-balon { position: absolute; left: 74%; bottom: 82.5%; max-width: 220px; width: max-content; padding: 9px 14px 10px; border-radius: 18px 18px 18px 5px;
+  background: #fff; color: var(--tetsukon); line-height: 1.35; text-align: left; box-shadow: 0 14px 30px -12px rgba(4, 14, 28, .6);
+  opacity: 0; scale: .5; transform-origin: 0 100%; transition: opacity .16s ease-in, scale .2s ease-in; }
+.lh-balon.on { opacity: 1; scale: 1; transition: opacity .2s var(--ease), scale .45s var(--spring); }
+.lh-balon.ganti { animation: lhBalon .4s var(--spring); }
+@keyframes lhBalon { 40% { scale: 1.06; } }
+.lh-balon::after { content: ""; position: absolute; left: 0; bottom: -7px; width: 16px; height: 12px; background: #fff; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.hero .lh-balon .jp { display: block; position: static; font-size: 16px; font-weight: 700; color: var(--tetsukon); overflow-wrap: anywhere; }
+.lh-balon span { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 600; color: #4A5A70; overflow-wrap: anywhere; }
+
+/* gerak dikurangi: logo diam utuh, tanpa intro/loop/paralaks/riak (aturan global sudah memendekkan semua animasi) */
+.gerak-kurang .lh *, .gerak-kurang .lh *::before, .gerak-kurang .lh *::after, .gerak-kurang .ph-latar *, .gerak-kurang .hero.ph .eyebrow { animation-delay: 0s !important; }
+.gerak-kurang .lh-cincin { -webkit-mask-image: none !important; mask-image: none !important; }
+.gerak-kurang .lh-komet, .gerak-kurang .ph-sorot, .gerak-kurang .ph-riak, .gerak-kurang .ph-atas, .gerak-kurang .lh-sapu { display: none; }
+.gerak-kurang .ph-b { opacity: .45; }

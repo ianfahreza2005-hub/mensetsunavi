@@ -324,8 +324,9 @@
   var testAns = { pre: [], post: [] };
   function cleanStem(t) { return String(t).split('\nTranskrip')[0].replace(/\s*\((Arti|Romaji)[^)]*(ditampilkan|menguji)[^)]*\)/g, ''); }
   /* petunjuk tes: berapa soal dari tiap bab, sebagai rak mini berisi sampul bergaya buku di rak 3D (rak.html paintCover):
-     warna bab, seigaiha, cincin, kanji, label bab, dan jumlah soal di kaki sampul. Judul di bawah papan. Datar (2D), tanpa efek 3D. */
-  function cakupan(Q) {
+     warna bab, seigaiha, cincin, kanji, label bab, dan jumlah soal di kaki sampul. Judul di bawah papan. Datar (2D), tanpa efek 3D.
+     Judul kartu ditandai stabilo dan diberi satu kalimat penjelasan. */
+  function cakupan(Q, jenis) {
     var n = {}; Q.forEach(function (q) { n[q.bab] = (n[q.bab] || 0) + 1; });
     var buku = D.bab.map(function (b, i) {
       var k = b.kj.length, kj = k === 4 ? esc(b.kj.slice(0, 2)) + '<br>' + esc(b.kj.slice(2)) : esc(b.kj), jml = (n[b.no] || 0) + ' soal';
@@ -333,7 +334,9 @@
         '<span class="ck-sampul"><span class="ck-cincin"></span><small>' + esc(b.label) + '</small><b class="ck-kj" data-n="' + k + '">' + kj + '</b><em>' + jml + '</em></span>' +
         '</div><span class="ck-t"><b>' + esc(b.title) + '</b><span class="ck-sr">' + esc(b.label) + ', ' + jml + '</span></span></div>';
     });
-    return '<div class="card cakup"><h3 class="sec-h">Yang diukur</h3><div class="ck-rak" role="list">' +
+    return '<div class="card cakup"><h3 class="sec-h ck-judul"><span>Yang diukur</span></h3>' +
+      '<p class="ck-ket">' + jenis + ' ini berisi <b>' + Q.length + ' soal</b> dari ' + D.bab.length + ' bab. Label di tiap buku menunjukkan jumlah soal dari bab itu.</p>' +
+      '<div class="ck-rak" role="list">' +
       '<div class="ck-tingkat">' + buku.slice(0, 3).join('') + '</div><div class="ck-tingkat">' + buku.slice(3).join('') + '</div></div></div>';
   }
   /* Layar soal (kuis bab, pre/post-test) di laptop: panel soal berwarna di kiri, pilihan + umpan balik di kanan.
@@ -441,7 +444,7 @@
       return show('<div class="screen">' + topbar(base, 'Petunjuk', 0) + '<div class="body">' +
         '<span class="chip">' + (isPre ? N + ' soal · ±8 menit · belum dinilai' : N + ' soal · bagian dari nilai akhir') + '</span>' +
         '<h2 class="slide-h">' + esc(intro.title) + '</h2><div class="duo"><div class="duo-l"><div class="card">' + blocks(intro.screen, intro.code) + '</div>' +
-        naviSay(intro.code, intro.narasi, 'pose_menunjuk') + '</div><div class="duo-r">' + cakupan(Q) + '</div></div></div>' + bottombar(null, '', root + '1', 'Mulai') + '</div>');
+        naviSay(intro.code, intro.narasi, 'pose_menunjuk') + '</div><div class="duo-r">' + cakupan(Q, base) + '</div></div></div>' + bottombar(null, '', root + '1', 'Mulai') + '</div>');
     }
     if (i > N) {
       var ans = testAns[kind];

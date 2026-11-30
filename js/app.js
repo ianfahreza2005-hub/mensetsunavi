@@ -324,15 +324,14 @@
   var testAns = { pre: [], post: [] };
   function cleanStem(t) { return String(t).split('\nTranskrip')[0].replace(/\s*\((Arti|Romaji)[^)]*(ditampilkan|menguji)[^)]*\)/g, ''); }
   /* petunjuk tes: berapa soal dari tiap bab, sebagai rak mini berisi sampul bergaya buku di rak 3D (rak.html paintCover):
-     warna bab, seigaiha, cincin, kanji, label bab, dan jumlah soal di kaki sampul. Judul di bawah papan. */
+     warna bab, seigaiha, cincin, kanji, label bab, dan jumlah soal di kaki sampul. Judul di bawah papan. Datar (2D), tanpa efek 3D. */
   function cakupan(Q) {
     var n = {}; Q.forEach(function (q) { n[q.bab] = (n[q.bab] || 0) + 1; });
     var buku = D.bab.map(function (b, i) {
       var k = b.kj.length, kj = k === 4 ? esc(b.kj.slice(0, 2)) + '<br>' + esc(b.kj.slice(2)) : esc(b.kj), jml = (n[b.no] || 0) + ' soal';
-      return '<div class="ck-buku" role="listitem" style="--c:' + b.col + ';--i:' + i + '"><div class="ck-3d" aria-hidden="true"><div class="ck-badan">' +
-        '<span class="ck-punggung"></span><span class="ck-halaman"></span><span class="ck-dalam"></span>' +
+      return '<div class="ck-buku" role="listitem" style="--c:' + b.col + ';--i:' + i + '"><div class="ck-jilid" aria-hidden="true">' +
         '<span class="ck-sampul"><span class="ck-cincin"></span><small>' + esc(b.label) + '</small><b class="ck-kj" data-n="' + k + '">' + kj + '</b><em>' + jml + '</em></span>' +
-        '</div></div><span class="ck-t"><b>' + esc(b.title) + '</b><span class="ck-sr">' + esc(b.label) + ', ' + jml + '</span></span></div>';
+        '</div><span class="ck-t"><b>' + esc(b.title) + '</b><span class="ck-sr">' + esc(b.label) + ', ' + jml + '</span></span></div>';
     });
     return '<div class="card cakup"><h3 class="sec-h">Yang diukur</h3><div class="ck-rak" role="list">' +
       '<div class="ck-tingkat">' + buku.slice(0, 3).join('') + '</div><div class="ck-tingkat">' + buku.slice(3).join('') + '</div></div></div>';

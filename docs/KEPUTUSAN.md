@@ -111,6 +111,12 @@ Catatan keputusan yang sudah dikunci. Semua dokumen T1/T2 harus mengikuti ini.
 
 ## Pemilihan bab = rak buku 3D (24 Nov)
 - Referensi tim: ThreeUI "Ashen Press" (Meng To, Three.js r181). Diambil gerak & interaksinya, bukan gambarnya; isi, sampul, dan warna dibuat ulang.
+- Ganti aset rak (30 Nov, permintaan pemilik repo, khawatir hak cipta template): latar diganti **ruang Jepang (washitsu) bergaya anime**
+  (`assets/bg/rak_washitsu.webp`, dibuat tim dengan generator gambar AI, lihat `docs/ASET.md`), rak kayu ek diganti **rak hinoki bergaya anime**
+  (warna datar per sisi, garis tepi gelap, sekat tengah, laci dengan pegangan besi) yang berdiri di lantai ruangan; buku diberi garis tepi
+  dan cahaya dari kiri atas mengikuti gambar. Panel sobekan kertas diganti **kartu washi** (pita warna bab, garis tepi gaya anime),
+  blur latar diganti **redup hangat**. Kamera dimundurkan (offset 1,25 → 1,5) agar ruangan terlihat di sekeliling rak.
+  Yang masih berasal dari adaptasi template: mekanik buku 3D (angkat, pegang, putar, buka) dan shader sampul/punggung buku.
 - Prototipe: https://claude.ai/artifact/HcEfFzfnaz414uPJ3Wus6A (sumber: rak-bab-mensetsu-navi.html); versi produk = rak.html di repo.
 - Rak 2 susun × 4 buku: Bab 1–4 atas; Bab 5, Bab 6, Simulasi, Post-test & Rapor bawah. Sampul = warna bab + seigaiha + kanji (面接, 報連相, 入室, 自己紹介, 質疑応答, 退室, 模擬面接, 修了). Sampul belakang = isi bab (P1–Pn + kuis).
 - Alur: hover/ketuk → buku terangkat → pilih → buku keluar ke depan, rak blur, panel sobekan kertas dari kiri (label bab, judul, kanji, status, gambaran umum, daftar pelajaran) + tombol **Buka** dan **Tutup**. Tutup = buku kembali ke rak. Buka = sampul depan terbuka di engsel punggung → halaman judul mendekat memenuhi layar → berganti ke Sampul Bab (T01).

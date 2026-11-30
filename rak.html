@@ -9,13 +9,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@500;700&family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet">
 <!--
   Rak Bab Mensetsu Navi — prototipe gerak layar pemilihan bab.
-  Mekanik rak 3D, panel sobekan kertas, blur latar, hover/drag diadaptasi dari
-  "Ashen Press" (ThreeUI oleh Meng To, threeui.com), Three.js r181 (MIT).
-  Isi, sampul, warna, alur Buka/Tutup, kunci, dan penanda selesai dibuat ulang untuk Mensetsu Navi.
+  Mekanik buku 3D (angkat, pegang, putar, buka) awalnya diadaptasi dari "Ashen Press"
+  (ThreeUI oleh Meng To, threeui.com); Three.js r181 (MIT).
+  Dibuat sendiri untuk Mensetsu Navi: isi, sampul, warna, alur Buka/Tutup, kunci, penanda selesai,
+  selam/keluar buku, dan (30 Nov) latar ruang Jepang bergaya anime (assets/bg/rak_washitsu.webp, dibuat tim),
+  rak kayu bergaya anime, panel kartu washi, dan efek fokus redup. Lihat docs/ASET.md.
 -->
 <style>
   :root{
-    --bg:#D8D6DE;
+    --bg:#F3DDBB;
     --ink:#14171F;
     --ink-soft:rgba(22,33,62,.66);
     --paper:#fbf7ef;
@@ -60,18 +62,21 @@
     .rise{transform:none;transition:opacity .3s linear var(--d,0ms)}
   }
 
-  /* ---------- panel gambaran bab (sobekan kertas dari kiri) ---------- */
-  .wash{position:fixed;left:0;top:0;z-index:14;height:100vh;
-    width:min(680px,62vw);pointer-events:none;display:block}
-  body.mobile .wash{display:none}
-  .detail{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:16;
-    width:min(580px,52vw);padding:84px 110px 84px 54px;opacity:0;pointer-events:none;
-    transition:opacity .45s var(--ease) .14s}
-  .detail>*{max-width:350px}
-  .detail.on{opacity:1}
+  /* ---------- panel gambaran bab: kartu kertas washi (garis tepi gaya anime, pita warna bab seperti punggung buku) ---------- */
+  .detail{position:fixed;left:clamp(18px,3.2vw,48px);top:50%;z-index:16;width:min(440px,38vw);
+    padding:30px 32px 28px 42px;border-radius:20px;background:#FCF7ED;color:var(--ink);
+    border:2px solid #4E3222;box-shadow:5px 6px 0 rgba(78,50,34,.22),0 22px 44px -18px rgba(60,38,20,.45);
+    opacity:0;pointer-events:none;transform:translate(-28px,-50%);
+    transition:opacity .24s ease,transform .5s var(--ease)}
+  .detail::before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;border-radius:18px 0 0 18px;
+    background:var(--c,#0F4C81);box-shadow:inset -2px 0 0 rgba(0,0,0,.18)}
+  .detail::after{content:"";position:absolute;right:14px;bottom:12px;width:120px;height:72px;opacity:.09;pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Cg fill='none' stroke='%234E3222' stroke-width='1.4'%3E%3Cpath d='M0 20a20 20 0 0 1 40 0M7 20a13 13 0 0 1 26 0M14 20a6 6 0 0 1 12 0M-20 10a20 20 0 0 1 40 0M20 10a20 20 0 0 1 40 0'/%3E%3C/g%3E%3C/svg%3E") 0 0/40px 20px}
+  .detail>*{position:relative;max-width:360px}
+  .detail.on{opacity:1;transform:translate(0,-50%)}
   .detail.on .acts button{pointer-events:auto}
   .detail .meta{font-size:14px;font-weight:600;color:var(--ink-soft);margin:0 0 10px}
-  .detail h2{font-weight:800;font-size:40px;line-height:1.06;margin:0 0 6px;letter-spacing:-.02em;text-wrap:balance}
+  .detail h2{font-weight:800;font-size:36px;line-height:1.06;margin:0 0 6px;letter-spacing:-.02em;text-wrap:balance}
   .detail .jp{font-family:var(--mincho);font-weight:600;font-size:21px;margin:0 0 16px;color:var(--ink-soft)}
   .detail p.desc{font:400 16px/1.6 var(--sans);margin:0 0 16px;color:rgba(22,33,62,.86)}
   .status{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;
@@ -253,7 +258,6 @@
   </div>
 </header>
 
-<canvas class="wash" id="wash" aria-hidden="true"></canvas>
 <section class="detail" id="detail" aria-live="polite">
   <p class="meta" id="detail-meta"></p>
   <h2 id="detail-title"></h2>
@@ -315,7 +319,7 @@ const K = {
   activeDuration: 700, hoverDrop: 400, hoverLift: 1000,
   introStagger: 78, introWallFade: 1000, introFade: 460,
   fov: 20,
-  boxX: 4.80, boxY: 3.36, boxCY: 0.06, offset: 1.25, maxWidthPx: 1550,
+  boxX: 4.80, boxY: 3.36, boxCY: 0.06, offset: 1.5, maxWidthPx: 1550,   // offset 1,5: rak ±60 % lebar layar, ruangan terlihat di sekelilingnya
   orbitAz: 0.085, orbitEl: 0.052,
   activeX: 0.72, activeRot: [0.075, 0.285, 0.0],
   mTilt: -Math.PI/7, mFlat: -0.06,
@@ -579,137 +583,21 @@ function artEndpaper(b,W,H){
 }
 
 
-/* ---------- oak ---------- */
-function woodTexture(px){
-  const W=px, Hh=Math.round(px*0.5);
-  const c=C(W,Hh),g=c.getContext('2d'),r=mulberry(909);
-  g.fillStyle='#7d5228';g.fillRect(0,0,W,Hh);
-  // sapwood/heartwood drift, kept low-contrast so it never reads as plywood
-  for(let i=0;i<14;i++){
-    g.fillStyle=`rgba(${146+r()*40|0},${98+r()*26|0},${48+r()*22|0},${.06+r()*.09})`;
-    g.beginPath();g.ellipse(r()*W,r()*Hh,W*(.10+r()*.30),Hh*(.06+r()*.20),0,0,TAU);g.fill();
-  }
-  // the grain itself: many tight, slightly wandering lines
-  for(let i=0;i<430;i++){
-    const y0=r()*Hh, amp=Hh*(.004+r()*.020), f=0.6+r()*2.2, ph=r()*TAU;
-    const dark=r()<.34;
-    g.strokeStyle=dark
-      ? `rgba(${38+r()*26|0},${22+r()*16|0},${9+r()*10|0},${.36+r()*.55})`
-      : `rgba(${186+r()*40|0},${138+r()*32|0},${80+r()*26|0},${.14+r()*.32})`;
-    g.lineWidth=dark?(0.8+r()*1.8):(0.8+r()*2.6);
-    g.beginPath();
-    for(let x=0;x<=W;x+=8){
-      const y=y0+Math.sin(x/W*TAU*f+ph)*amp+Math.sin(x/W*TAU*f*2.7+ph*2)*amp*.4;
-      x?g.lineTo(x,y):g.moveTo(x,y);
-    }
-    g.stroke();
-  }
-  // cathedral figure — a few nested arcs, low contrast
-  for(let k=0;k<4;k++){
-    const cx=W*(.1+r()*.8), cy=Hh*(.15+r()*.7), sw=W*(.02+r()*.05);
-    for(let i=0;i<14;i++){
-      g.strokeStyle=`rgba(${62+r()*26|0},${38+r()*18|0},${16+r()*12|0},${.12+r()*.20})`;
-      g.lineWidth=0.8+r()*1.6;
-      g.beginPath();
-      g.moveTo(cx-sw*(1+i*.30),cy+Hh*.5);
-      g.quadraticCurveTo(cx,cy-Hh*(.12+i*.05),cx+sw*(1+i*.30),cy+Hh*.5);
-      g.stroke();
-    }
-  }
-  // medullary rays + open pores
-  for(let i=0;i<520;i++){
-    g.fillStyle=`rgba(${208+r()*26|0},${172+r()*28|0},${118+r()*28|0},${.05+r()*.15})`;
-    g.fillRect(r()*W,r()*Hh,1+r()*2,Hh*(.01+r()*.05));
-  }
-  for(let i=0;i<9000;i++){
-    g.fillStyle=`rgba(${44+r()*28|0},${26+r()*16|0},${10+r()*10|0},${.12+r()*.34})`;
-    g.fillRect(r()*W,r()*Hh,1+r()*4,1);
-  }
-  const t=new THREE.CanvasTexture(c);
-  t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;
-  return t;
-}
+/* ---------- latar: ruang Jepang bergaya anime ----------
+   assets/bg/rak_washitsu.webp (dibuat tim dengan generator gambar AI; asal & prompt di docs/ASET.md) dipasang sebagai
+   dinding 3D tepat di belakang rak. Tengah gambar dinding kosong; garis lantai (dinding bertemu lantai kayu) ada di
+   79 % tinggi gambar dan dikunci di y = LATAR.lantai, jadi rak selalu tampak berdiri di lantai ruangan itu. */
+const LATAR = {src:'assets/bg/rak_washitsu.webp', asp:1586/992, garis:0.79, lantai:-1.55, warna:0xF3DDBB};
 
-/* ---------- limewashed wall, baked ---------- */
-const WALL = {x0:-9.15,x1:9.15,y0:-9.67,y1:8.63};
-const WT = {
-  peak:231, bell:15, bellR:4.6, rightLift:4,
-  vFall:20, vStart:0.70, vRange:3.2,
-  bounce:38, bounceR:2.70, bouncePow:2.6,
-  shTop:0.45, shTopR:2.40, shPow:2.3, shRightMul:0.68,
-  shBot:0.50, shBotR:2.70, shBotRightMul:0.90,
-  plankHalf:2.62, plankFeather:1.50,
-  shLeft:-4.10, shLeftFeather:2.20, shRight:1.90, shRightFeather:2.00,
-  tint:[1.0,0.958,0.892],       // washi
+/* ---------- rak gaya anime ----------
+   Kotak-kotak kayu hinoki dengan warna datar per sisi (cel shading: cahaya dari kiri atas, sama dengan gambar latar)
+   dan garis tepi gelap (kotak terbalik yang sedikit lebih besar, hanya sisi belakangnya yang digambar). */
+const RAK = {
+  kayu:  {depan:'#c27f4f', atas:'#dca46f', kiri:'#cf9060', kanan:'#a4693f', bawah:'#7c4a2c'},
+  gelap: {depan:'#8a5233', atas:'#a3653f', kiri:'#94593a', kanan:'#734327', bawah:'#5c3520'},   // panel belakang
+  tepi:'#4e3222', besi:'#3a3434',
+  tebalSisi:0.12, atasY:1.74, tebalAtas:0.09, tebalPapan:0.105, garis:0.011,
 };
-/* tiling paper tooth — fibres, mottle and a fine grain */
-function paperTexture(px){
-  const c=C(px,px),g=c.getContext('2d'),r=mulberry(2027);
-  g.fillStyle='#808080';g.fillRect(0,0,px,px);
-  for(let i=0;i<70;i++){
-    g.fillStyle=`rgba(${r()<.5?255:0},${r()<.5?255:0},${r()<.5?255:0},${.012+r()*.03})`;
-    g.beginPath();g.ellipse(r()*px,r()*px,px*(.05+r()*.28),px*(.04+r()*.22),r()*TAU,0,TAU);g.fill();
-  }
-  for(let i=0;i<5200;i++){
-    const x=r()*px,y=r()*px,l=1+r()*px*0.035,a=r()*TAU;
-    g.strokeStyle=r()<.5?`rgba(255,255,255,${.03+r()*.11})`:`rgba(0,0,0,${.03+r()*.13})`;
-    g.lineWidth=r()<.85?1:2;
-    g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();
-  }
-  const img=g.getImageData(0,0,px,px),d=img.data;
-  for(let i=0;i<d.length;i+=4){const n=(r()-0.5)*40;d[i]+=n;d[i+1]+=n;d[i+2]+=n;}
-  g.putImageData(img,0,0);
-  const t=new THREE.CanvasTexture(c);
-  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;
-  t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;
-  return t;
-}
-function wallTexture(px){
-  const c=C(px,px),g=c.getContext('2d');
-  const Ww=WALL.x1-WALL.x0, Hh=WALL.y1-WALL.y0;
-  const img=g.createImageData(px,px), d=img.data;
-  const PT=K.shelfTop, PB=[K.shelfTop[0]-K.plankThick, K.shelfTop[1]-K.plankThick];
-  const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
-  const r=mulberry(5);
-  for(let j=0;j<px;j++){
-    const y = WALL.y1 - (j+0.5)/px*Hh;
-    for(let i=0;i<px;i++){
-      const x = WALL.x0 + (i+0.5)/px*Ww;
-      const ax=Math.abs(x)/WT.bellR;
-      let L = WT.peak - WT.bell*ax*ax + WT.rightLift*clamp(x/4,0,1);
-      L -= WT.vFall*sm((WT.vStart-y)/WT.vRange)*sm((-x+2.8)/8.6);
-      const inPlank = 1-sm((Math.abs(x)-WT.plankHalf)/WT.plankFeather);
-      const inShadow = sm((x-WT.shLeft)/WT.shLeftFeather)*(1-sm((x-WT.shRight)/WT.shRightFeather));
-      for(const pt of PT){
-        const dy=y-pt; if(dy<0||dy>WT.bounceR) continue;
-        L += WT.bounce*Math.pow(1-dy/WT.bounceR,WT.bouncePow)*inPlank;
-      }
-      const rb=sm((x+4.8)/9.6);
-      let dy=PB[0]-y;
-      if(dy>0&&dy<WT.shTopR) L *= 1-WT.shTop*(1-(1-WT.shRightMul)*rb)*Math.pow(1-dy/WT.shTopR,WT.shPow)*inShadow;
-      dy=PB[1]-y;
-      if(dy>0&&dy<WT.shBotR) L *= 1-WT.shBot*(1-(1-WT.shBotRightMul)*rb)*Math.pow(1-dy/WT.shBotR,WT.shPow)*inShadow;
-      // the uprights sit proud of the wall and drop a soft edge shadow
-      for(const ux of [-2.68,2.68]){
-        const dx=x-ux;
-        const s=Math.exp(-Math.pow((dx+ (ux<0?0.30:-0.06))/0.40,2));
-        const band=sm((y+3.6)/1.6)*(1-sm((y-1.9)/1.7));   // no hard ends
-        L *= 1-0.30*s*band;
-      }
-      const o=(j*px+i)*4;
-      const n=(r()-0.5)*5;            // limewash tooth
-      d[o]  =clamp((L+n)*WT.tint[0],0,255);
-      d[o+1]=clamp((L+n)*WT.tint[1],0,255);
-      d[o+2]=clamp((L+n)*WT.tint[2],0,255);
-      d[o+3]=255;
-    }
-  }
-  g.putImageData(img,0,0);
-  const t=new THREE.CanvasTexture(c);
-  t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
-  t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;
-  return t;
-}
 
 /* ════════════════════════════════════════════════════════════════════════
    4 · THE ROOM
@@ -721,9 +609,9 @@ const canvas   = document.getElementById('gl');
     document.getElementById('nogl-list').innerHTML=BOOKS.map(b=>`<button style="min-height:48px;border-radius:14px;border:0;background:${b.col};color:#fff;font:700 15px var(--sans);cursor:pointer" onclick="window.parent.MN_APP&&window.parent.MN_APP.open(${b.no})">${b.label} · ${b.title}${b.status==='locked'?' (terkunci)':''}</button>`).join('');
     document.getElementById('loader').classList.add('gone');
     throw new Error('WebGL tidak tersedia'); } }
-const renderer = new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance'});
+const renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE?1.5:2));
-renderer.setClearColor(0xD8D6DE,1);
+renderer.setClearColor(LATAR.warna,1);
 renderer.toneMapping = THREE.NoToneMapping;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.autoClear = false;
@@ -733,83 +621,85 @@ const camera = new THREE.PerspectiveCamera(K.fov,1,0.2,100);
 const LAY_BG = 0, LAY_FG = 1;
 const books = [];
 
-/* ---- wall ---- */
-const wallMat = new THREE.ShaderMaterial({
-  transparent:true,
-  uniforms:{uBake:{value:wallTexture(1024)},uPaper:{value:paperTexture(512)},uOpacity:{value:0}},
-  vertexShader:`varying vec2 vUv; void main(){vUv=uv;
-    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
-  fragmentShader:`
-    uniform sampler2D uBake; uniform sampler2D uPaper; uniform float uOpacity;
-    varying vec2 vUv;
-    void main(){
-      vec3 bake=texture2D(uBake,vUv).rgb;
-      float fine=texture2D(uPaper,vUv*13.0).r;
-      float mid =texture2D(uPaper,vUv*3.1+vec2(0.37,0.19)).r;
-      vec3 col=bake*(0.86+0.28*fine)*(0.93+0.14*mid);
-      gl_FragColor=vec4(col,uOpacity);
-      #include <colorspace_fragment>
-    }`});
-const wall = new THREE.Mesh(new THREE.PlaneGeometry(WALL.x1-WALL.x0,WALL.y1-WALL.y0),wallMat);
-wall.position.set(0,(WALL.y0+WALL.y1)/2,K.wallZ);
+/* ---- dinding: gambar latar (ukuran dan letaknya diatur pasLatar() tiap kali kamera dibingkai) ---- */
+const wallMat = new THREE.MeshBasicMaterial({color:LATAR.warna,transparent:true,opacity:0});
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(1,1),wallMat);
+wall.position.set(0,0,K.wallZ);
 scene.add(wall);
+const muatLatar = new THREE.TextureLoader().loadAsync(LATAR.src).then(t=>{
+  t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8;
+  t.minFilter=THREE.LinearMipmapLinearFilter; t.magFilter=THREE.LinearFilter;
+  wallMat.map=t; wallMat.color.set(0xffffff); wallMat.needsUpdate=true;
+}).catch(()=>{});   /* gagal dimuat: dinding krem polos */
+function pasLatar(){
+  const tan=Math.tan(K.fov*Math.PI/360), dz=DIST-K.wallZ;
+  const visH=2*dz*tan, visW=visH*camera.aspect, cy=MOBILE?mobileTargetY():K.boxCY, m=1.05;
+  /* lebar penuh layar (+ ruang untuk kamera yang ikut kursor) dan cukup tinggi di atas & di bawah garis lantai */
+  let h=Math.max(visW*m/LATAR.asp, visH*1.08,
+                 (cy+visH*m/2-LATAR.lantai)/LATAR.garis, (LATAR.lantai-cy+visH*m/2)/(1-LATAR.garis));
+  wall.scale.set(h*LATAR.asp,h,1);
+  wall.position.y=LATAR.lantai+(LATAR.garis-0.5)*h;
+}
 
-/* ---- oak ---- */
-const WOOD_TEX = woodTexture(1024);
-function oakMaterial(axis){
-  return new THREE.ShaderMaterial({
-    transparent:true,
-    uniforms:{uWood:{value:WOOD_TEX},uOpacity:{value:0},uAxis:{value:axis||0}},
-    vertexShader:`
-      varying vec3 vP; varying vec3 vN;
-      void main(){ vP=position; vN=normalize(normalMatrix*normal);
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+/* ---- rak kayu bergaya anime ---- */
+function bahanRak(w){
+  const C3=c=>new THREE.Color(c);
+  return new THREE.ShaderMaterial({transparent:true,
+    uniforms:{uOpacity:{value:0},cDepan:{value:C3(w.depan)},cAtas:{value:C3(w.atas)},cKiri:{value:C3(w.kiri)},
+      cKanan:{value:C3(w.kanan)},cBawah:{value:C3(w.bawah)},uArah:{value:0}},
+    vertexShader:`varying vec3 vN; varying vec3 vP;
+      void main(){ vN=normalize(mat3(modelMatrix)*normal); vec4 wp=modelMatrix*vec4(position,1.0); vP=wp.xyz;
+        gl_Position=projectionMatrix*viewMatrix*wp; }`,
     fragmentShader:`
-      uniform sampler2D uWood; uniform float uOpacity; uniform float uAxis;
-      varying vec3 vP; varying vec3 vN;
+      uniform float uOpacity, uArah; uniform vec3 cDepan, cAtas, cKiri, cKanan, cBawah;
+      varying vec3 vN; varying vec3 vP;
+      float h1(float x){ return fract(sin(x*127.1)*43758.5453); }
       void main(){
-        vec3 n=normalize(vN), an=abs(n);
-        vec2 uvH, uvV, uvE;
-        if(uAxis<0.5){                       // grain runs along X (shelves)
-          uvH=vec2(vP.x*0.140, vP.z*0.30);
-          uvV=vec2(vP.x*0.140, vP.y*0.44);
-          uvE=vec2(vP.z*0.30,  vP.y*0.44);
-        } else {                             // grain runs along Y (uprights)
-          uvH=vec2(vP.y*0.100, vP.z*0.30);
-          uvV=vec2(vP.y*0.100, vP.x*0.55);
-          uvE=vec2(vP.z*0.30,  vP.x*0.55);
-        }
-        vec2 uv=mix(mix(uvV,uvH,an.y),uvE,an.x);
-        vec3 wood=texture2D(uWood,uv).rgb;
-        float up=max(n.y,0.0), dn=max(-n.y,0.0), fwd=max(n.z,0.0), side=abs(n.x);
-        float t = 1.22*up + 0.14*dn + 0.86*fwd + 0.48*side;
-        float ao = mix(0.66,1.0, clamp((vP.z+0.42)/0.66,0.0,1.0));
-        t *= mix(1.0, ao, up);
-        t *= mix(0.88,1.0, 1.0-pow(clamp(abs(vP.x)/2.62,0.0,1.0),8.0));
-        vec3 col = wood*t;
-        // planed arris catching the light along the front top edge
-        float arris = smoothstep(0.30,0.50,vP.z*2.0+0.5)*pow(clamp(n.z,0.0,1.0),1.5);
-        col += vec3(0.10,0.082,0.055)*arris;
-        col += vec3(0.05,0.040,0.026)*pow(clamp(n.z,0.0,1.0),5.0);    // satin sheen
+        vec3 n=normalize(vN), a=abs(n), col;
+        if(a.y>a.x&&a.y>a.z) col = n.y>0.0 ? cAtas : cBawah;
+        else if(a.x>a.z)     col = n.x<0.0 ? cKiri : cKanan;
+        else                 col = cDepan;
+        /* serat kayu gaya lukisan: beberapa garis tipis memanjang, jarang dan samar */
+        float u = uArah<0.5 ? vP.y*38.0 + sin(vP.x*1.7)*0.6 : vP.x*38.0 + sin(vP.y*1.3)*0.6;
+        float baris = floor(u), f = fract(u);
+        float ada = step(0.62, h1(baris + (uArah<0.5 ? floor(vP.x*0.9) : floor(vP.y*0.9))*13.0));
+        float garis = ada*(1.0-smoothstep(0.0,0.16,abs(f-0.5)));
+        col *= 1.0 - 0.09*garis*(1.0-a.y);
         gl_FragColor=vec4(col,uOpacity);
         #include <colorspace_fragment>
       }`});
 }
-const oakH = oakMaterial(0), oakV = oakMaterial(1);
+const kayuH=bahanRak(RAK.kayu), kayuV=bahanRak(RAK.kayu), kayuBelakang=bahanRak(RAK.gelap);
+kayuV.uniforms.uArah.value=1;
+const besiMat=new THREE.MeshBasicMaterial({color:RAK.besi,transparent:true,opacity:0});
+const tepiMat=new THREE.MeshBasicMaterial({color:RAK.tepi,side:THREE.BackSide,transparent:true,opacity:0});
+const BAHAN_RAK=[kayuH,kayuV,kayuBelakang,besiMat,tepiMat];
 const furniture = new THREE.Group();
 scene.add(furniture);
-function plank(yTop){
-  const m=new THREE.Mesh(new THREE.BoxGeometry(K.plankHalf*2,K.plankThick,K.plankDepth),oakH);
-  m.position.set(0,yTop-K.plankThick/2,K.wallZ+K.plankDepth/2);
-  return m;
+function kotak(w,h,d,x,y,z,bahan,garis){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),bahan); m.position.set(x,y,z);
+  if(garis!==false){ const t=RAK.garis; m.add(new THREE.Mesh(new THREE.BoxGeometry(w+2*t,h+2*t,d+2*t),tepiMat)); }
+  furniture.add(m); return m;
 }
-function upright(x){
-  const h=3.72;
-  const m=new THREE.Mesh(new THREE.BoxGeometry(0.095,h,K.plankDepth),oakV);
-  m.position.set(x,-0.10,K.wallZ+K.plankDepth/2);
-  return m;
+{
+  const F=LATAR.lantai, Z0=K.wallZ, D=K.plankDepth, zc=Z0+D/2, ts=RAK.tebalSisi, hw=K.plankHalf, top=RAK.atasY;
+  const xs=hw+ts/2, pT=RAK.tebalPapan, s0=K.shelfTop[0], s1=K.shelfTop[1];
+  kotak(hw*2,top-F,0.02,0,(F+top)/2,Z0+0.012,kayuBelakang);                        // panel belakang
+  kotak(ts,top-F,D,-xs,(F+top)/2,zc,kayuV); kotak(ts,top-F,D,xs,(F+top)/2,zc,kayuV);   // dua sisi
+  kotak(2*(hw+ts)+0.12,RAK.tebalAtas,D+0.06,0,top+RAK.tebalAtas/2,Z0+(D+0.06)/2,kayuH);   // papan atas (sedikit menjorok)
+  kotak(hw*2,pT,D,0,s0-pT/2,zc,kayuH);                                              // papan tengah
+  kotak(hw*2,s1-F,D-0.03,0,(F+s1)/2,zc-0.015,kayuH);                                 // alas laci (papan bawah sampai lantai)
+  const lh=(s1-F)-0.07, lw=hw-0.07, lz=zc-0.015+(D-0.03)/2+0.008;
+  for(const sx of [-1,1]){                                                           // dua laci + pegangan besi
+    kotak(lw,lh,0.016,sx*(hw/2),(F+s1)/2,lz,kayuH);
+    kotak(0.24,0.035,0.02,sx*(hw/2),(F+s1)/2+0.01,lz+0.016,besiMat,false);
+  }
+  kotak(0.06,top-s0,D-0.06,0,(s0+top)/2,zc-0.03,kayuV);                              // sekat tengah atas
+  kotak(0.06,s0-pT-s1,D-0.06,0,(s0-pT+s1)/2,zc-0.03,kayuV);                          // sekat tengah bawah
+  for(const sx of [-1,1]){                                                           // siku besi di sudut depan papan atas
+    kotak(0.12,0.04,0.012,sx*(hw+ts-0.01),top+RAK.tebalAtas/2,Z0+D+0.066,besiMat,false);
+  }
 }
-furniture.add(plank(K.shelfTop[0]),plank(K.shelfTop[1]),upright(-(K.plankHalf+0.045)),upright(K.plankHalf+0.045));
 
 /* ---- shadow sprites ---- */
 function shadowTex(){
@@ -898,12 +788,13 @@ const COVER_FS = `
       - vB2*(hy + (grain.y*0.0022+(tooth-0.5)*0.009)*uSatin));
     vec3 V=normalize(vWV);
 
-    // one key from above and to the right, a broad fill bounced off the paper wall
-    vec3 L=normalize(vec3(0.52,0.70,0.55));
-    vec3 F=normalize(vec3(-0.35,-0.18,0.92));
+    // cahaya utama dari kiri atas (jendela shoji di gambar latar) + pantulan lembut; diberi batas terang-gelap ala cel
+    vec3 L=normalize(vec3(-0.52,0.70,0.55));
+    vec3 F=normalize(vec3(0.35,-0.18,0.92));
     float key=max(dot(N,L),0.0);
     float fill=max(dot(N,F),0.0);
-    float shade=0.70+0.34*key+0.14*fill;
+    float cel=smoothstep(0.40,0.47,key);
+    float shade=0.80+0.20*cel+0.10*fill;
     vec3 col=tex.rgb*shade;
 
     // a tight specular that only fires on the chamfer, plus a broad satin lobe
@@ -1088,13 +979,17 @@ function buildBook(data,index){
   const titleMat=new THREE.MeshBasicMaterial({map:titleTex,transparent:true,opacity:0});
   const body=new THREE.Mesh(bodyGeo,[pages,spineMat,pages,pages,titleMat,clothMat]);
   gScl.add(body);
+  /* garis tepi gaya anime: kotak sedikit lebih besar, hanya sisi belakangnya yang digambar, warna bab yang digelapkan */
+  const tepiMat=new THREE.MeshBasicMaterial({color:new THREE.Color(shade(data.col,-0.62)),side:THREE.BackSide,transparent:true,opacity:0});
+  const tepi=new THREE.Mesh(new THREE.BoxGeometry(SZW+0.024,SZH+0.024,SZD+2*K.chamf+0.024),tepiMat);
+  gScl.add(tepi);
 
   const mk=(tex,satin,seed)=>new THREE.ShaderMaterial({transparent:true,
     uniforms:{uTex:{value:tex},uSatin:{value:satin},uOpacity:{value:0},uSeed:{value:seed},
               uBow:{value:K.bow},uChamf:{value:K.chamf},uER:{value:K.chamfR},
               uW:{value:SZW},uH:{value:SZH}},
     vertexShader:COVER_VS,fragmentShader:COVER_FS});
-  const coverMat=mk(coverTex,1.0,index*7.3);
+  const coverMat=mk(coverTex,0.35,index*7.3);
   const cover=new THREE.Mesh(faceGeo,coverMat);
   // the front board hangs on a hinge at the spine
   const hinge=new THREE.Group(); hinge.position.set(-SZW/2,0,SZD/2+K.chamf+0.0008); gScl.add(hinge);
@@ -1107,7 +1002,7 @@ function buildBook(data,index){
   const endMat=new THREE.MeshBasicMaterial({map:endTex,transparent:true,opacity:0});
   const endp=new THREE.Mesh(new THREE.PlaneGeometry(SZW*0.99,SZH*0.99),endMat);
   endp.rotation.y=Math.PI; endp.position.set(SZW/2,0,-0.016); hinge.add(endp);
-  const backMat=mk(coverTex,0.55,index*3.1+11);
+  const backMat=mk(coverTex,0.25,index*3.1+11);
   const back=new THREE.Mesh(faceGeo,backMat);
   back.position.z=-SZD/2-K.chamf-0.0008; back.rotation.y=Math.PI; gScl.add(back);
   B.backLoaded=false;
@@ -1124,7 +1019,7 @@ function buildBook(data,index){
 
   const wallSh=new THREE.Mesh(new THREE.PlaneGeometry(2.20,2.70),
     new THREE.MeshBasicMaterial({map:SHADOW_TEX,transparent:true,opacity:0,depthWrite:false,color:0x241c12}));
-  wallSh.position.set(B.basePos[0]-0.05,B.basePos[1]-0.04,K.wallZ+0.004);
+  wallSh.position.set(B.basePos[0]+0.05,B.basePos[1]-0.04,K.wallZ+0.026);
   scene.add(wallSh);
 
   const footZ=K.bookZ+(SZH/2)*Math.sin(-B._lean);            // where the boards meet the plank
@@ -1166,7 +1061,7 @@ function buildBook(data,index){
   refl.position.set(B.basePos[0],K.shelfTop[data.shelf]+0.0012,footZ+0.24);
   scene.add(refl);
 
-  Object.assign(B,{gRoot,gHover,gWob,gTilt,gScl,body,cover,back,coverMat,backMat,spineMat,
+  Object.assign(B,{gRoot,gHover,gWob,gTilt,gScl,body,tepiMat,cover,back,coverMat,backMat,spineMat,
     clothMat,pages,hit,wallSh,cs,crease,refl,reflMat,hinge,titleMat,endMat,blankMat,kosong:0,shakeT:0,
     tCover:new Tw([0]),
     tHover:new Tw([...B.base]), tTilt:new Tw(MOBILE?[K.mTilt,0,0]:[...B.rest]),
@@ -1239,7 +1134,7 @@ function clearActive(){
   if(S.anim==='open'){closeBab();return;}
   if(S.anim==='opening'||S.anim==='closing')return;
   const B=S.active;S.active=null;
-  detailEl.classList.remove('on');document.body.classList.remove('reading');WASH.target=0;hintEl.classList.remove('on');
+  detailEl.classList.remove('on');document.body.classList.remove('reading');hintEl.classList.remove('on');
   mDetails.textContent='Detail'; if(MOBILE) fillMbar(BOOKS[M.index]);
   dragReset();
   toInactive(B);
@@ -1284,7 +1179,7 @@ function openBab(B){
   if(!MOBILE&&!kurang&&APP&&APP.masukBuku){ try{ selam=!!APP.masukBuku(B.data.no); }catch(err){ selam=false; } }
   if(selam) NOW=performance.now();          // jam animasi dimulai setelah penyusunan, jadi tidak ada lompatan di awal
   S.anim='opening'; B.flipped=false; dragReset(); B.sWob.start([0,0,0]);
-  detailEl.classList.remove('on'); WASH.target=0; hintEl.classList.remove('on');
+  detailEl.classList.remove('on'); hintEl.classList.remove('on');
   document.body.style.cursor='default'; document.body.classList.add('opening');
   const ay=(MOBILE?mobileTargetY():K.boxCY)-B.tHover.v[1];
   const D=kurang?240:K.openDur;
@@ -1376,9 +1271,9 @@ window.MN_RAK_KELUAR=function(no){
   B.tActiveP.set([0,K.boxCY-B.tHover.v[1],activeZ()]);
   B.kosong=1; setLayer(B,LAY_FG); B.gRoot.renderOrder=10;
   S.active=B; S.lifted=B; S.anim='closing';
-  detailEl.classList.remove('on'); WASH.target=0; WASH.t=0; WASH.dirty=true; hintEl.classList.remove('on');
+  detailEl.classList.remove('on'); hintEl.classList.remove('on');
   document.body.classList.remove('reading'); document.body.classList.add('opening','menyelam');
-  blurTw._w=true; blurTw.i.set([16]); blurTw.n.set([6]);
+  redupTw._w=true; redupTw.set([1]);
   const fit=Math.max((SZH*0.5)/(0.60*tanFov()),(SZW*0.5)/(0.60*tanFov()*camera.aspect));
   // tahan 90 ms: rak sempat menggambar beberapa frame di balik kartu sebelum kartu mulai mengecil
   Object.assign(KELUAR,{on:true,B,t0:NOW+90,d:700,zoomA:zoomAt(fit-B.tHover.v[2]-SZD/2),zoom:zoomCover()/0.92,
@@ -1469,71 +1364,32 @@ function frameCamera(){
   }
   applyCamera();
   camera.updateProjectionMatrix();
+  pasLatar();
 }
 
-const rt=new THREE.WebGLRenderTarget(2,2,{
-  type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,
-  depthBuffer:true,stencilBuffer:false,samples:4});
-const NOISE_N=256, noiseData=new Uint8Array(NOISE_N*NOISE_N*4);
-{ const r=mulberry(4242);
-  for(let i=0;i<NOISE_N*NOISE_N;i++){noiseData[i*4]=(r()*255)|0;noiseData[i*4+1]=(r()*255)|0;
-    noiseData[i*4+2]=(r()*255)|0;noiseData[i*4+3]=255;} }
-const noiseTex=new THREE.DataTexture(noiseData,NOISE_N,NOISE_N);
-noiseTex.wrapS=noiseTex.wrapT=THREE.RepeatWrapping;
-noiseTex.minFilter=noiseTex.magFilter=THREE.LinearFilter;noiseTex.needsUpdate=true;
-
-const passMat=new THREE.ShaderMaterial({
-  depthTest:false,depthWrite:false,
-  uniforms:{backgroundTexture:{value:rt.texture},noiseTexture:{value:noiseTex},
-    noiseScale:{value:6},intensity:{value:0},ignoreBlur:{value:true},
-    samples:{value:30},resolution:{value:new THREE.Vector2(1,1)}},
+/* fokus: saat buku dipegang/dibuka, rak di belakangnya diredupkan dengan lapisan cokelat hangat yang lebih pekat di tepi
+   (satu segitiga layar penuh; jauh lebih ringan daripada blur) */
+const redupMat=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,
+  uniforms:{uA:{value:0}},
   vertexShader:`varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}`,
-  fragmentShader:`
-    uniform sampler2D backgroundTexture; uniform sampler2D noiseTexture;
-    uniform float noiseScale; uniform float intensity; uniform bool ignoreBlur;
-    uniform float samples; uniform vec2 resolution;
-    varying vec2 vUv;
-    const float pi=3.14159265359;
-    const float goldenAngle=pi*(3.0-sqrt(5.0));
-    vec4 goldenBlur(vec2 uv,sampler2D tex){
-      float noise=texture2D(noiseTexture,uv*noiseScale).r;
-      float angle=pi+(noise-0.5)*2.0*pi*2.0;
-      vec2 polar=vec2(cos(angle),sin(angle));
-      vec4 sum=vec4(0.0);
-      vec2 a=vec2(1024.)*vec2(1.,resolution.x/resolution.y);
-      for(int i=1;i<=32;i++){
-        if(float(i)>samples)break;
-        float r=intensity*sqrt(float(i)/samples);
-        float theta=float(i)*goldenAngle;
-        vec2 off=vec2(polar.x*cos(theta)-polar.y*sin(theta),
-                      polar.y*cos(theta)+polar.x*sin(theta));
-        sum+=texture2D(tex,uv+(off*r/a));
-      }
-      return sum/samples;
-    }
-    void main(){
-      gl_FragColor=texture2D(backgroundTexture,vUv);
-      if(!ignoreBlur) gl_FragColor=goldenBlur(vUv,backgroundTexture);
-      gl_FragColor.a=1.0;
-      #include <colorspace_fragment>
-    }`});
+  fragmentShader:`uniform float uA; varying vec2 vUv;
+    void main(){ vec2 c=(vUv-0.5)*vec2(1.3,1.0);
+      float tepi=smoothstep(0.18,0.85,length(c));
+      gl_FragColor=vec4(0.22,0.14,0.08,uA*(0.34+0.30*tepi)); }`});
 const quadGeo=new THREE.BufferGeometry();
 quadGeo.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
 quadGeo.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,2,0,0,2],2));
-const quad=new THREE.Mesh(quadGeo,passMat); quad.frustumCulled=false;
+const quad=new THREE.Mesh(quadGeo,redupMat); quad.frustumCulled=false;
 const quadScene=new THREE.Scene(); quadScene.add(quad);
 const quadCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
-const blurTw={i:new Tw([0]),n:new Tw([1])};
+const redupTw=new Tw([0]); redupTw._w=false;
 
 function resize(){
   VW=Math.max(1,innerWidth); VH=Math.max(1,innerHeight);
   renderer.setSize(VW,VH,false);
-  const pr=renderer.getPixelRatio();
-  rt.setSize(Math.round(VW*pr),Math.round(VH*pr));
-  passMat.uniforms.resolution.value.set(VW*pr,VH*pr);
   frameCamera();
 }
-addEventListener('resize',()=>{resize();washResize();});
+addEventListener('resize',resize);
 
 /* ════════════════════════════════════════════════════════════════════════
    6 · UI
@@ -1544,108 +1400,6 @@ const dDesc=document.getElementById('detail-desc'), dJp=document.getElementById(
 const dStatus=document.getElementById('detail-status'), dLessons=document.getElementById('detail-lessons');
 const dOpen=document.getElementById('detail-open'), dClose=document.getElementById('detail-close');
 const hintEl=document.getElementById('hint');
-/* ---- a torn sheet that slides in from the left to carry the copy ---- */
-const washEl=document.getElementById('wash');
-const wctx=washEl.getContext('2d');
-const WASH={t:0,target:0,w:1,h:1,sheet:null,travel:1,dirty:true};
-
-function hash1(i){ let x=Math.sin(i*127.1+311.7)*43758.5453; return x-Math.floor(x); }
-function vnoise1(t,seed){
-  const i=Math.floor(t), f=t-i, u=f*f*(3-2*f);
-  return lerp(hash1(i+seed*97.3), hash1(i+1+seed*97.3), u);
-}
-function hash2(x,y){ let v=Math.sin(x*12.9898+y*78.233)*43758.5453; return v-Math.floor(v); }
-
-/* the torn band: solid on the left, breaking into fibres on the right */
-function buildTearBand(TW,h){
-  const oct=[[1/430,44],[1/170,21],[1/74,10.5],[1/31,5.0],[1/13,2.4],[1/6,1.2]];
-  const edge=new Float32Array(h);
-  for(let y=0;y<h;y++){
-    let e=TW*0.42;
-    for(let k=0;k<oct.length;k++) e+=(vnoise1(y*oct[k][0],k+1)-0.5)*2*oct[k][1];
-    edge[y]=e;
-  }
-  const a=new Float32Array(TW*h);
-  for(let y=0;y<h;y++){
-    const e=edge[y];
-    const fib=5+17*vnoise1(y/8.5,11);          // fibre length varies down the tear
-    for(let x=0;x<TW;x++){
-      const t=(x-e)/fib;
-      let v;
-      if(t<=0) v=1;
-      else if(t>=1.35) v=0;
-      else {
-        // break the falloff up so it reads as fibres rather than a soft cut
-        const n=hash2(Math.floor(x*0.9),Math.floor(y*0.75))*0.62
-               +hash2(Math.floor(x*2.4)+37,Math.floor(y*2.1)+11)*0.38;
-        v=clamp(1.18-t-(n-0.5)*0.95,0,1);
-        v=v*v*(3-2*v);
-      }
-      a[y*TW+x]=v;
-    }
-  }
-  return a;
-}
-function tintBand(a,TW,h,r,g0,b0,edgeDark){
-  const c=C(TW,h), g=c.getContext('2d');
-  const img=g.createImageData(TW,h), d=img.data;
-  for(let i=0;i<TW*h;i++){
-    const v=a[i];
-    let k=1;
-    if(edgeDark&&v>0.02&&v<0.97) k=0.86+0.14*v;   // compressed fibres at the tear
-    d[i*4]=r*k; d[i*4+1]=g0*k; d[i*4+2]=b0*k;
-    d[i*4+3]=v*255;
-  }
-  g.putImageData(img,0,0);
-  return c;
-}
-function buildSheet(){
-  const w=WASH.w,h=WASH.h;
-  if(w<8||h<8) return;
-  const TW=Math.min(210,Math.round(w*0.34));
-  const X0=Math.max(0,w-TW-46);
-  const a=buildTearBand(TW,h);
-  const paper=tintBand(a,TW,h,219,202,175,true);
-  const dark =tintBand(a,TW,h,86,68,46,false);
-  const cv=C(w,h), g=cv.getContext('2d');
-  // the sheet casts a soft shadow onto the scene behind it
-  const BL=40;                       // the sheet bleeds past the left edge of the canvas
-  g.save(); g.globalAlpha=0.34; g.filter=`blur(${Math.round(h*0.020)}px)`;
-  g.fillStyle='#56432e'; g.fillRect(-BL,0,X0+16+BL,h);
-  g.drawImage(dark,X0+16,0);
-  g.restore();
-  // the sheet itself
-  const pg=g.createLinearGradient(0,0,w,0);
-  pg.addColorStop(0,'rgb(222,206,180)');
-  pg.addColorStop(0.72,'rgb(219,202,175)');
-  pg.addColorStop(1,'rgb(213,195,167)');
-  g.fillStyle=pg; g.fillRect(-BL,0,X0+1+BL,h);
-  g.drawImage(paper,X0,0);
-  // fibre grain, only where there is paper
-  g.globalCompositeOperation='source-atop';
-  const r=mulberry(913);
-  for(let i=0;i<2600;i++){
-    const x=r()*w, y=r()*h, l=2+r()*26, ang=(r()-0.5)*0.5;
-    g.strokeStyle=r()<0.5?`rgba(255,250,240,${0.02+r()*0.05})`:`rgba(120,98,70,${0.02+r()*0.05})`;
-    g.lineWidth=r()<0.85?1:2;
-    g.beginPath(); g.moveTo(x,y); g.lineTo(x+Math.cos(ang)*l,y+Math.sin(ang)*l); g.stroke();
-  }
-  g.fillStyle='rgba(255,252,244,0.05)';
-  g.fillRect(-BL,0,w+BL,h*0.5);
-  g.globalCompositeOperation='source-over';
-  WASH.sheet=cv; WASH.travel=X0+TW+60;
-}
-function washResize(){
-  const w=Math.max(1,washEl.clientWidth), h=Math.max(1,washEl.clientHeight);
-  washEl.width=w; washEl.height=h; WASH.w=w; WASH.h=h;
-  buildSheet(); WASH.dirty=true;
-}
-function drawWash(){
-  const w=WASH.w,h=WASH.h,t=WASH.t;
-  wctx.clearRect(0,0,w,h);
-  if(t<=0.002||!WASH.sheet) return;
-  wctx.drawImage(WASH.sheet,-(1-t)*WASH.travel,0);
-}
 
 const mbar=document.getElementById('mbar'), mMeta=document.getElementById('mbar-meta'),
       mTitle=document.getElementById('mbar-title'), mDetails=document.getElementById('mbar-details'),
@@ -1674,7 +1428,7 @@ function showDetail(B){
   setStatus(dStatus,d); dDesc.textContent=d.blurb;
   dLessons.innerHTML=d.lessons.map((t,i)=>`<li><b>${d.no<=6?'P'+(i+1):'•'}</b>${t}</li>`).join('');
   dOpen.textContent=openLabel(d);
-  detailEl.classList.add('on'); document.body.classList.add('reading'); WASH.target=1;
+  detailEl.classList.add('on'); document.body.classList.add('reading');
   if(MOBILE){ fillMbar(d); mDetails.textContent='Tutup'; }
 }
 function fillMbar(d){
@@ -1877,7 +1631,7 @@ function applyMode(){
     }
     B.hit.position.set(B.basePos[0],B.basePos[1],B.basePos[2]-0.04);
     B.hit.rotation.x=MOBILE?K.mTilt:B._lean; B.hit.rotation.y=MOBILE?0:B._yaw;
-    B.wallSh.visible=!MOBILE; B.cs.visible=!MOBILE; B.crease.visible=!MOBILE; B.refl.visible=!MOBILE;
+    B.wallSh.visible=!MOBILE; B.cs.visible=!MOBILE; B.crease.visible=!MOBILE; B.refl.visible=false;
     B.gRoot.renderOrder=MOBILE?100-B.index:0;
   }
   if(MOBILE)setMobileIndex(M.index,true);
@@ -1920,10 +1674,6 @@ function tick(now){
 
   // during the intro the camera snaps to the pointer instead of easing, so the
   // shelf never swings into place on load
-  {
-    const tg=WASH.target, k2=Math.min(1,dt*(tg>WASH.t?5.2:8.5));
-    if(Math.abs(tg-WASH.t)>0.0009||WASH.dirty){ WASH.t+=(tg-WASH.t)*k2; WASH.dirty=false; drawWash(); }
-  }
   const k=(S.anim==='intro')?1:Math.min(1,dt*3.4);
   ORB.x+=(ORB.tx-ORB.x)*k; ORB.y+=(ORB.ty-ORB.y)*k;
   CAMD+=(camDampTarget()-CAMD)*(S.anim==='intro'?1:Math.min(1,dt*5.5));
@@ -1934,7 +1684,7 @@ function tick(now){
 
   wallFade.update();
   const wf=wallFade.v[0];
-  wallMat.uniforms.uOpacity.value=wf; oakH.uniforms.uOpacity.value=wf; oakV.uniforms.uOpacity.value=wf;
+  wallMat.opacity=wf; for(const m of BAHAN_RAK){ if(m.uniforms) m.uniforms.uOpacity.value=wf; else m.opacity=wf; }
 
   if(MOBILE){
     if(!S.active) M.scroll+=(M.target-M.scroll)*Math.min(1,dt*9);
@@ -1970,11 +1720,11 @@ function tick(now){
     B.pages.uniforms.uOpacity.value=op;
     B.coverMat.uniforms.uOpacity.value=op;
     B.backMat.uniforms.uOpacity.value=op;
-    B.titleMat.opacity=op; B.endMat.opacity=op; B.blankMat.opacity=op*B.kosong;
+    B.titleMat.opacity=op; B.endMat.opacity=op; B.tepiMat.opacity=op; B.blankMat.opacity=op*B.kosong;
     B.tCover.update(); B.hinge.rotation.y=B.tCover.v[0];
     if(!MOBILE){
       const lift=B.tHover.v[1], away=clamp((B.tHover.v[2]-B.base[2])/0.075,0,1);
-      B.wallSh.position.x=B.basePos[0]-0.09-away*0.05;
+      B.wallSh.position.x=B.basePos[0]+0.09+away*0.05;
       B.wallSh.position.y=B.basePos[1]+lift-0.04+away*0.02;
       B.wallSh.scale.setScalar((1+away*0.13)*(B.tScale.v[0]||0.0001));
       const seat=B.tSeat.v[0];                                   // 1 on the shelf, 0 in the hand
@@ -1987,10 +1737,8 @@ function tick(now){
   }
 
   const wantBlur=(S.anim==='animatingForward'||S.anim==='active'||S.anim==='opening'||S.anim==='open'||S.anim==='closing');
-  if(blurTw._w!==wantBlur){blurTw._w=wantBlur;
-    blurTw.i.start([wantBlur?16:0],460,t=>t,100);
-    blurTw.n.start([wantBlur?6:1],400,t=>t,100);}
-  blurTw.i.update();blurTw.n.update();
+  if(redupTw._w!==wantBlur){redupTw._w=wantBlur; redupTw.start([wantBlur?1:0],wantBlur?460:320,easeOutQuart,wantBlur?80:0);}
+  redupTw.update();
 
   const act=S.anim!=='intro'&&S.anim!=='inactive';
   if(tutupLayar){
@@ -1999,15 +1747,10 @@ function tick(now){
     renderer.clear(true,true,false);
   } else {
     camera.layers.set(LAY_BG);
-    renderer.setRenderTarget(rt);
+    renderer.setRenderTarget(null);
     renderer.clear(true,true,false);
     renderer.render(scene,camera);
-    renderer.setRenderTarget(null);
-    passMat.uniforms.ignoreBlur.value=!act;
-    passMat.uniforms.intensity.value=blurTw.i.v[0];
-    passMat.uniforms.noiseScale.value=blurTw.n.v[0];
-    renderer.clear(true,true,false);
-    renderer.render(quadScene,quadCam);
+    if(redupTw.v[0]>0.002){ redupMat.uniforms.uA.value=redupTw.v[0]; renderer.render(quadScene,quadCam); }
   }
   if(act){
     renderer.clearDepth();
@@ -2034,7 +1777,8 @@ const frame=()=>new Promise(r=>{let done=false;const go=()=>{if(!done){done=true
     if(!document.hidden) await frame();
   }
   applyMode();
-  resize(); washResize();
+  await Promise.race([muatLatar,new Promise(r=>setTimeout(r,4000))]);
+  resize();
   setProgress(1);
   LOOP=true; requestAnimationFrame(tick);
   await frame(); await frame();
@@ -2061,7 +1805,7 @@ function snapBack(){
   if(SELAM.B) SELAM.B.kosong=0;
   if(KELUAR.B) KELUAR.B.kosong=0;
   SELAM.on=false; SELAM.B=null; SELAM.tutup=false; KELUAR.on=false; KELUAR.B=null; KELUAR.tutup=false;
-  detailEl.classList.remove('on'); WASH.target=0; hintEl.classList.remove('on');
+  detailEl.classList.remove('on'); hintEl.classList.remove('on');
   document.body.classList.remove('reading','opening','menyelam');
   mDetails.textContent='Detail';
 }

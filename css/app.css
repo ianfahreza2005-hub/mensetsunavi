@@ -1082,7 +1082,16 @@ html { min-width: 1024px; }
    seigaiha di sepertiga atas, bingkai tipis, cincin ganda di belakang kanji Mincho warna krem, label bab di atas, jumlah soal di kaki.
    Datar (2D) supaya ringan: punggung buku cukup bayangan di tepi kiri; disentuh kursor, buku hanya naik sedikit (translate + scale). */
 .cakup .sec-h { margin-top: 0; }
-.ck-rak { --bw: 76px; --krem: #F7EFE0; display: flex; flex-direction: column; gap: 12px; margin: 2px -6px 0; padding: 14px 16px 10px; border-radius: 16px;
+/* judul kartu ditandai stabilo emas (tergambar dari kiri saat layar muncul) + satu kalimat penjelasan */
+.cakup .ck-judul { margin: 0 0 6px; font: 700 17px/1.25 var(--head); color: var(--tetsukon); }
+.ck-judul span { position: relative; z-index: 0; padding: 0 3px; }
+.ck-judul span::before { content: ""; position: absolute; z-index: -1; left: -3px; right: -5px; bottom: 1px; height: 54%; border-radius: 3px 9px 5px 4px;
+  background: linear-gradient(90deg, #F5D47C, #F9E4A6); rotate: -1.2deg; transform-origin: 0 50%; animation: ckStabilo .7s var(--ease) .35s both; }
+@keyframes ckStabilo { from { scale: 0 1; } }
+.ck-ket { margin: 0 0 12px; font-size: 13.5px; line-height: 1.5; color: var(--ink2); }
+.ck-ket b { color: var(--ink); font-weight: 800; }
+.gerak-kurang .ck-judul span::before { animation: none; }
+.ck-rak { --bw: 70px; --krem: #F7EFE0; display: flex; flex-direction: column; gap: 12px; margin: 2px -6px 0; padding: 14px 16px 10px; border-radius: 16px;
   background: radial-gradient(120% 85% at 50% 0%, #F8F3EB 0%, #EDE4D6 100%); box-shadow: inset 0 1px 3px rgba(60, 40, 20, .12); }
 .ck-tingkat { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 6px; }
 .ck-tingkat::before { content: ""; position: absolute; left: -16px; right: -16px; top: calc(var(--bw) * 1.5 - 3px); height: 11px; border-radius: 2px;
@@ -1115,6 +1124,12 @@ html { min-width: 1024px; }
 @media (hover: hover) {
   .ck-buku:hover .ck-jilid { translate: 0 -6px; scale: 1.05; }
   .ck-buku:hover .ck-jilid::after { opacity: .5; scale: .82; }
+}
+/* layar laptop pendek (≤ 720 px, mis. 1276×675 atau 1920×1080 dengan skala 150 %): rak sedikit lebih kecil agar kartu tidak tertutup bilah bawah */
+@media (max-height: 720px) {
+  .ck-rak { --bw: 62px; gap: 8px; padding: 10px 14px 6px; }
+  .ck-ket { margin-bottom: 10px; }
+  .ck-t { margin-top: 13px; }
 }
 .gerak-kurang .ck-jilid, .gerak-kurang .ck-t b { animation-delay: 0s !important; }
 .gerak-kurang .ck-buku:hover .ck-jilid { translate: none; scale: none; }

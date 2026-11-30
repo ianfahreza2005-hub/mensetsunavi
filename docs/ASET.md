@@ -20,7 +20,7 @@ Catat setiap aset baru di sini: sumber dan dasar izin pakainya. Jangan memakai g
 
 | Aset | Sumber | Catatan |
 |---|---|---|
-| `assets/bg/rak_washitsu.webp` | Dibuat tim (30 Nov) dengan generator gambar AI | Prompt: ruang Jepang gaya latar anime, tengah dinding kosong, tanpa orang/teks/logo (lengkapnya di riwayat percakapan tim; ringkas di `docs/KEPUTUSAN.md`). Nama tool: dikonfirmasi tim |
+| `assets/bg/rak_washitsu.webp` | Dibuat tim (30 Nov) dengan ChatGPT (pembuat gambar), gambar Navi diunggah sebagai acuan gaya | Prompt: ruang Jepang gaya latar anime, tengah dinding kosong, tanpa orang/teks/logo, tanpa nama studio/seniman (lengkapnya di riwayat percakapan tim; ringkas di `docs/KEPUTUSAN.md`) |
 | Rak kayu, buku, sampul di `rak.html` | Digambar dengan kode (Three.js MIT, kanvas) | Tidak memakai file gambar luar |
 | Logo (`assets/logo/`) | Dibuat tim dengan generator gambar AI, divektorkan `sumber/logo/buat_logo.py` | |
 | Suara Jepang video B2-09/B5-09 | VOICEVOX | Kredit "VOICEVOX:<nama karakter>" wajib tampil |

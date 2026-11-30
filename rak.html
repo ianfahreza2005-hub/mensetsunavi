@@ -12,7 +12,7 @@
   Mekanik buku 3D (angkat, pegang, putar, buka) awalnya diadaptasi dari "Ashen Press"
   (ThreeUI oleh Meng To, threeui.com); Three.js r181 (MIT).
   Dibuat sendiri untuk Mensetsu Navi: isi, sampul, warna, alur Buka/Tutup, kunci, penanda selesai,
-  selam/keluar buku, dan (30 Nov) latar ruang Jepang bergaya anime (assets/bg/rak_washitsu.webp, dibuat tim),
+  selam/keluar buku, dan (30 Nov) latar ruang Jepang bergaya anime (assets/bg/rak_washitsu.webp, dibuat tim dengan ChatGPT),
   rak kayu bergaya anime, panel kartu washi, dan efek fokus redup. Lihat docs/ASET.md.
 -->
 <style>
@@ -316,7 +316,7 @@ const K = {
   plankHalf: 2.62, plankThick: 0.105, plankDepth: 0.80,
   wallZ: -1.43, bookZ: -1.18,
   slot: 1.235, coverOpen: -2.72, openDur: 760, pushDur: 620,
-  activeDuration: 700, hoverDrop: 400, hoverLift: 1000,
+  activeDuration: 700, hoverDrop: 520, hoverLift: 640,
   introStagger: 78, introWallFade: 1000, introFade: 460,
   fov: 20,
   boxX: 4.80, boxY: 3.36, boxCY: 0.06, offset: 1.5, maxWidthPx: 1550,   // offset 1,5: rak ±60 % lebar layar, ruangan terlihat di sekelilingnya
@@ -584,7 +584,7 @@ function artEndpaper(b,W,H){
 
 
 /* ---------- latar: ruang Jepang bergaya anime ----------
-   assets/bg/rak_washitsu.webp (dibuat tim dengan generator gambar AI; asal & prompt di docs/ASET.md) dipasang sebagai
+   assets/bg/rak_washitsu.webp (dibuat tim dengan ChatGPT; asal & prompt di docs/ASET.md) dipasang sebagai
    dinding 3D tepat di belakang rak. Tengah gambar dinding kosong; garis lantai (dinding bertemu lantai kayu) ada di
    79 % tinggi gambar dan dikunci di y = LATAR.lantai, jadi rak selalu tampak berdiri di lantai ruangan itu. */
 const LATAR = {src:'assets/bg/rak_washitsu.webp', asp:1586/992, garis:0.79, lantai:-1.55, warna:0xF3DDBB};
@@ -733,6 +733,12 @@ function creaseTex(){
 }
 const SHADOW_TEX=shadowTex(), CONTACT_TEX=contactTex(), CREASE_TEX=creaseTex();
 
+/* ---- cahaya bersama: sampul, punggung, dan halaman disinari dari arah yang sama (kiri atas, jendela shoji di gambar latar).
+   Kontras rendah dan tanpa batas tajam, jadi saat buku sedikit miring mengikuti kursor terang-gelapnya berubah pelan dan serempak. ---- */
+const CAHAYA = `
+  const vec3 L=normalize(vec3(-0.52,0.70,0.55));
+  const vec3 F=normalize(vec3(0.35,-0.18,0.92));
+  float terang(vec3 N){ return 0.80+0.22*max(dot(N,L),0.0)+0.08*max(dot(N,F),0.0); }`;
 /* ---- cover surface: printed board under a satin varnish ---- */
 const BOARD_FN = `
   // height field of a bound board: a shallow bulge that falls into a crisp chamfer
@@ -762,6 +768,7 @@ const COVER_FS = `
   uniform float uBow, uChamf, uER, uW, uH;
   varying vec2 vUv; varying vec3 vT, vB2, vNf; varying vec3 vWV;
   ${BOARD_FN}
+  ${CAHAYA}
   float hash(vec2 p){ vec3 p3=fract(vec3(p.xyx)*vec3(0.1031,0.1030,0.0973));
     p3+=dot(p3,p3.yxz+33.33); return fract((p3.x+p3.y)*p3.z); }
   float vnoise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);
@@ -788,19 +795,13 @@ const COVER_FS = `
       - vB2*(hy + (grain.y*0.0022+(tooth-0.5)*0.009)*uSatin));
     vec3 V=normalize(vWV);
 
-    // cahaya utama dari kiri atas (jendela shoji di gambar latar) + pantulan lembut; diberi batas terang-gelap ala cel
-    vec3 L=normalize(vec3(-0.52,0.70,0.55));
-    vec3 F=normalize(vec3(0.35,-0.18,0.92));
-    float key=max(dot(N,L),0.0);
-    float fill=max(dot(N,F),0.0);
-    float cel=smoothstep(0.40,0.47,key);
-    float shade=0.80+0.20*cel+0.10*fill;
+    float shade=terang(N);
     vec3 col=tex.rgb*shade;
 
     // a tight specular that only fires on the chamfer, plus a broad satin lobe
     vec3 Hv=normalize(L+V);
     float nh=max(dot(N,Hv),0.0);
-    col+=vec3(pow(nh,110.0)*0.85*uSatin);
+    col+=vec3(pow(nh,110.0)*0.30*uSatin);
     col+=vec3(pow(nh,14.0)*0.045*uSatin);
     float fres=pow(1.0-max(dot(N,V),0.0),3.4);
     col+=vec3(fres*0.055*uSatin);
@@ -829,6 +830,7 @@ const SPINE_FS = `
     p3+=dot(p3,p3.yxz+33.33); return fract((p3.x+p3.y)*p3.z); }
   float vnoise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);
     return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
+  ${CAHAYA}
   void main(){
     vec4 tex=texture2D(uTex,clamp(vUv,0.0015,0.9985));
     float t=clamp(vZ,-1.0,1.0);
@@ -842,9 +844,7 @@ const SPINE_FS = `
                      + (vTw*0.009+vBw*0.009)*(tooth-0.5)*uSatin);
     vec3 V=normalize(vWV);
 
-    vec3 L=normalize(vec3(0.52,0.70,0.55));
-    vec3 F=normalize(vec3(-0.35,-0.18,0.92));
-    float shade=0.70+0.34*max(dot(N,L),0.0)+0.14*max(dot(N,F),0.0);
+    float shade=terang(N);
     shade*=1.0-0.16*smoothstep(0.78,1.0,abs(t));      // the joint grooves
     vec3 col=tex.rgb*shade;
 
@@ -881,6 +881,7 @@ function pagesMaterial(col){
     fragmentShader:`
       uniform vec3 uCol; uniform float uOpacity; uniform float uH;
       varying vec3 vP; varying vec3 vNw; varying vec3 vWV;
+      ${CAHAYA}
       void main(){
         float f=vP.z*210.0;
         float w=fwidth(f);
@@ -892,9 +893,7 @@ function pagesMaterial(col){
 
         // the same rig as the boards, so the block turns with the volume
         vec3 N=normalize(vNw), V=normalize(vWV);
-        vec3 L=normalize(vec3(0.52,0.70,0.55));
-        vec3 F=normalize(vec3(-0.35,-0.18,0.92));
-        float shade=0.70+0.34*max(dot(N,L),0.0)+0.14*max(dot(N,F),0.0);
+        float shade=terang(N);
         shade*=1.0-0.36*max(-N.y,0.0);      // the tail sits in its own shadow
         col*=shade/0.871;                   // 0.871 holds the fore-edge at its old tone
         // paper carries no real specular, only a graze
@@ -917,6 +916,24 @@ class Tw{
     let t=(NOW-this.t0)/this.d; if(t<0)return; if(t>=1){t=1;this.d=0;}
     const k=this.e(t); for(let i=0;i<this.v.length;i++)this.v[i]=this.from[i]+(this.to[i]-this.from[i])*k; }
 }
+/* Pegas: API sama dengan Tw (start/set/update/v/d), tetapi mengejar target dengan pegas teredam, jadi kecepatannya
+   bersambung saat target berganti di tengah jalan (kursor melintas cepat di atas beberapa buku). d = perkiraan lama sampai hampir diam. */
+class Pegas{
+  constructor(v,zeta){this.v=v.slice();this.to=v.slice();this.vel=v.map(()=>0);this.w=8;this.z=zeta||0.86;this.t0=0;this.d=0;this.last=0;}
+  start(to,d,e,delay){this.to=to.slice();this.w=4.6/(Math.max(d,1)/1000);this.t0=NOW+(delay||0);this.d=1;this.last=0;}
+  set(to){this.v=to.slice();this.to=to.slice();this.vel=this.v.map(()=>0);this.d=0;}
+  update(){
+    if(!this.d)return;
+    if(NOW<this.t0){this.last=0;return;}
+    const dt=Math.min(this.last?(NOW-this.last)/1000:1/60,0.05); this.last=NOW;
+    const n=Math.max(1,Math.ceil(dt/0.008)), h=dt/n, w=this.w, z=this.z;
+    for(let k=0;k<n;k++) for(let i=0;i<this.v.length;i++){
+      this.vel[i]+=(w*w*(this.to[i]-this.v[i])-2*z*w*this.vel[i])*h; this.v[i]+=this.vel[i]*h; }
+    let diam=true;
+    for(let i=0;i<this.v.length;i++) if(Math.abs(this.to[i]-this.v[i])>1e-4||Math.abs(this.vel[i])>1e-3){diam=false;break;}
+    if(diam){this.set(this.to);}
+  }
+}
 class Spring{
   constructor(v,tension,friction,mass){this.v=v.slice();this.tgt=v.slice();this.vel=v.map(()=>0);
     this.k=tension;this.c=friction;this.m=mass||1;}
@@ -926,6 +943,9 @@ class Spring{
       const a=(this.k*(this.tgt[i]-this.v[i])-this.c*this.vel[i])/this.m;
       this.vel[i]+=a*dt;this.v[i]+=this.vel[i]*dt;}}
 }
+
+/* garis tepi buku gaya anime: warna bab yang digelapkan; buku terkunci (sampul abu) memakai abu gelap netral */
+const warnaTepi=d=> d.status==='locked' ? '#2b2e36' : shade(d.col,-0.62);
 
 /* ---- one volume ---- */
 const SZW=K.bookW, SZH=K.bookH, SZD=K.bookD;
@@ -980,7 +1000,7 @@ function buildBook(data,index){
   const body=new THREE.Mesh(bodyGeo,[pages,spineMat,pages,pages,titleMat,clothMat]);
   gScl.add(body);
   /* garis tepi gaya anime: kotak sedikit lebih besar, hanya sisi belakangnya yang digambar, warna bab yang digelapkan */
-  const tepiMat=new THREE.MeshBasicMaterial({color:new THREE.Color(shade(data.col,-0.62)),side:THREE.BackSide,transparent:true,opacity:0});
+  const tepiMat=new THREE.MeshBasicMaterial({color:new THREE.Color(warnaTepi(data)),side:THREE.BackSide,transparent:true,opacity:0});
   const tepi=new THREE.Mesh(new THREE.BoxGeometry(SZW+0.024,SZH+0.024,SZD+2*K.chamf+0.024),tepiMat);
   gScl.add(tepi);
 
@@ -989,7 +1009,7 @@ function buildBook(data,index){
               uBow:{value:K.bow},uChamf:{value:K.chamf},uER:{value:K.chamfR},
               uW:{value:SZW},uH:{value:SZH}},
     vertexShader:COVER_VS,fragmentShader:COVER_FS});
-  const coverMat=mk(coverTex,0.35,index*7.3);
+  const coverMat=mk(coverTex,0.25,index*7.3);
   const cover=new THREE.Mesh(faceGeo,coverMat);
   // the front board hangs on a hinge at the spine
   const hinge=new THREE.Group(); hinge.position.set(-SZW/2,0,SZD/2+K.chamf+0.0008); gScl.add(hinge);
@@ -1002,7 +1022,7 @@ function buildBook(data,index){
   const endMat=new THREE.MeshBasicMaterial({map:endTex,transparent:true,opacity:0});
   const endp=new THREE.Mesh(new THREE.PlaneGeometry(SZW*0.99,SZH*0.99),endMat);
   endp.rotation.y=Math.PI; endp.position.set(SZW/2,0,-0.016); hinge.add(endp);
-  const backMat=mk(coverTex,0.25,index*3.1+11);
+  const backMat=mk(coverTex,0.18,index*3.1+11);
   const back=new THREE.Mesh(faceGeo,backMat);
   back.position.z=-SZD/2-K.chamf-0.0008; back.rotation.y=Math.PI; gScl.add(back);
   B.backLoaded=false;
@@ -1064,8 +1084,8 @@ function buildBook(data,index){
   Object.assign(B,{gRoot,gHover,gWob,gTilt,gScl,body,tepiMat,cover,back,coverMat,backMat,spineMat,
     clothMat,pages,hit,wallSh,cs,crease,refl,reflMat,hinge,titleMat,endMat,blankMat,kosong:0,shakeT:0,
     tCover:new Tw([0]),
-    tHover:new Tw([...B.base]), tTilt:new Tw(MOBILE?[K.mTilt,0,0]:[...B.rest]),
-    sWob:new Spring([0,0,0],80,6,1),
+    tHover:new Pegas([...B.base]), tTilt:new Pegas(MOBILE?[K.mTilt,0,0]:[...B.rest]),
+    sWob:new Spring([0,0,0],110,17,1),     // redaman ±0,8: mengikuti kursor dengan halus, tanpa goyang bolak-balik
     tActiveP:new Tw([...B.basePos]), tActiveR:new Tw([0,0,0]),
     tScale:new Tw([0]), tRefl:new Tw([0.34]), tFade:new Tw([0]), tSeat:new Tw([1])});
   if(MOBILE){wallSh.visible=false;cs.visible=false;crease.visible=false;refl.visible=false;
@@ -1522,6 +1542,7 @@ function showOverlay(B){
 }
 function repaint(B){
   B.coverTex.image=paintCover(B.data,768,1152); B.coverTex.needsUpdate=true;
+  B.tepiMat.color.set(warnaTepi(B.data));
   B.spineTex.image=artSpine(B.data,142,1152); B.spineTex.needsUpdate=true;
   if(B.backLoaded){ B.backLoaded=false; B.loadBack(); }
 }
@@ -1709,8 +1730,12 @@ function tick(now){
     let sh=0;
     if(B.shakeT){ const t=(NOW-B.shakeT)/1000;
       if(t<0.6) sh=Math.sin(t*44)*Math.exp(-t*5.5)*(REDUCED?0.03:0.085); else B.shakeT=0; }
-    B.gWob.rotation.set(B.sWob.v[0],B.sWob.v[1]+sh,B.sWob.v[2]+sh*0.45);
-    B.gWob.position.x=sh*0.14;
+    /* buku yang sedang dipegang melayang pelan (napas), supaya tidak terasa diam kaku di tangan */
+    const napT=(B===S.active&&S.anim==='active'&&!REDUCED&&!DRAG.on)?1:0;
+    B.napA=(B.napA||0)+(napT-(B.napA||0))*Math.min(1,dt*2.2);          // amplitudo naik/turun pelan, tidak meloncat
+    const tt=NOW/1000, napY=Math.sin(tt*1.6)*0.012*B.napA, napR=Math.sin(tt*1.1)*0.012*B.napA;
+    B.gWob.rotation.set(B.sWob.v[0]+napR*0.5,B.sWob.v[1]+sh+napR,B.sWob.v[2]+sh*0.45);
+    B.gWob.position.x=sh*0.14; B.gWob.position.y=napY;
     if(sel&&B===selB) B.gRoot.position.set(B.tActiveP.v[0],B.tActiveP.v[1]+sel[0],B.tActiveP.v[2]+sel[1]);
     else B.gRoot.position.set(B.tActiveP.v[0],B.tActiveP.v[1],B.tActiveP.v[2]);
     B.gRoot.rotation.set(B.tActiveR.v[0],B.tActiveR.v[1],B.tActiveR.v[2]);

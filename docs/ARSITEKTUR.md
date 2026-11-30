@@ -56,6 +56,12 @@ digulir ke posisi yang sama), induk memanggil `MN_RAK.keluar(no)` → `MN_RAK_KE
 rak menyetir `MN_APP.ukurBuku` sampai kartu hilang dan memanggil `MN_APP.keluarSelesai()`. Bila rak belum siap, `keluar()` mengembalikan
 false dan induk memakai transisi pudar biasa. Saat kembali ke rak, induk memanggil `MN_RAK_RESET()` (buku kembali ke rak, sampul diperbarui) dan `MN_RAK_PAUSE()` saat rak disembunyikan. Tanpa WebGL, rak menampilkan daftar bab biasa.
 
+Adegan (30 Nov): dinding = gambar `assets/bg/rak_washitsu.webp` di bidang 3D tepat di belakang rak; `pasLatar()` (dipanggil `frameCamera()`)
+mengatur ukurannya supaya menutup layar dan garis lantai gambar (79 % tinggi) tetap di `LATAR.lantai`. Rak = kotak-kotak kayu dengan
+`bahanRak()` (warna datar per sisi, serat lukis) + kotak garis tepi (`BackSide`), dibangun di blok "rak kayu bergaya anime". Buku memakai
+garis tepi yang sama (warna bab digelapkan) dan cahaya dari kiri atas. Saat buku dipegang/dibuka, latar diredupkan oleh `redupMat`
+(satu segitiga layar penuh; tidak ada render target/blur). Panel gambaran bab = `.detail` (kartu washi CSS).
+
 ## Offline
 
 `sw.js` menyimpan semua file aplikasi saat pertama dibuka; font dan rekaman disimpan saat pertama dipakai. Versi cache dihitung dari isi file oleh `tools/build_sw.py`.

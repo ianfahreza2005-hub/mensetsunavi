@@ -197,13 +197,13 @@
      1. Peserta menekan Lanjutkan di rak: rak memanggil masukBuku(no) sebelum buku mulai bergerak. Alamat berganti dan
         halaman tujuan langsung disusun di #view.dari-buku (fixed di atas rak, opacity ±0, inert). Kerja berat ini selesai
         sebelum animasi dimulai, jadi tidak memotong gerak 3D.
-     2. Buku membuka dan kamera menyelam ke halaman judul. Begitu halaman judul setinggi layar, rak memanggil ukurBuku(skala,
-        opacity) di setiap frame: halaman materi tampil sebagai kartu tepat di atas kartu isi halaman judul dan membesar
-        bersama halaman 3D (skala dihitung dari zoom 3D yang sama, jadi keduanya bergerak sebagai satu benda).
-     3. Selaman berhenti melambat saat kartu memenuhi layar: rak memanggil tibaBuku(); #view kembali ke alur biasa,
-        rak disembunyikan dan dijeda.
-     Hanya transform dan opacity #view yang berubah per frame (lapisan komposit, tanpa tata letak/lukis ulang).
-     "Kurangi gerak", HP, dan peramban tanpa WebGL tetap memakai jalur lama (APP.open + transisi pudar). */
+     2. Buku membuka dan kamera menyelam ke halaman judul. Sesaat sebelum selaman, rak memanggil awanBuku(): awan putih
+        (js/awan.js) menebal dari tepi layar sambil kamera terus mendekat; buku tetap terlihat di tengah sampai akhir.
+     3. Saat awan menutup penuh, halaman berganti di baliknya (tukarBuku): #view kembali ke alur biasa, rak disembunyikan
+        dan dijeda. Awan lalu tersibak dari tengah dan halaman materi tampil.
+     Dua halaman tidak pernah tampil bertumpuk, dan awan terus bergerak sepanjang transisi, jadi tidak ada jeda yang terlihat.
+     "Kurangi gerak", HP, dan peramban tanpa WebGL di rak tetap memakai jalur lama (APP.open + transisi pudar). */
+  var AWAN = { masuk: 560, tampil: 820, keluar: 520, rak: 860 };   /* ms: awan menutup / tersibak, saat masuk dan keluar buku */
   var buku = null, abaikanHash = null;
   function tujuanBuku(no) {
     if (no <= 6) return '#/bab/' + no + '/' + (ST.bab(no).last || 0);
@@ -213,37 +213,32 @@
   function masukBuku(no) {
     if (buku || rakEl.hidden || !view.hidden) return false;   /* hanya dari rak yang sedang tampil */
     var h = tujuanBuku(no);
-    buku = { hash: h, tampil: false, anim: [] };
+    buku = { hash: h, tampil: false, awan: false };
     abaikanHash = h; hashLalu = h; location.hash = h;   /* hashchange-nya diabaikan: halaman disusun langsung di sini */
     try { route(); } catch (e) { selesaiBuku(); throw e; }
     if (!buku || location.hash !== h || !view.classList.contains('dari-buku')) { selesaiBuku(); return false; }   /* dialihkan ke tempat lain */
-    buku.jaga = setTimeout(cadanganBuku, 4000);   /* jaga-jaga bila rak tidak sempat menyetir (mis. tab di latar) */
+    buku.jaga = setTimeout(awanBuku, 4000);   /* jaga-jaga bila rak tidak sempat menyetir (mis. tab di latar, galat 3D) */
     return true;
   }
-  function ukurBuku(skala, op) {
-    if (!buku && !keluar) return;
-    if (buku) buku.tampil = true;
-    view.style.transform = skala >= 0.9995 ? 'none' : 'scale(' + skala.toFixed(5) + ')';
-    view.style.opacity = Math.max(0.001, Math.min(1, op)).toFixed(4);
+  function awanBuku() {
+    if (!buku || buku.awan) return;
+    var b = buku; b.awan = true;
+    if (!window.MN_AWAN) { tukarBuku(); return; }   /* js/awan.js tidak termuat: halaman langsung tampil */
+    MN_AWAN.tutup(AWAN.masuk, 1).then(function (penuh) { if (penuh && buku === b) tukarBuku(); });
   }
-  function tibaBuku() { ukurBuku(1, 1); selesaiBuku(); }
-  /* rak tidak menyetir (tab di latar, galat 3D): halaman tetap muncul, dengan pudar + membesar biasa */
-  function cadanganBuku() {
-    if (!buku || !view.animate) { selesaiBuku(); return; }
-    buku.tampil = true; view.style.transform = ''; view.style.opacity = '';
-    buku.anim = [
-      view.animate([{ opacity: 0.001 }, { opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.3, 0, .2, 1)', fill: 'forwards' }),
-      view.animate([{ transform: 'scale(.96)' }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'forwards' })
-    ];
-    buku.anim[1].finished.then(selesaiBuku, selesaiBuku);
+  /* di balik awan penuh: halaman materi menggantikan rak, lalu awan tersibak */
+  function tukarBuku() {
+    if (!buku) return;
+    buku.tampil = true; selesaiBuku();
+    if (window.MN_AWAN) setTimeout(function () { MN_AWAN.buka(AWAN.tampil); }, 40);   /* halaman sempat digambar dulu di balik awan */
   }
+  function tibaBuku() { awanBuku(); }   /* selaman selesai: awan biasanya sudah berjalan sejak awal selaman */
   /* ------------------------------------------------------------ keluar dari buku (halaman materi → rak 3D)
      Kebalikan masukBuku. Saat peserta kembali ke rak dari halaman bab/kuis/simulasi/post-test/rapor:
-     1. #view menjadi kartu (fixed di atas rak, digulir ke posisi yang sama, jadi tidak ada yang bergeser) dan rak dimunculkan
-        di baliknya dalam pose "di dalam buku" (MN_RAK.keluar).
-     2. Rak menyetir ukurBuku(skala, opacity) setiap frame: kartu mengecil kembali ke kartu isi halaman judul lalu memudar;
-        rak memanggil keluarSelesai() dan halaman materi disembunyikan.
-     3. Rak melanjutkan sendiri: teks halaman judul muncul lagi, kamera mundur, sampul menutup, buku kembali ke rak.
+     1. Awan menebal dari tepi layar menutupi halaman materi (awan menjauh, jadi terasa mundur).
+     2. Di balik awan penuh (tukarKeluar): halaman materi disembunyikan dan rak berjalan lagi dalam pose "di dalam buku"
+        (MN_RAK.keluar): halaman judul memenuhi layar.
+     3. Awan tersibak dari tengah sambil kamera mundur, sampul menutup, latar rak kembali tajam, dan buku pulang ke rak.
      Rak belum dimuat/masih intro, "kurangi gerak", atau HP: transisi pudar biasa. */
   var keluar = null;
   function bukuDariHash(h) {
@@ -254,44 +249,38 @@
   }
   function keluarBuku(dari) {
     var no = bukuDariHash(dari);
-    if (!no || buku || keluar || view.hidden || gerakKurang() || !window.MN_RAK || !MN_RAK.keluar) return false;
+    if (!no || buku || keluar || view.hidden || gerakKurang() || !window.MN_AWAN || !window.MN_RAK || !MN_RAK.bisaKeluar || !MN_RAK.bisaKeluar(no)) return false;
     var dw = document.querySelector('.drawer'); if (dw && dw.parentNode !== document.body) dw.parentNode.remove();
     stopTimer(); stopVoice();
     view.querySelectorAll('video').forEach(function (v) { try { v.pause(); } catch (e) { /* abaikan */ } });
-    var y = window.scrollY || 0, sb = lebarScrollbar(), adaSb = sb > 0 && document.documentElement.scrollHeight > innerHeight + 1;
-    view.style.transform = 'none'; view.style.opacity = '1';
-    view.style.setProperty('--sb-buku', adaSb ? sb + 'px' : '0px');
-    view.classList.add('dari-buku'); view.inert = true;
-    view.scrollTop = y;   /* halaman yang sudah digulir tetap di posisi yang sama, kini sebagai kartu */
-    saranEl.hidden = true; rakEl.hidden = false;
-    keluar = { jaga: 0 };
-    if (!MN_RAK.keluar(no)) {   /* rak belum siap: kembalikan semuanya, pakai transisi biasa */
-      keluar = null; rakEl.hidden = true; if (MN_RAK.hide) MN_RAK.hide();
-      view.classList.remove('dari-buku'); view.inert = false; view.style.removeProperty('--sb-buku'); view.style.transform = ''; view.style.opacity = '';
-      window.scrollTo(0, y);
-      return false;
-    }
-    keluar.jaga = setTimeout(keluarSelesai, 3000);   /* jaga-jaga bila rak tidak sempat menyetir */
+    view.inert = true; saranEl.hidden = true;
+    var k = keluar = { no: no };
+    MN_AWAN.tutup(AWAN.keluar, -1).then(function (penuh) { if (penuh && keluar === k) tukarKeluar(); });
     if (!ST.ok() && !window.__tanpaSimpan) { window.__tanpaSimpan = true; toast('Peramban menolak penyimpanan. Progresmu hanya bertahan sampai halaman ditutup.'); }
     return true;
   }
-  function keluarSelesai() {
-    if (!keluar) return;
-    var k = keluar; keluar = null; clearTimeout(k.jaga);
-    view.classList.remove('dari-buku'); view.inert = false;
-    view.style.removeProperty('--sb-buku'); view.style.transform = ''; view.style.opacity = '';
-    view.hidden = true; view.innerHTML = ''; document.body.className = '';
+  /* di balik awan penuh: rak menggantikan halaman materi, lalu awan tersibak sambil buku ditutup dan dikembalikan */
+  function tukarKeluar() {
+    var k = keluar; if (!k) return; keluar = null;
+    view.inert = false; view.hidden = true; view.innerHTML = ''; document.body.className = '';
+    rakEl.hidden = false;
+    if (!MN_RAK.keluar(k.no)) MN_RAK.show();   /* rak menolak (jarang): rak biasa, tetap di balik awan */
     var f = document.getElementById('rakf'); try { if (f) f.focus(); } catch (e) { /* abaikan */ }
-    setTimeout(function () { if (!rakEl.hidden && view.hidden && !keluar) tampilSaran(); }, 900);   /* saran Navi setelah buku kembali ke rak */
+    setTimeout(function () { MN_AWAN.buka(AWAN.rak); }, 40);   /* rak sempat menggambar dulu di balik awan */
+    setTimeout(function () { if (!rakEl.hidden && view.hidden && !keluar && !buku) tampilSaran(); }, 1700);   /* saran Navi setelah buku kembali ke rak */
+  }
+  /* alamat berganti lagi sebelum awan menutup penuh (mis. tombol Kembali peramban): halaman berikutnya yang tampil */
+  function batalKeluar() {
+    if (!keluar) return;
+    keluar = null; view.inert = false; if (window.MN_AWAN) MN_AWAN.buka(360);
   }
 
   function selesaiBuku() {
     if (!buku) return;
     var b = buku; buku = null; clearTimeout(b.jaga);
     view.classList.remove('dari-buku'); view.inert = false;
-    view.style.removeProperty('--sb-buku'); view.style.transform = ''; view.style.opacity = '';
-    b.anim.forEach(function (a) { try { a.cancel(); } catch (e) { /* sudah selesai */ } });
-    if (!b.tampil) return;   /* dibatalkan sebelum tampil: rak tetap */
+    view.style.removeProperty('--sb-buku');
+    if (!b.tampil) { if (b.awan && window.MN_AWAN) MN_AWAN.buka(360); return; }   /* dibatalkan sebelum tampil: rak tetap, awan pergi */
     rakEl.hidden = true; if (window.MN_RAK) window.MN_RAK.hide();
     var f = document.getElementById('rakf'); if (f && document.activeElement === f) f.blur();
     window.scrollTo(0, 0);
@@ -970,9 +959,8 @@
     bab: function (no) { var b = ST.bab(no); return b; },
     open: function (no) { var h = tujuanBuku(no); if (location.hash === h) { hashLalu = h; denganGeser('buka', route); } else go(h); },
     masukBuku: masukBuku,
-    ukurBuku: ukurBuku,
+    awanBuku: awanBuku,
     tibaBuku: tibaBuku,
-    keluarSelesai: keluarSelesai,
     gerakKurang: gerakKurang,
     menu: openMenu
   };
@@ -1041,7 +1029,7 @@
     abaikanHash = null;
     var batalSelam = !!buku;
     if (buku) selesaiBuku();   /* alamat berganti lagi di tengah selam (mis. tombol Kembali peramban): selesaikan dulu */
-    if (keluar) keluarSelesai();
+    if (keluar) batalKeluar();
     var dari = hashLalu, arah = jenisPindah(hashLalu, location.hash); hashLalu = location.hash;
     if (arah === 'tutup' && !batalSelam && keluarBuku(dari)) return;   /* kembali ke rak: halaman masuk lagi ke bukunya */
     denganGeser(arah, route);

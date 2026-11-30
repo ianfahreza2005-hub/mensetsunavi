@@ -136,6 +136,21 @@ Catatan keputusan yang sudah dikunci. Semua dokumen T1/T2 harus mengikuti ini.
   halaman materi menjadi kartu yang mengecil kembali ke kartu isi halaman judul lalu memudar, teks halaman judul muncul lagi,
   kamera mundur, sampul menutup, buku terbang kembali ke tempatnya (±1,5 dtk; halaman materi hilang dalam ±0,5 dtk).
   Halaman yang sudah digulir tetap di posisinya. Rak belum dimuat/masih intro, kurangi gerak, HP: pudar biasa.
+- Transisi awan (30 Nov, keluhan pemilik dari rekaman layar: masuk/keluar buku masih terlihat jeda; halaman judul dan halaman
+  materi sempat bertumpuk setengah tembus lalu kartu membesar, dan saat keluar blur latar hilang mendadak). Kartu yang menempel di
+  halaman judul (dua butir di atas) diganti awan putih bertekstur kapas (`js/awan.js`: WebGL, derau fbm, setengah resolusi):
+  - masuk: 0,18 dtk sebelum kamera menyelam, latar rak memudar jadi kabut senada awan dan awan menebal dari tepi layar, makin cepat;
+    buku tetap tajam di tengah sampai awan menutup penuh (±0,86 dtk setelah klik); halaman berganti di balik awan; awan tersibak
+    dari tengah, cepat lalu melambat (0,82 dtk);
+  - keluar: awan menutup halaman materi (0,52 dtk); di baliknya rak muncul dengan buku terbuka dekat kamera; awan tersibak sambil
+    kamera mundur cepat lalu melambat, sampul menutup, buku pulang ke rak. Latar rak tidak diburamkan selama keluar (blur + redup
+    yang tampak di celah awan terlihat seperti noda cokelat);
+  - laju awan tertinggi tepat di titik tertutup penuh, jadi layar putih polos hanya ±0,15–0,2 dtk. Bila awan diperlambat sampai
+    berhenti di titik itu, layar putih diam ±0,6 dtk dan justru terasa sebagai jeda. Awan terus bergerak: mendekat saat masuk,
+    menjauh saat keluar;
+  - kartu kosong di halaman judul dihapus: teks halaman judul tetap tampil sampai tertutup awan;
+  - tanpa WebGL di aplikasi: gradasi putih CSS yang memudar. Kurangi gerak dan HP tetap pudar biasa. Tombol Kembali peramban di
+    tengah transisi membatalkan dengan rapi (awan mundur, layar tujuan tampil).
 - Perbaikan: buku yang dikembalikan ke rak dulu tetap berotasi seperti "dipegang" (miring); sekarang kembali ke pose semula.
 - Status: terkunci = sampul abu + gembok, diklik bergetar + toast alasan; selesai = stempel hanko 済 di sampul + punggung + rel (animasi cap); sedang dipelajari = bilah progres di sampul + cincin %; disarankan pre-test = label kuning (bab dengan skor pre-test terendah).
 - HP (<768 px): tumpukan buku digeser vertikal, bar bawah Detail/Buka; landscape & laptop: rak penuh + rel katalog bawah. Tanpa WebGL: daftar bab 2D.

@@ -1,6 +1,6 @@
 /* Service worker Mensetsu Navi: menyimpan aplikasi agar bisa dipakai tanpa internet.
    Daftar dan VERSION diperbarui oleh tools/build_sw.py setiap kali isi berubah. */
-var VERSION = 'mn-90a658966a';
+var VERSION = 'mn-c4b0393924';
 var PRECACHE = [
  "./",
  "index.html",
@@ -18,6 +18,7 @@ var PRECACHE = [
  "js/tips.js",
  "js/navi.js",
  "js/panggung.js",
+ "js/awan.js",
  "js/gerak.js",
  "js/store.js",
  "js/data/kursus.js",

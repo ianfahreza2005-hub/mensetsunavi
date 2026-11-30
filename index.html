@@ -12,17 +12,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=90a658966a">
+<link rel="stylesheet" href="css/app.css?v=c4b0393924">
 </head>
 <body>
 <div id="rak" hidden><iframe id="rakf" title="Rak bab Mensetsu Navi" style="border:0;width:100%;height:100%;display:block"></iframe></div>
 <aside id="navi-saran" hidden aria-label="Saran dari Navi"></aside>
 <main id="view" aria-live="polite"></main>
+<canvas id="awan" aria-hidden="true"></canvas>
 <div class="toast" id="toast" role="status"></div>
 <noscript><p style="padding:24px">Mensetsu Navi membutuhkan JavaScript. Aktifkan JavaScript di peramban.</p></noscript>
-<script src="js/data/kursus.js?v=90a658966a"></script>
-<script src="js/data/tampilan.js?v=90a658966a"></script>
-<script src="js/store.js?v=90a658966a"></script>
+<script src="js/data/kursus.js?v=c4b0393924"></script>
+<script src="js/data/tampilan.js?v=c4b0393924"></script>
+<script src="js/store.js?v=c4b0393924"></script>
 <script>
   /* rak 3D tinggal di iframe agar gaya dan render-nya terpisah dari aplikasi */
   (function () {
@@ -38,6 +39,11 @@
         if (!ready) { want = null; return; }
         try { f.contentWindow.MN_RAK_PAUSE && f.contentWindow.MN_RAK_PAUSE(true); } catch (e) {}
       },
+      /* bisakah rak menjalankan keluar dari buku no sekarang (sudah dimuat, intro selesai)? tidak mengubah apa pun */
+      bisaKeluar: function (no) {
+        if (!ready) return false;
+        try { var w = f.contentWindow; return !!(w.MN_RAK_KELUAR && w.MN_RAK_KELUAR(no, true)); } catch (e) { return false; }
+      },
       /* keluar dari buku: rak berjalan lagi dalam pose "di dalam buku" no, lalu mundur sendiri (false bila rak belum siap) */
       keluar: function (no) {
         if (!ready) return false;
@@ -50,17 +56,18 @@
     };
   })();
 </script>
-<script src="js/jikoshoukai.js?v=90a658966a"></script>
-<script src="js/kosakata.js?v=90a658966a"></script>
-<script src="js/suara.js?v=90a658966a"></script>
-<script src="js/lisan.js?v=90a658966a"></script>
-<script src="js/simrek.js?v=90a658966a"></script>
-<script src="js/latihan.js?v=90a658966a"></script>
-<script src="js/tips.js?v=90a658966a"></script>
-<script src="js/navi.js?v=90a658966a"></script>
-<script src="js/interaktif.js?v=90a658966a"></script>
-<script src="js/panggung.js?v=90a658966a"></script>
-<script src="js/app.js?v=90a658966a"></script>
-<script src="js/gerak.js?v=90a658966a"></script>
+<script src="js/jikoshoukai.js?v=c4b0393924"></script>
+<script src="js/kosakata.js?v=c4b0393924"></script>
+<script src="js/suara.js?v=c4b0393924"></script>
+<script src="js/lisan.js?v=c4b0393924"></script>
+<script src="js/simrek.js?v=c4b0393924"></script>
+<script src="js/latihan.js?v=c4b0393924"></script>
+<script src="js/tips.js?v=c4b0393924"></script>
+<script src="js/navi.js?v=c4b0393924"></script>
+<script src="js/interaktif.js?v=c4b0393924"></script>
+<script src="js/awan.js?v=c4b0393924"></script>
+<script src="js/panggung.js?v=c4b0393924"></script>
+<script src="js/app.js?v=c4b0393924"></script>
+<script src="js/gerak.js?v=c4b0393924"></script>
 </body>
 </html>

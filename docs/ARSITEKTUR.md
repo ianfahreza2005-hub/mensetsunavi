@@ -60,7 +60,7 @@ Adegan (30 Nov): dinding = gambar `assets/bg/rak_washitsu.webp` di bidang 3D tep
 mengatur ukurannya supaya menutup layar dan garis lantai gambar (79 % tinggi) tetap di `LATAR.lantai`. Rak = kotak-kotak kayu dengan
 `bahanRak()` (warna datar per sisi, serat lukis) + kotak garis tepi (`BackSide`), dibangun di blok "rak kayu bergaya anime". Buku memakai
 garis tepi yang sama (warna bab digelapkan) dan cahaya dari kiri atas. Saat buku dipegang/dibuka, latar digambar ke `rtTajam`, diperkecil
-ke 1/4, diburamkan Gaussian terpisah 2 putaran, lalu dicampur tajam↔buram + redup tipis oleh `paduMat` (`gambarFokus()`); tanpa buku dipegang latar langsung
+bertahap ke 1/4 lalu 1/8 (rata-rata kotak), diburamkan Gaussian terpisah 2 putaran, lalu dicampur tajam↔buram + redup tipis oleh `paduMat` (`gambarFokus()`); tanpa buku dipegang latar langsung
 ke layar. Panel gambaran bab = `.detail` di atas kanvas `.lembar` (kertas sobek dari `buatLembar()`, digambar ulang hanya saat ukuran layar berubah).
 
 ## Offline

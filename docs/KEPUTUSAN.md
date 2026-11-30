@@ -116,7 +116,8 @@ Catatan keputusan yang sudah dikunci. Semua dokumen T1/T2 harus mengikuti ini.
   (warna datar per sisi, garis tepi gelap, sekat tengah, laci dengan pegangan besi) yang berdiri di lantai ruangan; buku diberi garis tepi
   dan cahaya dari kiri atas mengikuti gambar. Panel gambaran bab tetap **lembar kertas sobek** dari kiri (sempat diganti kartu washi;
   pemilik lebih suka lembar sobek), kini digambar dengan kode sendiri (`buatLembar`) dan masuk/keluar lewat transform CSS. Blur latar diganti
-  **buram Gaussian ringan sendiri** (resolusi 1/4) + redup hangat tipis, hanya dihitung saat buku dipegang. Kamera dimundurkan (offset 1,25 → 1,5) agar ruangan terlihat di sekeliling rak.
+  **buram Gaussian ringan sendiri** (diperkecil bertahap ke 1/8) + redup hangat tipis, hanya dihitung saat buku dipegang.
+  Tepi sobek dibuat seperti kertas sobek sungguhan: kelok halus tanpa puncak tajam, pinggiran serat lebih terang, bulu serat sangat halus, tanpa garis gelap. Kamera dimundurkan (offset 1,25 → 1,5) agar ruangan terlihat di sekeliling rak.
   Yang masih berasal dari adaptasi template: mekanik buku 3D (angkat, pegang, putar, buka) dan shader sampul/punggung buku.
 - Gerak buku dihaluskan (30 Nov, keluhan pemilik: terang-gelap "kaku, tidak sinkron"): satu cahaya bersama `CAHAYA` (kiri atas) untuk sampul, punggung, dan halaman,
   kontras rendah tanpa batas tajam; angkat/turun buku memakai `Pegas` (pegas teredam, kecepatan bersambung) menggantikan tween berdurasi;

@@ -469,13 +469,20 @@
   function bagianSelesai() {   /* "X dari 10 bagian": pre-test, 6 stempel, Simulasi, Post-test, Rapor dilihat */
     var S = ST.get(); return (S.pre ? 1 : 0) + ST.stamps() + (S.sim && S.sim.done ? 1 : 0) + (S.post && S.post.done ? 1 : 0) + (S.raporLihat ? 1 : 0);
   }
-  function pelajaran(b, k) {   /* daftar slide bab aktif, dikelompokkan per pelajaran (tanpa kode slide) */
-    var out = '<div class="sd-les" style="--c:' + b.col + ';--cl:' + b.colL + '">', pel = null;
-    b.slides.forEach(function (c, j) {
-      var s = D.slides[c], pj = /^P(\d)/.exec(s.pel || ''), lab = pj ? 'P' + pj[1] : (s.pel || '');
-      if (lab !== pel) { pel = lab; if (pj) out += '<div class="sd-pl">' + esc(b.lessons[pj[1] - 1] || '') + '</div>'; }
-      var seen = ST.bab(b.no).seen.indexOf(c) >= 0;
-      out += '<a' + (j === k ? ' class="cur"' : '') + ' href="#/bab/' + b.no + '/' + j + '"><span class="ck">' + (seen ? '✓' : '') + '</span><span>' + esc(s.title.replace(/^Aktivitas:\s*/, '')) + '</span></a>';
+  /* daftar isi bab aktif di sidebar (tanpa kode slide): sampul, lalu satu baris per pelajaran (nama + n/total slide dibuka).
+     Hanya pelajaran yang sedang dibuka yang memperlihatkan judul-judul slidenya, supaya sidebar pendek dan bab lain tetap terlihat. */
+  function pelajaran(b, k) {
+    var seen = ST.bab(b.no).seen, out = '<div class="sd-les" style="--c:' + b.col + ';--cl:' + b.colL + '">';
+    function baris(j) {
+      var c = b.slides[j], t = j === b.slides.length - 1 ? 'Kuis ' + b.label : D.slides[c].title.replace(/^Aktivitas:\s*/, '');
+      return '<a' + (j === k ? ' class="cur" aria-current="page"' : '') + ' href="#/bab/' + b.no + '/' + j + '"><span class="ck">' + (seen.indexOf(c) >= 0 ? '✓' : '') + '</span><span>' + esc(t) + '</span></a>';
+    }
+    segBab(b).forEach(function (g) {
+      if (g.key === 'A') { out += baris(g.js[0]); return; }
+      var aktif = g.js.indexOf(k) >= 0, n = g.js.filter(function (j) { return seen.indexOf(b.slides[j]) >= 0; }).length;
+      out += '<a class="sd-pl' + (aktif ? ' on' : '') + (n === g.js.length ? ' full' : '') + '" href="#/bab/' + b.no + '/' + g.js[0] + '"' + (aktif ? ' aria-expanded="true"' : '') + '>' +
+        '<span>' + esc(g.nama) + '</span><small>' + n + '/' + g.js.length + '</small></a>';
+      if (aktif) out += '<div class="sd-sub">' + g.js.map(baris).join('') + '</div>';
     });
     return out + '</div>';
   }
@@ -501,9 +508,10 @@
       }).join('') + '</div><a class="pb-lab" href="#/bab/' + b.no + '/' + g.js[0] + '" title="' + esc(g.nama) + '"><b' + (g.no ? '' : ' class="jp"') + '>' + esc(g.pendek) + '</b><span>' + esc(g.nama) + '</span></a></div>';
     }).join('') + '</div>';
     if (hero) return '<nav class="pita pita-hero" aria-label="Peta ' + esc(b.label) + '">' + track + '</nav>';
-    return '<nav class="pita" aria-label="Peta ' + esc(b.label) + '" style="--c:' + b.col + ';--cl:' + b.colL + '">' +
-      '<div class="pb-top"><span class="pb-kj jp" aria-hidden="true">' + esc(b.kj) + '</span><div class="pb-t"><small>' + esc(b.label + (now.no ? ' · Pelajaran ' + now.no + ' dari ' + nPel : '')) + '</small><b>' + esc(now.nama) + '</b></div>' +
-      '<span class="pb-pct"><b>' + pct + '%</b> dipelajari</span></div>' + track + '</nav>';
+    return '<nav class="pita" aria-label="Progres ' + esc(b.label) + '" style="--c:' + b.col + ';--cl:' + b.colL + '">' +
+      '<span class="pb-kj jp" aria-hidden="true">' + esc(b.kj) + '</span>' +
+      '<div class="pb-t"><small>' + esc(now.no ? 'Pelajaran ' + now.no + ' dari ' + nPel : b.label) + '</small><b title="' + esc(now.nama) + '">' + esc(now.nama) + '</b></div>' + track +
+      '<span class="pb-pct" title="Bagian bab ini yang sudah kamu buka"><b>' + pct + '%</b><small>dipelajari</small></span></nav>';
   }
   function kartuPelajaran(b, tanpaKuis) {   /* sampul bab: kartu tiap pelajaran (klik untuk mulai dari situ) dengan progres */
     var seen = ST.bab(b.no).seen, st = ST.bab(b.no);
@@ -541,7 +549,8 @@
     var S = ST.get(), tb = ws.querySelector('.topbar'), sub = tb && tb.querySelector('.sub'), ti = tb && tb.querySelector('.title'), n = bagianSelesai();
     return '<header class="appbar"><a class="ab-brand" href="#/rak"><img src="assets/logo/logo-ringkas-putih.svg" width="1697" height="631" alt="Mensetsu Navi 面接ナビ"></a>' +
       '<div class="ab-crumb"><span>' + esc(sub ? sub.textContent : '') + '</span><b>' + esc(ti ? ti.textContent : '') + '</b></div>' +
-      '<div class="ab-prog" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="' + n + '" aria-label="Progres belajar"><i style="width:' + n * 10 + '%"></i></div><span class="ab-pn">' + n + '/10</span>' + gtog() +
+      '<div class="ab-prog" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="' + n + '" aria-label="Progres kursus"><i style="width:' + n * 10 + '%"></i></div>' +
+      '<span class="ab-pn" title="Bagian kursus yang selesai: pre-test, stempel 6 bab, Simulasi, Post-test, dan Rapor"><b>' + n + '</b>/10 bagian</span>' + gtog() +
       '<button class="ab-say" aria-label="Putar audio slide">' + ic('speaker') + '</button>' +
       '<a class="ab-user" href="#/atur"><span class="ab-av">' + esc((S.name || 'P').charAt(0).toUpperCase()) + '</span><span class="ab-nm">' + esc(S.name || 'Peserta') + '</span></a></header>';
   }
@@ -554,39 +563,47 @@
     var gate = ix && ix.gated && !ST.isSeen(n, code) && !ST.get().unlockAll;
     if (gate) ST.last(n, k); else ST.seen(n, code, k);
     var root = '#/bab/' + n + '/', pct = (k + 1) / b.slides.length, sub = b.label + (s.pel && s.pel[0] === 'P' ? ' · ' + s.pel : '');
-    var inner, panel = '';
+    var inner, narr = s.narasi && !/^tidak ada/i.test(s.narasi);
+    var dengar = function (label) { return narr ? '<button class="btn soft sl-say" data-speak="' + esc(code) + '">' + ic('speaker') + '<span>' + label + '</span></button>' : ''; };
     if (k === 0) {
-      inner = '<div class="cover-hero" style="--c:' + b.col + '">' + SG + '<div class="top"><span class="chip" style="background:rgba(255,255,255,.92)">' + esc(b.dur + ' · ' + b.slides.length + ' slide') + '</span></div>' +
-        '<div class="kj jp">' + esc(b.kj) + '</div><div class="eb">' + esc(b.label + ' · ' + b.kjr) + '</div><img src="' + navi('act_memberi_salam') + '" alt="">' + petaBab(b, k, true) + '</div>' +
-        '<div class="body cover-body"><div class="card cover-card"><h2 class="slide-h">' + esc(b.title) + '</h2><p class="lead">' + esc(b.blurb) + '</p>' +
-        '<h3 class="sec-h">Setelah bab ini, kamu mampu</h3><ul class="goals">' + s.screen.filter(function (x) { return x.li != null && x.lvl === 1; }).map(function (x) { return '<li>' + md(x.li.replace(/[;.]$/, '')) + '</li>'; }).join('') + '</ul>' +
-        '<h3 class="sec-h">Isi bab · klik untuk mulai dari pelajaran mana pun</h3>' + kartuPelajaran(b) + '</div>' +
-        naviSay(code, s.narasi, 'pose_menunjuk') + '</div>';
+      /* sampul bab: satu layar. Hero warna bab (aksara, judul, pengantar, Navi menyapa) + dua kartu: tujuan dan isi bab.
+         Progres bab tampil di kartu pelajaran (bar + n/total slide), jadi jalur titik tidak diulang di hero. */
+      inner = '<div class="body sampul">' +
+        '<section class="sp-hero" style="--c:' + b.col + '">' + SG +
+          '<div class="sp-kj jp" data-n="' + b.kj.length + '" aria-hidden="true">' + esc(b.kj) + '</div>' +
+          '<div class="sp-isi"><div class="sp-eb">' + esc(b.label + ' · ' + b.kjr.split(' · ')[0]) + '<span>' + esc(b.dur + ' · ' + b.slides.length + ' slide') + '</span>' + dengar('Dengarkan pengantar') + '</div>' +
+            '<h2 class="slide-h">' + esc(b.title) + '</h2><p class="sp-lead">' + esc(b.blurb) + '</p></div>' +
+          '<img class="sp-navi" src="' + navi('act_memberi_salam') + '" alt="">' +
+        '</section>' +
+        '<div class="sp-grid"><div class="card sp-kartu"><h3 class="sec-h">Setelah bab ini, kamu mampu</h3><ul class="goals">' +
+          s.screen.filter(function (x) { return x.li != null && x.lvl === 1; }).map(function (x) { return '<li>' + md(x.li.replace(/[;.]$/, '')) + '</li>'; }).join('') + '</ul></div>' +
+        '<div class="card sp-kartu"><h3 class="sec-h">Isi bab · klik untuk mulai dari pelajaran mana pun</h3>' + kartuPelajaran(b) + '</div></div>' + devNote(s) + '</div>';
     } else if (k === last) {
       var st = ST.bab(n);
-      inner = '<div class="body">' + petaBab(b, k) + '<h2 class="slide-h">Kuis ' + esc(b.label) + '</h2>' +
+      inner = '<div class="body">' + petaBab(b, k) + '<div class="sl-head"><div class="sl-ht"><h2 class="slide-h">Kuis ' + esc(b.label) + '</h2></div></div>' +
         '<div class="duo"><div class="duo-l">' +
         '<div class="card quiz-intro"><div class="hanko' + (st.stamp ? ' got' : ' ghost') + '"><span class="jp">済</span></div><div>' +
         '<p><b>5 soal</b>, satu per layar, dengan umpan balik langsung. Dapatkan skor <b>80</b> untuk stempel ' + esc(b.label) + '.</p>' +
-        (st.best ? '<p class="mini">Skor terbaikmu: <b>' + st.best + '</b>' + (st.stamp ? ' · stempel sudah didapat' : '') + '</p>' : '') + '</div></div>' +
-        '<a class="btn full" href="#/kuis/' + n + '">' + (st.best ? 'Ulangi kuis' : 'Mulai kuis') + ic('next') + '</a>' + naviSay(code, 'Siap? Kalau belum mencapai 80, kamu bisa mengulang dengan soal yang berbeda.', 'pose_semangat') + '</div>' +
+        '<p class="mini">' + (!st.best ? 'Kalau belum mencapai 80, kamu bisa mengulang dengan soal yang berbeda.' :
+          'Skor terbaikmu: <b>' + st.best + '</b>' + (st.stamp ? ' · stempel sudah didapat.' : '. Ulangi dengan soal yang berbeda sampai mencapai 80.')) + '</p></div></div>' +
+        '<a class="btn full" href="#/kuis/' + n + '">' + (st.best ? 'Ulangi kuis' : 'Mulai kuis') + ic('next') + '</a></div>' +
         '<div class="duo-r"><div class="card"><h3 class="sec-h">Materi yang diuji · klik untuk mengulang</h3>' + kartuPelajaran(b, true) + '</div></div></div></div>';
     } else {
-      var pj = /^P(\d)/.exec(s.pel || ''), lesson = pj ? 'Pelajaran ' + pj[1] + ' · ' + (b.lessons[pj[1] - 1] || '') : (s.pel || '');
-      inner = '<div class="body">' + petaBab(b, k) + '<div class="gt-row"><span class="chip">' + esc(lesson) + '</span>' + gtog() + '</div><h2 class="slide-h">' + esc(s.title.replace(/^Aktivitas:\s*/, '')) + '</h2>' +
-        (/^Aktivitas/.test(s.title) ? '<span class="act-tag">Aktivitas</span>' : '') +
-        '<div class="card' + (ix ? ' ix-slide' : '') + '">' + (ix ? ix.html : blocks(s.screen, code)) + '</div>' +
-        (ix && /^(T08|T10|T11|T12)$/.test(s.tpl) && window.MN_NAVI ? '<div class="navi-hint"><button class="btn soft" id="navi-hint">' + ic('bulb') + 'Petunjuk Navi</button><div id="navi-hint-box"></div></div>' : '') +
-        '<div class="inl-navi">' + naviSay(code, s.narasi, 'exp_senang') + '</div>' + devNote(s) + '</div>';
-      /* laptop (≥1280px): Navi dan "Kosakata di slide ini" pindah ke panel kanan (rancangan D2); di layar lebih kecil tetap di bawah isi */
+      /* slide materi: pita progres → judul (+ Dengarkan) → materi → Petunjuk Navi (aktivitas) → kosakata slide.
+         Panel Navi di kanan dihapus (Des): balonnya mengulang materi dan menyempitkan kolom isi. Narasi tetap bisa diputar. */
       var gl = (b.glos || []).filter(function (g) { return g.k === k; });
-      panel = '<aside class="rpanel" aria-label="Pendamping slide">' + naviSay(code, s.narasi, 'exp_senang') +
-        (gl.length ? '<div class="rp-glos"><h3>Kosakata di slide ini</h3>' + gl.map(function (g) {
-          return '<div class="rp-g"><span class="jp rp-jp">' + esc(g.jp) + '</span><button class="ix-sp rp-say" data-t="' + esc(g.jp) + '" aria-label="Dengarkan ' + esc(g.ro) + '">' + ic('speaker') + '</button>' +
-            '<div class="ix-ro">' + esc(g.ro) + '</div><div class="ix-ar">' + esc(g.ar) + '</div></div>'; }).join('') + '</div>' : '') + '</aside>';
+      inner = '<div class="body">' + petaBab(b, k) +
+        '<div class="sl-head"><div class="sl-ht">' + (/^Aktivitas/.test(s.title) ? '<span class="act-tag">Aktivitas</span>' : '') +
+        '<h2 class="slide-h">' + esc(s.title.replace(/^Aktivitas:\s*/, '')) + '</h2></div>' + dengar('Dengarkan') + '</div>' +
+        '<div class="card' + (ix ? ' ix-slide' : '') + '" data-tpl="' + esc(s.tpl || '') + '">' + (ix ? ix.html : blocks(s.screen, code)) + '</div>' +
+        (ix && /^(T08|T10|T11|T12)$/.test(s.tpl) && window.MN_NAVI ? '<div class="navi-hint"><button class="btn soft" id="navi-hint">' + ic('bulb') + 'Petunjuk Navi</button><div id="navi-hint-box"></div></div>' : '') +
+        (gl.length ? '<section class="kosa-sl" aria-label="Kosakata di slide ini"><h3>Kosakata di slide ini</h3><div class="ks-grid">' + gl.map(function (g) {
+          return '<div class="ks"><div class="ks-t"><span class="jp ks-jp">' + esc(g.jp) + '</span><span class="ix-ro">' + esc(g.ro) + '</span><span class="ix-ar">' + esc(g.ar) + '</span></div>' +
+            '<button class="ix-sp rp-say" data-t="' + esc(g.jp) + '" aria-label="Dengarkan ' + esc(g.ro) + '">' + ic('speaker') + '</button></div>'; }).join('') + '</div></section>' : '') +
+        devNote(s) + '</div>';
     }
-    show('<div class="with-side' + (panel ? ' has-rp' : '') + '" style="--c:' + b.col + ';--cl:' + b.colL + '">' + sidebar({ bab: n, k: k }) + '<div class="screen">' + topbar(sub, s.title, pct, b.col) + inner +
-      bottombar(k > 0 ? root + (k - 1) : '#/rak', (k + 1) + ' / ' + b.slides.length, k < last ? root + (k + 1) : null, k === 0 ? 'Mulai ' + b.label : 'Lanjut', gate) + '</div>' + panel + '</div>');
+    show('<div class="with-side" style="--c:' + b.col + ';--cl:' + b.colL + '">' + sidebar({ bab: n, k: k }) + '<div class="screen">' + topbar(sub, s.title, pct, b.col) + inner +
+      bottombar(k > 0 ? root + (k - 1) : '#/rak', (k + 1) + ' / ' + b.slides.length, k < last ? root + (k + 1) : null, k === 0 ? 'Mulai ' + b.label : 'Lanjut', gate) + '</div></div>');
     bindSayJa(view);
     var nh = document.getElementById('navi-hint');   /* Petunjuk Navi: hanya di aktivitas slide materi (tidak di kuis, pre/post-test, Simulasi resmi) */
     if (nh) nh.addEventListener('click', function () {

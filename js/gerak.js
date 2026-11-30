@@ -11,7 +11,7 @@
   function diam() { return (kurang && kurang.matches) || document.documentElement.classList.contains('gerak-kurang'); }
 
   /* ---------- masuk layar ---------- */
-  var DAFTAR = '.body > *, .cover-body > *, .opts > *, .lessons > li, .items > li, .km-list > *, .kv-list > *, .lt-grid > *, .grid2 > *, .stamps > *';
+  var DAFTAR = '.body > *, .sp-grid > *, .opts > *, .lessons > li, .items > li, .km-list > *, .kv-list > *, .lt-grid > *, .grid2 > *, .stamps > *';
   function masuk() {
     if (diam()) return;
     var view = document.getElementById('view'); if (!view) return;
@@ -95,7 +95,7 @@
   /* paralaks lembut di sampul bab dan pita bab: --px/--py (−0,5…0,5) mengikuti kursor */
   document.addEventListener('pointermove', function (e) {
     if (!mouse || !mouse.matches || diam() || e.pointerType !== 'mouse' || !e.target.closest) return;
-    var el = e.target.closest('.cover-hero, .pita'); if (!el) return;
+    var el = e.target.closest('.sp-hero, .pita'); if (!el) return;
     var r = el.getBoundingClientRect();
     el.style.setProperty('--px', ((e.clientX - r.left) / r.width - .5).toFixed(3));
     el.style.setProperty('--py', ((e.clientY - r.top) / r.height - .5).toFixed(3));

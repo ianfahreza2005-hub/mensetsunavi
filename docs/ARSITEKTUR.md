@@ -17,6 +17,16 @@ Aplikasi satu halaman tanpa framework dan tanpa *build step*: HTML, CSS, dan Jav
 | `#/hal/GLB-0x` | Fitur global (GLB-03 Bank Kosakata, GLB-04 Latihan Pertanyaan Acak, GLB-05 Tips & Trik, dan GLB-07 Kata Mutiara sudah jadi) | GLB-03–05 |
 | `#/atur` | Pengaturan, mode uji, hapus progres | GLB-06 |
 
+## Layar pembuka hidup (GLB-00)
+
+- `js/panggung.js` (`MN_PANGGUNG.pasang(hero)`, dipanggil `scrMulai()` di app.js; dimuat sebelum app.js). Melepas semua pendengar, timer, dan rAF sendiri saat alamat berganti.
+- Logo berlapis diambil dari `assets/logo/logo-hidup.svg` (fetch sekali, di-precache). Tiap `<g>` lapisan membawa `data-kotak` (kotak batas dalam koordinat viewBox); panggung.js menyusunnya jadi elemen terpisah (`.lh-emb` › `.lh-guncang` › `.lh-l` …, `.lh-teks` › `.lh-baris` › `.lh-h`), masing-masing `<svg>` sendiri. Jadi semua gerak cukup transform/opacity di GPU, tanpa menggambar ulang path.
+- `<img>` logo biasa tetap di `<h1>` sebagai penentu ukuran, nama aksesibel, dan cadangan: disembunyikan (visibility) saat lapisan siap; tampil lagi bila logo berlapis gagal dimuat atau belum datang setelah 1,5 dtk.
+- Tiga sumber gerak tidak saling menimpa: pembungkus (`.lh-l`, `.lh-h`) = animasi intro (`.lh-masuk`, dilepas setelah 3,4 dtk) dan sapaan (`.lh-sapa`, `.lh-tekan`); isi (`.lh-i`) = loop diam (`.lh-hidup`); properti `transform` dari JS = kursor (miring 3D `.lh-emb`, paralaks lapisan). Animasi CSS memakai properti `translate`/`rotate`/`scale` sehingga tersusun dengan `transform`.
+- Latar `.ph-latar` (di bawah logo): cahaya bergeser, garis ombak mengalir, sorot seigaiha (lingkaran bertopeng yang mengikuti kursor, polanya digeser balik agar tetap sejajar dengan pola dasar `.sg`), bintang kecil tiga kedalaman, riak. `.ph-atas` (di atas logo): percikan bintang.
+- Gerak dikurangi: tanpa `.lh-masuk` (lapisan langsung tampil), tanpa pendengar kursor/klik/riak; aturan `.gerak-kurang` di app.css menghentikan loop.
+- Membuat ulang logo berlapis: `python3 sumber/logo/buat_logo.py` (lihat `sumber/logo/README.md`).
+
 ## Data
 
 `js/data/kursus.js` berisi `window.MN_DATA`:

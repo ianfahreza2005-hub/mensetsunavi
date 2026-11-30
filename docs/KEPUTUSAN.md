@@ -60,6 +60,15 @@ Catatan keputusan yang sudah dikunci. Semua dokumen T1/T2 harus mengikuti ini.
 - Penempatan: tegak di layar pembuka (menggantikan judul teks dan Navi melambai), ringkas putih di bilah atas, ringkas navy di header rak, emblem di layar muat rak, favicon, dan ikon aplikasi 192/512.
 - Sumber dan cara membuat ulang: `sumber/logo/README.md`.
 
+## Layar pembuka hidup (30 Nov)
+- Permintaan pemilik: layar pembuka (GLB-00) jangan diam; logo, maskot, dan latar bergerak berulang dan bereaksi ke kursor.
+- Dibuat sebagai **animasi langsung (SVG + CSS + JS), bukan file video**: bisa bereaksi ke kursor, tetap tajam di layar Retina, ringan untuk PWA offline (±96 KB), dan bisa dimatikan lewat "Kurangi gerak". Kalau perlu versi video (presentasi/promosi), rekam dari animasi yang sama.
+- Logo tegak dipecah jadi lapisan (`assets/logo/logo-hidup.svg`, dibuat `sumber/logo/buat_logo.py`): alas, isi maskot di balik jendela bulat, cincin, bintang, cap 面, dan 16 huruf. Saat diam susunannya sama persis dengan `logo-tegak-putih.svg`.
+- Urutan: **intro sekali** ±2,6 dtk (cincin tergambar komet cahaya → maskot naik ke jendela → bintang berkilat → cap 面 dihentak, emblem berguncang → huruf naik → tagline) lalu **loop diam** (emblem melayang dan berayun, maskot bernapas, bintang berkilau tiap ±5 dtk, kilau kaca menyapu tiap ±8,5 dtk, huruf bergelombang tiap 9 dtk, cap ditekan tiap 11 dtk, cahaya latar bergeser, garis ombak mengalir, bintang kecil berkelip, riak air sesekali).
+- Reaksi: emblem menoleh (miring 3D) ke arah kursor dan lapisan bergeser menurut kedalaman; pola seigaiha menyala di sekitar kursor; klik di panel = riak + percikan bintang; kursor menyentuh emblem = maskot melompat + bintang berputar; klik emblem = cap ikut ditekan. Kolom nama disentuh/diisi: maskot menyapa dalam balon (「はじめまして！」 → 「Raniさん、よろしく！」 + "Salam kenal, Rani!"). Balon bersifat hiasan (aria-hidden).
+- Pengecualian prinsip "gerak berulang dibatasi": hanya layar pembuka yang punya gerak sekitar terus-menerus, dibuat pelan dan samar. "Kurangi gerak" mematikan semuanya: logo diam utuh, tanpa intro, paralaks, riak, atau loop.
+- Kinerja (diukur 30 Nov, 1440×900 @2x): saat diam ±1 % waktu utas utama; saat kursor bergerak ±2 ms/frame. Semua gerak transform/opacity; lapisan yang digeser JS memakai `will-change: transform` supaya tidak di-raster ulang.
+
 ## Khusus laptop & Mac (24 Nov)
 - Atas permintaan pemilik repo, semua tampilan HP, tablet, dan HP landscape dihapus sementara. Tata letak laptop
   (bilah atas, sidebar, panel kanan) berlaku di semua lebar; `html { min-width: 1024px }`, dan `index.html` memakai
@@ -173,6 +182,7 @@ Catatan keputusan yang sudah dikunci. Semua dokumen T1/T2 harus mengikuti ini.
 ## Belum dikerjakan / menunggu pihak lain
 - Web: uji coba internal tim di HP, kumpulkan temuan.
 - Rak bab: masukan tim atas gerak; Beranda di canvas (03 & D1) diganti rak, storyboard GLB-01 disesuaikan.
+- Layar pembuka hidup: masukan tim atas intensitas gerak. Gerak maskot yang lebih hidup (kedip, melambai, bicara) butuh gambar varian dari tim (lihat Layar pembuka hidup).
 - Interface: ganti maskot sementara di canvas dengan Navi; masukan tim atas v2; lalu ekspor gambar ke dokumen T2.
 - Konfirmasi SME tambahan (T16): cara baca 十八歳 juuhassai, 十九歳 juukyuusai, dan 四年 yonen di penyusun B4-14 (二十歳 hatachi sudah ada di glosarium Bab 4).
 - Bank Kosakata (GLB-03): glosarium naskah = 77 baris / **68 istilah unik** (spesifikasi menyebut ±75). Naskah belum punya kategori (ditetapkan di `tools/gen_data.py`; kategori "angka dan usia" baru berisi 歳) dan contoh kalimat per istilah (belum tampil). Rekaman audio istilah belum ada (memakai suara bawaan perangkat).

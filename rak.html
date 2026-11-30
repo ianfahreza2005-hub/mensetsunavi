@@ -13,7 +13,7 @@
   (ThreeUI oleh Meng To, threeui.com); Three.js r181 (MIT).
   Dibuat sendiri untuk Mensetsu Navi: isi, sampul, warna, alur Buka/Tutup, kunci, penanda selesai,
   selam/keluar buku, dan (30 Nov) latar ruang Jepang bergaya anime (assets/bg/rak_washitsu.webp, dibuat tim dengan ChatGPT),
-  rak kayu bergaya anime, panel kartu washi, dan efek fokus redup. Lihat docs/ASET.md.
+  rak kayu bergaya anime, lembar kertas sobek (digambar ulang sendiri), dan efek fokus buram+redup sendiri. Lihat docs/ASET.md.
 -->
 <style>
   :root{
@@ -62,21 +62,20 @@
     .rise{transform:none;transition:opacity .3s linear var(--d,0ms)}
   }
 
-  /* ---------- panel gambaran bab: kartu kertas washi (garis tepi gaya anime, pita warna bab seperti punggung buku) ---------- */
-  .detail{position:fixed;left:clamp(18px,3.2vw,48px);top:50%;z-index:16;width:min(440px,38vw);
-    padding:30px 32px 28px 42px;border-radius:20px;background:#FCF7ED;color:var(--ink);
-    border:2px solid #4E3222;box-shadow:5px 6px 0 rgba(78,50,34,.22),0 22px 44px -18px rgba(60,38,20,.45);
-    opacity:0;pointer-events:none;transform:translate(-28px,-50%);
-    transition:opacity .24s ease,transform .5s var(--ease)}
-  .detail::before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;border-radius:18px 0 0 18px;
-    background:var(--c,#0F4C81);box-shadow:inset -2px 0 0 rgba(0,0,0,.18)}
-  .detail::after{content:"";position:absolute;right:14px;bottom:12px;width:120px;height:72px;opacity:.09;pointer-events:none;
-    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Cg fill='none' stroke='%234E3222' stroke-width='1.4'%3E%3Cpath d='M0 20a20 20 0 0 1 40 0M7 20a13 13 0 0 1 26 0M14 20a6 6 0 0 1 12 0M-20 10a20 20 0 0 1 40 0M20 10a20 20 0 0 1 40 0'/%3E%3C/g%3E%3C/svg%3E") 0 0/40px 20px}
-  .detail>*{position:relative;max-width:360px}
-  .detail.on{opacity:1;transform:translate(0,-50%)}
+  /* ---------- panel gambaran bab: lembar kertas sobek dari kiri ----------
+     Lembarnya kanvas .lembar yang digambar sekali per ukuran layar (buatLembar), lalu masuk/keluar dengan transform CSS. */
+  .lembar{position:fixed;left:0;top:0;z-index:14;height:100vh;width:min(680px,62vw);pointer-events:none;display:block;
+    transform:translateX(-108%);transition:transform .38s cubic-bezier(.5,0,.75,0)}
+  body:has(#detail.on) .lembar{transform:none;transition:transform .8s cubic-bezier(.16,1,.3,1)}
+  body.mobile .lembar{display:none}
+  .detail{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:16;
+    width:min(580px,52vw);padding:84px 110px 84px 54px;opacity:0;pointer-events:none;
+    transition:opacity .3s var(--ease)}
+  .detail>*{max-width:350px}
+  .detail.on{opacity:1;transition:opacity .45s var(--ease) .16s}
   .detail.on .acts button{pointer-events:auto}
   .detail .meta{font-size:14px;font-weight:600;color:var(--ink-soft);margin:0 0 10px}
-  .detail h2{font-weight:800;font-size:36px;line-height:1.06;margin:0 0 6px;letter-spacing:-.02em;text-wrap:balance}
+  .detail h2{font-weight:800;font-size:40px;line-height:1.06;margin:0 0 6px;letter-spacing:-.02em;text-wrap:balance}
   .detail .jp{font-family:var(--mincho);font-weight:600;font-size:21px;margin:0 0 16px;color:var(--ink-soft)}
   .detail p.desc{font:400 16px/1.6 var(--sans);margin:0 0 16px;color:rgba(22,33,62,.86)}
   .status{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;
@@ -258,6 +257,7 @@
   </div>
 </header>
 
+<canvas class="lembar" id="lembar" aria-hidden="true"></canvas>
 <section class="detail" id="detail" aria-live="polite">
   <p class="meta" id="detail-meta"></p>
   <h2 id="detail-title"></h2>
@@ -1387,26 +1387,54 @@ function frameCamera(){
   pasLatar();
 }
 
-/* fokus: saat buku dipegang/dibuka, rak di belakangnya diredupkan dengan lapisan cokelat hangat yang lebih pekat di tepi
-   (satu segitiga layar penuh; jauh lebih ringan daripada blur) */
-const redupMat=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,
-  uniforms:{uA:{value:0}},
-  vertexShader:`varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}`,
-  fragmentShader:`uniform float uA; varying vec2 vUv;
-    void main(){ vec2 c=(vUv-0.5)*vec2(1.3,1.0);
-      float tepi=smoothstep(0.18,0.85,length(c));
-      gl_FragColor=vec4(0.22,0.14,0.08,uA*(0.34+0.30*tepi)); }`});
+/* fokus: saat buku dipegang/dibuka, rak di belakangnya diburamkan lembut dan sedikit diredupkan.
+   Buram = Gaussian terpisah (9 ketuk, 2 putaran) di resolusi 1/4, jadi ringan; tajam dan buram dicampur sesuai redupTw.
+   Saat tidak ada buku dipegang, latar langsung digambar ke layar tanpa langkah tambahan. */
+const VQ=`varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}`;
+const opsiRT={type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false};
+const rtTajam=new THREE.WebGLRenderTarget(2,2,{...opsiRT,depthBuffer:true,samples:4});
+const rtA=new THREE.WebGLRenderTarget(2,2,opsiRT), rtB=new THREE.WebGLRenderTarget(2,2,opsiRT);
+const bahanLayar=(u,fs)=>new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:u,vertexShader:VQ,fragmentShader:fs});
+const kecilMat=bahanLayar({tSrc:{value:null},uT:{value:new THREE.Vector2()}},`uniform sampler2D tSrc; uniform vec2 uT; varying vec2 vUv;
+  void main(){ gl_FragColor=0.25*(texture2D(tSrc,vUv+uT*vec2(-1.0,-1.0))+texture2D(tSrc,vUv+uT*vec2(1.0,-1.0))
+                                 +texture2D(tSrc,vUv+uT*vec2(-1.0,1.0))+texture2D(tSrc,vUv+uT*vec2(1.0,1.0))); }`);
+const gaussMat=bahanLayar({tSrc:{value:null},uArah:{value:new THREE.Vector2()}},`uniform sampler2D tSrc; uniform vec2 uArah; varying vec2 vUv;
+  void main(){ vec4 c=texture2D(tSrc,vUv)*0.2270270270;
+    c+=(texture2D(tSrc,vUv+uArah*1.3846153846)+texture2D(tSrc,vUv-uArah*1.3846153846))*0.3162162162;
+    c+=(texture2D(tSrc,vUv+uArah*3.2307692308)+texture2D(tSrc,vUv-uArah*3.2307692308))*0.0702702703;
+    gl_FragColor=c; }`);
+const paduMat=bahanLayar({tTajam:{value:rtTajam.texture},tBuram:{value:rtA.texture},uK:{value:0}},`uniform sampler2D tTajam, tBuram; uniform float uK; varying vec2 vUv;
+  void main(){ vec3 c=mix(texture2D(tTajam,vUv).rgb,texture2D(tBuram,vUv).rgb,uK);
+    vec2 q=(vUv-0.5)*vec2(1.3,1.0); float tepi=smoothstep(0.18,0.85,length(q));
+    c=mix(c,vec3(0.040,0.017,0.006),uK*(0.10+0.20*tepi));       // redup hangat (nilai linear), lebih pekat di tepi
+    gl_FragColor=vec4(c,1.0);
+    #include <colorspace_fragment>
+  }`);
 const quadGeo=new THREE.BufferGeometry();
 quadGeo.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
 quadGeo.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,2,0,0,2],2));
-const quad=new THREE.Mesh(quadGeo,redupMat); quad.frustumCulled=false;
+const quad=new THREE.Mesh(quadGeo,paduMat); quad.frustumCulled=false;
 const quadScene=new THREE.Scene(); quadScene.add(quad);
 const quadCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+function lewat(bahan,tujuan){ quad.material=bahan; renderer.setRenderTarget(tujuan); renderer.render(quadScene,quadCam); }
+function gambarFokus(k){
+  renderer.setRenderTarget(rtTajam); renderer.clear(true,true,false); renderer.render(scene,camera);
+  kecilMat.uniforms.tSrc.value=rtTajam.texture; kecilMat.uniforms.uT.value.set(1/rtTajam.width,1/rtTajam.height);
+  lewat(kecilMat,rtA);
+  const ax=1.6/rtA.width, ay=1.6/rtA.height;
+  for(let i=0;i<2;i++){
+    gaussMat.uniforms.tSrc.value=rtA.texture; gaussMat.uniforms.uArah.value.set(ax,0); lewat(gaussMat,rtB);
+    gaussMat.uniforms.tSrc.value=rtB.texture; gaussMat.uniforms.uArah.value.set(0,ay); lewat(gaussMat,rtA);
+  }
+  paduMat.uniforms.uK.value=k; lewat(paduMat,null);
+}
 const redupTw=new Tw([0]); redupTw._w=false;
 
 function resize(){
   VW=Math.max(1,innerWidth); VH=Math.max(1,innerHeight);
   renderer.setSize(VW,VH,false);
+  const pr=renderer.getPixelRatio(), tw=Math.max(2,Math.round(VW*pr)), th=Math.max(2,Math.round(VH*pr));
+  rtTajam.setSize(tw,th); rtA.setSize(Math.max(2,tw>>2),Math.max(2,th>>2)); rtB.setSize(Math.max(2,tw>>2),Math.max(2,th>>2));
   frameCamera();
 }
 addEventListener('resize',resize);
@@ -1420,6 +1448,46 @@ const dDesc=document.getElementById('detail-desc'), dJp=document.getElementById(
 const dStatus=document.getElementById('detail-status'), dLessons=document.getElementById('detail-lessons');
 const dOpen=document.getElementById('detail-open'), dClose=document.getElementById('detail-close');
 const hintEl=document.getElementById('hint');
+
+/* ---- lembar kertas sobek di belakang panel gambaran bab ----
+   Tepi sobek = beberapa gelombang acak bertumpuk (besar ke halus) + getaran kecil per baris; helai serat pendek keluar dari tepi;
+   bayangan lembut ke kanan; butiran kertas. Digambar sekali tiap ukuran layar berubah, jadi saat masuk/keluar tidak ada kerja kanvas. */
+const lembarEl=document.getElementById('lembar');
+function acakLembar(seed){ let a=seed>>>0; return ()=>{ a=(Math.imul(a,1664525)+1013904223)>>>0; return a/4294967296; }; }
+function buatLembar(){
+  const r=Math.min(devicePixelRatio||1,2), w=lembarEl.clientWidth, h=lembarEl.clientHeight;
+  if(w<8||h<8) return;
+  lembarEl.width=Math.round(w*r); lembarEl.height=Math.round(h*r);
+  const g=lembarEl.getContext('2d'); g.setTransform(r,0,0,r,0,0); g.clearRect(0,0,w,h);
+  const rnd=acakLembar(30112025);
+  const gel=[[0.050,190],[0.020,64],[0.008,23],[0.0035,8]].map(([a,p])=>({a:a*w,p:p+rnd()*p*0.4,f:rnd()*100}));
+  const tepi=y=>w*0.76+gel.reduce((t,o)=>t+o.a*(0.6*Math.sin(y/o.p*TAU+o.f)+0.4*Math.sin(y/o.p*2.71+o.f*1.9)),0);
+  const xs=[]; for(let y=-4;y<=h+4;y+=2) xs.push([tepi(y)+(rnd()-0.5)*1.5,y]);
+  const bentuk=()=>{ g.beginPath(); g.moveTo(-30,-10); for(const [x,y] of xs) g.lineTo(x,y); g.lineTo(-30,h+10); g.closePath(); };
+  g.save(); g.filter='blur(18px)'; g.translate(14,8); g.fillStyle='rgba(72,50,28,.30)'; bentuk(); g.fill(); g.restore();   // bayangan
+  const gr=g.createLinearGradient(0,0,w,0);
+  gr.addColorStop(0,'rgb(226,211,186)'); gr.addColorStop(0.72,'rgb(221,204,177)'); gr.addColorStop(1,'rgb(213,195,166)');
+  g.fillStyle=gr; bentuk(); g.fill();                                                                           // kertas
+  for(const [x,y] of xs){                                                                                       // serat di tepi
+    const n=1+(rnd()*3|0);
+    for(let k=0;k<n;k++){
+      const L=2+rnd()*rnd()*18, a=(rnd()-0.5)*1.1, y0=y+rnd()*2;
+      g.strokeStyle=`rgba(${220+rnd()*14|0},${203+rnd()*12|0},${175+rnd()*12|0},${0.22+rnd()*0.5})`;
+      g.lineWidth=0.5+rnd()*0.9; g.beginPath(); g.moveTo(x-1.5,y0); g.lineTo(x-1.5+Math.cos(a)*L,y0+Math.sin(a)*L); g.stroke();
+    }
+  }
+  g.strokeStyle='rgba(146,118,84,.26)'; g.lineWidth=1.4; g.beginPath();                                          // serat terkoyak sedikit lebih gelap
+  xs.forEach(([x,y],i)=>i?g.lineTo(x-1,y):g.moveTo(x-1,y)); g.stroke();
+  g.save(); bentuk(); g.clip();                                                                                  // butiran kertas
+  for(let i=0,n=w*h/80;i<n;i++){
+    g.fillStyle=rnd()<0.5?`rgba(255,250,240,${0.03+rnd()*0.06})`:`rgba(118,94,64,${0.025+rnd()*0.05})`;
+    g.fillRect(rnd()*w,rnd()*h,1+rnd()*2.5,1);
+  }
+  g.fillStyle='rgba(255,252,244,.05)'; g.fillRect(0,0,w,h*0.5);
+  g.restore();
+}
+let lembarTunda=0;
+addEventListener('resize',()=>{ clearTimeout(lembarTunda); lembarTunda=setTimeout(buatLembar,140); });
 
 const mbar=document.getElementById('mbar'), mMeta=document.getElementById('mbar-meta'),
       mTitle=document.getElementById('mbar-title'), mDetails=document.getElementById('mbar-details'),
@@ -1772,10 +1840,8 @@ function tick(now){
     renderer.clear(true,true,false);
   } else {
     camera.layers.set(LAY_BG);
-    renderer.setRenderTarget(null);
-    renderer.clear(true,true,false);
-    renderer.render(scene,camera);
-    if(redupTw.v[0]>0.002){ redupMat.uniforms.uA.value=redupTw.v[0]; renderer.render(quadScene,quadCam); }
+    if(redupTw.v[0]>0.002) gambarFokus(redupTw.v[0]);
+    else { renderer.setRenderTarget(null); renderer.clear(true,true,false); renderer.render(scene,camera); }
   }
   if(act){
     renderer.clearDepth();
@@ -1803,7 +1869,7 @@ const frame=()=>new Promise(r=>{let done=false;const go=()=>{if(!done){done=true
   }
   applyMode();
   await Promise.race([muatLatar,new Promise(r=>setTimeout(r,4000))]);
-  resize();
+  resize(); buatLembar();
   setProgress(1);
   LOOP=true; requestAnimationFrame(tick);
   await frame(); await frame();

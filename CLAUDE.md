@@ -19,6 +19,7 @@ Keputusan desain yang sudah dikunci ada di **`docs/KEPUTUSAN.md`**. Baca itu seb
 | `css/app.css` | Token gaya v3 + semua komponen (lapisan gaya & gerak v3 di akhir berkas) |
 | `js/gerak.js` | Gerak antarmuka v3: muncul bertahap, sorot kursor, riak tombol, hitung angka |
 | `js/panggung.js` | Layar pembuka hidup: logo berlapis (`assets/logo/logo-hidup.svg`) dengan intro, loop, dan reaksi kursor |
+| `js/awan.js` | Transisi awan masuk/keluar buku (kanvas `#awan`, WebGL; cadangan gradasi CSS). API `MN_AWAN.tutup/buka` |
 | `sw.js`, `manifest.webmanifest` | PWA offline. `tools/build_sw.py` memperbarui daftar precache + VERSION |
 | `assets/` | Maskot Navi (`assets/navi/*.webp`), latar (`assets/bg/`), ikon, nanti `assets/audio/` dan video |
 | `tools/pratinjau.py` | Membangun pratinjau untuk Artifact claude.ai (panel kanan aplikasi Claude) |

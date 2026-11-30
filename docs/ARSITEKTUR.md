@@ -47,14 +47,15 @@ Aturan kunci: Bab 1–6 terbuka setelah pre-test; Simulasi setelah 6 stempel; Po
 
 `rak.html` dimuat di dalam iframe agar gaya dan *render loop*-nya terpisah. Rak membaca data dan status dari aplikasi induk (`window.parent.MN_DATA`, `MN_APP`) dan memanggil `MN_APP.open(no)` setelah animasi buku terbuka. Di laptop dengan gerak penuh, rak memakai jalur "selam":
 `MN_APP.masukBuku(no)` saat Lanjutkan ditekan (alamat berganti, halaman tujuan disusun di `#view.dari-buku`, fixed di atas rak,
-opacity 0,001, `inert`); begitu halaman judul setinggi layar, rak memanggil `MN_APP.ukurBuku(skala, opacity)` setiap frame
-(skala = zoom 3D ÷ zoom penuh, jadi kartu halaman materi menempel di kartu isi halaman judul dan membesar bersamanya);
-selaman berhenti saat kartu memenuhi layar dan rak memanggil `MN_APP.tibaBuku()`: `#view` kembali ke alur biasa, rak disembunyikan.
-Bila rak tidak menyetir dalam 4 detik, aplikasi memunculkan halaman sendiri (pudar + membesar). Rak membaca `MN_APP.gerakKurang()`
-untuk memilih jalur singkat. Arah sebaliknya (kembali ke rak dari halaman sebuah buku): `#view` dijadikan kartu (`.dari-buku`,
-digulir ke posisi yang sama), induk memanggil `MN_RAK.keluar(no)` → `MN_RAK_KELUAR(no)` di rak (pose "di dalam buku", lalu mundur);
-rak menyetir `MN_APP.ukurBuku` sampai kartu hilang dan memanggil `MN_APP.keluarSelesai()`. Bila rak belum siap, `keluar()` mengembalikan
-false dan induk memakai transisi pudar biasa. Saat kembali ke rak, induk memanggil `MN_RAK_RESET()` (buku kembali ke rak, sampul diperbarui) dan `MN_RAK_PAUSE()` saat rak disembunyikan. Tanpa WebGL, rak menampilkan daftar bab biasa.
+opacity 0,001, `inert`); 0,18 detik sebelum kamera menyelam ke halaman judul, rak memanggil `MN_APP.awanBuku()`. Aplikasi lalu
+menutup layar dengan awan (`js/awan.js`, kanvas `#awan` di atas rak dan halaman) sementara latar rak memudar jadi kabut; saat awan
+tertutup penuh, `#view` kembali ke alur biasa dan rak disembunyikan (`tukarBuku`), lalu awan tersibak. `MN_APP.tibaBuku()` di akhir
+selaman hanya cadangan; bila rak tidak menyetir dalam 4 detik, aplikasi memulai awan sendiri. Rak membaca `MN_APP.gerakKurang()`
+untuk memilih jalur singkat. Arah sebaliknya (kembali ke rak dari halaman sebuah buku): induk bertanya `MN_RAK.bisaKeluar(no)`
+(rak sudah dimuat, intro selesai), menutup halaman materi dengan awan, lalu di balik awan penuh menyembunyikan halaman dan memanggil
+`MN_RAK.keluar(no)` → `MN_RAK_KELUAR(no)` di rak (buku terbuka dekat kamera, lalu mundur, menutup, pulang ke rak) dan menyibakkan awan.
+Bila rak belum siap, induk memakai transisi pudar biasa. `MN_AWAN.tutup(ms, arah)` / `MN_AWAN.buka(ms)` mengembalikan Promise
+(true = sampai tujuan); tanpa WebGL awan diganti gradasi putih CSS yang memudar. Saat kembali ke rak, induk memanggil `MN_RAK_RESET()` (buku kembali ke rak, sampul diperbarui) dan `MN_RAK_PAUSE()` saat rak disembunyikan. Tanpa WebGL, rak menampilkan daftar bab biasa.
 
 Adegan (30 Nov): dinding = gambar `assets/bg/rak_washitsu.webp` di bidang 3D tepat di belakang rak; `pasLatar()` (dipanggil `frameCamera()`)
 mengatur ukurannya supaya menutup layar dan garis lantai gambar (79 % tinggi) tetap di `LATAR.lantai`. Rak = kotak-kotak kayu dengan

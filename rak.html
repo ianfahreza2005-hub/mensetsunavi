@@ -549,12 +549,6 @@ function artSpine(b,W,H){
   else { g.font=`800 ${W*.30}px ${MINCHO}`; g.fillText(b.kj[0],W*.52,H*.95); }
   return c;
 }
-/* kartu isi halaman judul yang dikosongkan sesaat sebelum halaman materi muncul di atasnya (selam) */
-function artKartuKosong(W,H){
-  const c=C(W,H),g=c.getContext('2d');
-  g.fillStyle='#ffffff'; rr(g,0,0,W,H,W*(0.05/0.92)); g.fill();
-  return c;
-}
 /* the title page under the cover, and the endpaper inside it */
 function artTitlePage(b,W,H){
   const c=C(W,H),g=c.getContext('2d');
@@ -963,7 +957,6 @@ function bookBase(b){
   return [slotX(b.data.slot), K.shelfTop[b.data.shelf]+(SZH/2)*Math.cos(b._lean), K.bookZ];
 }
 
-const KARTU_KOSONG=(()=>{ const t=new THREE.CanvasTexture(artKartuKosong(512,417)); t.colorSpace=THREE.SRGBColorSpace; return t; })();
 function buildBook(data,index){
   const rnd=mulberry(index*7919+13);
   const B={data,index,flipped:false};
@@ -1014,10 +1007,6 @@ function buildBook(data,index){
   // the front board hangs on a hinge at the spine
   const hinge=new THREE.Group(); hinge.position.set(-SZW/2,0,SZD/2+K.chamf+0.0008); gScl.add(hinge);
   cover.position.set(SZW/2,0,0); hinge.add(cover);
-  // kartu putih kosong tepat di atas kartu isi halaman judul (x 4–96 %, y 44–94 % dari atas), tak terlihat kecuali saat selam
-  const blankMat=new THREE.MeshBasicMaterial({map:KARTU_KOSONG,transparent:true,opacity:0,depthWrite:false});
-  const blank=new THREE.Mesh(new THREE.PlaneGeometry(SZW*0.92,SZH*0.50),blankMat);
-  blank.position.set(0,(0.5-0.69)*SZH,SZD/2+0.0006); gScl.add(blank);
   const endTex=new THREE.CanvasTexture(artEndpaper(data,384,576)); endTex.colorSpace=THREE.SRGBColorSpace;
   const endMat=new THREE.MeshBasicMaterial({map:endTex,transparent:true,opacity:0});
   const endp=new THREE.Mesh(new THREE.PlaneGeometry(SZW*0.99,SZH*0.99),endMat);
@@ -1082,7 +1071,7 @@ function buildBook(data,index){
   scene.add(refl);
 
   Object.assign(B,{gRoot,gHover,gWob,gTilt,gScl,body,tepiMat,cover,back,coverMat,backMat,spineMat,
-    clothMat,pages,hit,wallSh,cs,crease,refl,reflMat,hinge,titleMat,endMat,blankMat,kosong:0,shakeT:0,
+    clothMat,pages,hit,wallSh,cs,crease,refl,reflMat,hinge,titleMat,endMat,shakeT:0,
     tCover:new Tw([0]),
     tHover:new Pegas([...B.base]), tTilt:new Pegas(MOBILE?[K.mTilt,0,0]:[...B.rest]),
     sWob:new Spring([0,0,0],110,17,1),     // redaman ±0,8: mengikuti kursor dengan halus, tanpa goyang bolak-balik
@@ -1216,16 +1205,18 @@ function openBab(B){
   },kurang?240:D*0.9);
 }
 
-/* Selam: kamera masuk ke halaman judul, dan halaman materi menempel di halaman itu (match-move).
+/* Selam: kamera masuk ke halaman judul, lalu awan putih (aplikasi, js/awan.js) menutup layar dan halaman materi tampil.
    Zoom diukur dalam skala logaritmik (tinggi halaman judul ÷ tinggi layar), jadi laju membesarnya terasa rata.
    - mulai saat sampul ±70 % terbuka (0,62 × durasi buka), jadi gerak buka dan selam menyambung tanpa jeda;
-   - buku bergeser sehingga titik bidik (kartu isi halaman judul: judul, ringkasan, daftar pelajaran) tiba di tengah layar
-     sebelum halaman materi muncul;
-   - saat halaman judul setinggi layar, halaman materi muncul sebagai kartu tepat di atas kartu isi itu (APP.ukurBuku:
-     skala = zoom ÷ zoom penuh, jadi kartu dan halaman 3D membesar bersama sebagai satu benda) dan memudar masuk 0,2 dtk;
-   - selaman berhenti melambat tepat saat lebar kartu isi (92 % halaman) = lebar layar: kartu memenuhi layar, APP.tibaBuku();
+   - buku bergeser sehingga titik bidik (kartu isi halaman judul) tiba di tengah layar;
+   - 180 ms sebelum selaman, rak memanggil APP.awanBuku(): awan menebal dari tepi layar sementara sampul terbuka dan kamera
+     mendekat; teks halaman judul tetap tampil di tengah sampai awan menutup penuh (±0,85 dtk setelah klik), lalu
+     aplikasi mengganti rak dengan halaman materi di baliknya (rak lalu dijeda);
+   - APP.tibaBuku() di akhir selaman hanya cadangan (awan sudah berjalan);
+   - sejak awan dimulai, latar rak (bukan buku yang dipegang) memudar jadi kabut putih senada awan dalam 0,48 dtk: celah
+     awan tidak menampakkan kamar buram yang gelap (tampak seperti noda cokelat di samping awan putih);
    - begitu halaman judul menutupi layar, latar rak dan blur-nya tidak digambar lagi (tidak terlihat, GPU lebih ringan). */
-const SELAM={on:false,B:null,t0:0,d:920,dist0:1,zoom0:1,zoom:1,aimV:0.62,kartu:0,ended:false,tutup:false};
+const SELAM={on:false,B:null,t0:0,d:920,dist0:1,zoom0:1,zoom:1,aimV:0.62,awan:false,tAwan:0,ended:false,tutup:false};
 const tanFov=()=>Math.tan(K.fov*Math.PI/360);
 const zoomAt=dist=>SZH/(2*dist*tanFov());          // tinggi halaman judul dibanding tinggi layar
 const distFor=zoom=>SZH/(2*zoom*tanFov());
@@ -1233,29 +1224,22 @@ const zoomCover=()=>camera.aspect*(SZH/SZW);         // pada zoom ini lebar hala
 function mulaiSelam(B,D){
   const fit=Math.max((SZH*0.5)/(0.60*tanFov()),(SZW*0.5)/(0.60*tanFov()*camera.aspect));   // jarak akar buku pada activeZ()
   const dist0=fit-B.tHover.v[2]-SZD/2;                                                     // jarak halaman judul ke kamera
-  Object.assign(SELAM,{on:true,B,t0:NOW+D*0.62,d:920,dist0,zoom0:zoomAt(dist0),zoom:zoomAt(dist0),kartu:0,ended:false,tutup:false});
+  Object.assign(SELAM,{on:true,B,t0:NOW+D*0.62,d:920,dist0,zoom0:zoomAt(dist0),zoom:zoomAt(dist0),awan:false,tAwan:0,ended:false,tutup:false});
   document.body.classList.add('menyelam');
 }
-/* dipanggil sekali per frame: [geser y, geser z] untuk buku yang diselami, dan menyetir kartu halaman materi di aplikasi */
+/* dipanggil sekali per frame: [geser y, geser z] untuk buku yang diselami; memulai awan di aplikasi */
 function majuSelam(){
   const s=SELAM, zc=zoomCover(), zEnd=zc/0.92;           // akhir: lebar kartu isi (92 % halaman) = lebar layar
   const t=clamp((NOW-s.t0)/s.d,0,1), e=easeSettle(t);
   s.zoom=s.zoom0*Math.pow(zEnd/s.zoom0,e);
   s.tutup=s.zoom>=zc;
-  // isi kartu halaman judul memudar jadi kertas kosong dulu (zoom 0,70 → 0,95), baru halaman materi muncul di atasnya:
-  // teks judul dan teks halaman materi tidak pernah tampil bertumpuk
-  s.B.kosong=smooth(clamp((s.zoom-0.70)/0.25,0,1));
-  // kartu halaman materi: mulai saat halaman judul setinggi layar (jendela sempit: lebih awal), ikut membesar bersama halaman 3D
-  if(!s.kartu&&s.zoom>=Math.min(1,zEnd*0.62)){ s.kartu=NOW; }
-  if(s.kartu&&APP&&APP.ukurBuku){
-    const o=smooth(clamp((NOW-s.kartu)/200,0,1));
-    try{ APP.ukurBuku(s.zoom/zEnd,o); }catch(err){}
-  }
+  // awan mulai menebal dari tepi layar sedikit sebelum selaman; buku tetap terlihat di tengah sampai awan menutup
+  if(!s.awan&&NOW>=s.t0-180){ s.awan=true; s.tAwan=NOW; try{ if(APP&&APP.awanBuku) APP.awanBuku(); }catch(err){} }
   if(t>=1&&!s.ended){
     s.ended=true; if(S.anim==='opening') S.anim='open';
     try{ if(APP&&APP.tibaBuku) APP.tibaBuku(); }catch(err){}
   }
-  return poseHalaman(s.B,s.zoom,smooth(clamp(t/0.4,0,1)));   // bidikan selesai sebelum kartu muncul
+  return poseHalaman(s.B,s.zoom,smooth(clamp(t/0.4,0,1)));   // bidikan selesai di awal selaman
 }
 /* [geser y, geser z] supaya halaman judul tampil pada `zoom`, dengan titik bidik (kartu isi) di tengah layar sebesar bobot w.
    Titik bidik ditaruh tepat di garis pandang kamera (kamera sedikit menunduk, jadi garis itu tidak datar); jarak halaman ke
@@ -1268,52 +1252,50 @@ function poseHalaman(B,zoom,w){
   return [(yAxis-yAim)*w, oz];
 }
 
-/* Keluar dari buku (halaman materi → rak): kebalikan selam.
-   - pose awal = akhir selam: halaman judul memenuhi layar dan kartu halaman materi (aplikasi) tepat menutupinya;
-   - kamera mundur dalam skala logaritmik, kartu mengecil bersama halaman 3D (APP.ukurBuku) lalu memudar saat halaman judul
-     tinggal setinggi layar; aplikasi lalu menyembunyikan halaman materi (APP.keluarSelesai);
-   - isi kartu halaman judul muncul lagi, sampul menutup, lalu buku terbang kembali ke tempatnya di rak. */
-const KELUAR={on:false,B:null,t0:0,d:700,zoomA:1,zoom:1,tutup:false,kartuHabis:false,sampul:false,rak:false};
-window.MN_RAK_KELUAR=function(no){
+/* Keluar dari buku (halaman materi → rak): kebalikan selam. Aplikasi menutup halaman materi dengan awan lebih dulu,
+   lalu memanggil MN_RAK_KELUAR di balik awan penuh dan menyibakkan awan sementara rak bergerak:
+   - pose awal: halaman judul sedikit lebih tinggi dari layar, kartu isinya di tengah;
+   - kamera langsung mundur cepat lalu melambat (awal yang cepat tertutup awan), dalam skala logaritmik; sampul menutup;
+   - latar rak tidak diburamkan: yang tampil di celah awan langsung kamar yang tajam (latar buram + redup di samping awan
+     putih tampak seperti noda cokelat);
+   - buku terbang kembali ke tempatnya di rak. */
+const KELUAR={on:false,B:null,t0:0,d:760,zoomA:1,zoomB:1,zoom:1,tutup:false,sampul:false,rak:false};
+// cek = true: hanya menjawab apakah keluar bisa dijalankan sekarang, tanpa mengubah apa pun
+window.MN_RAK_KELUAR=function(no,cek){
   if(MOBILE||REDUCED||!books.length||S.anim==='intro') return false;
   const B=books.find(x=>x.data.no===no); if(!B) return false;
+  if(cek) return true;
   segar();                                            // sampul & status terbaru (mis. stempel baru dari kuis)
   if(S.active&&S.active!==B) snapBack();
   if(S.lifted&&S.lifted!==B) hoverOut(S.lifted);
   SELAM.on=false; SELAM.B=null;
   CAMD=0; applyCamera(); NOW=performance.now();
-  // pose "di dalam buku", sama dengan akhir selam
+  // pose "di dalam buku"
   B.flipped=false; dragReset();
   B.tScale.set([1]); B.tFade.set([1]);
   B.tHover.set([B.base[0],B.base[1]+0.085,B.base[2]+0.075]); B.tTilt.set([0,0,0]); B.tRefl.set([0]); B.tSeat.set([0]);
   B.sWob.v=[0,0,0]; B.sWob.vel=[0,0,0]; B.sWob.tgt=[0,0,0];
   B.tActiveR.set([0,0,0]); B.tCover.set([K.coverOpen]);
   B.tActiveP.set([0,K.boxCY-B.tHover.v[1],activeZ()]);
-  B.kosong=1; setLayer(B,LAY_FG); B.gRoot.renderOrder=10;
+  setLayer(B,LAY_FG); B.gRoot.renderOrder=10;
   S.active=B; S.lifted=B; S.anim='closing';
   detailEl.classList.remove('on'); hintEl.classList.remove('on');
   document.body.classList.remove('reading'); document.body.classList.add('opening','menyelam');
-  redupTw._w=true; redupTw.set([1]);
+  redupTw._w=false; redupTw.set([0]);
   const fit=Math.max((SZH*0.5)/(0.60*tanFov()),(SZW*0.5)/(0.60*tanFov()*camera.aspect));
-  // tahan 90 ms: rak sempat menggambar beberapa frame di balik kartu sebelum kartu mulai mengecil
-  Object.assign(KELUAR,{on:true,B,t0:NOW+90,d:700,zoomA:zoomAt(fit-B.tHover.v[2]-SZD/2),zoom:zoomCover()/0.92,
-    tutup:true,kartuHabis:false,sampul:false,rak:false});
+  // tahan 30 ms: rak sempat menggambar frame pertamanya di balik awan sebelum kamera mulai mundur
+  Object.assign(KELUAR,{on:true,B,t0:NOW+30,d:760,zoomA:zoomAt(fit-B.tHover.v[2]-SZD/2),zoomB:1.25,zoom:1.25,
+    tutup:false,sampul:false,rak:false});
   return true;
 };
 function majuKeluar(){
-  const k=KELUAR, B=k.B, zc=zoomCover(), zEnd=zc/0.92;
-  const t=clamp((NOW-k.t0)/k.d,0,1), e=easeSettle(t);
-  k.zoom=zEnd*Math.pow(k.zoomA/zEnd,e);
-  k.tutup=k.zoom>=zc;
-  B.kosong=smooth(clamp((k.zoom-0.70)/0.25,0,1));             // teks halaman judul muncul lagi setelah kartu hilang
-  if(!k.kartuHabis){
-    const o=smooth(clamp((k.zoom-1.0)/0.3,0,1));               // kartu memudar saat halaman judul turun ke setinggi layar
-    try{ if(APP&&APP.ukurBuku) APP.ukurBuku(k.zoom/zEnd,o); }catch(err){}
-    if(o<=0){ k.kartuHabis=true; try{ if(APP&&APP.keluarSelesai) APP.keluarSelesai(); }catch(err){} }
-  }
-  if(!k.sampul&&k.kartuHabis&&t>=0.62){ k.sampul=true; B.tCover.start([0],480,easeSettle); }
-  const pose=poseHalaman(B,k.zoom,smooth(clamp((1-t)/0.43,0,1)));   // bidikan dilepas setelah kartu hilang
-  if(!k.rak&&NOW>=k.t0+k.d+150){ k.rak=true; kembaliKeRak(B); }    // sampul hampir tertutup: buku pulang
+  const k=KELUAR, B=k.B;
+  const t=clamp((NOW-k.t0)/k.d,0,1), e=1-Math.pow(1-t,3);         // cepat di awal (di balik awan), melambat di akhir
+  k.zoom=k.zoomB*Math.pow(k.zoomA/k.zoomB,e);
+  k.tutup=k.zoom>=zoomCover();
+  if(!k.sampul&&t>=0.4){ k.sampul=true; B.tCover.start([0],480,easeSettle); }
+  const pose=poseHalaman(B,k.zoom,smooth(clamp((1-t)/0.5,0,1)));   // bidikan dilepas di paruh akhir
+  if(!k.rak&&NOW>=k.t0+k.d){ k.rak=true; kembaliKeRak(B); }        // sampul hampir tertutup: buku pulang
   return pose;
 }
 function kembaliKeRak(B){
@@ -1403,10 +1385,11 @@ const gaussMat=bahanLayar({tSrc:{value:null},uArah:{value:new THREE.Vector2()}},
     c+=(texture2D(tSrc,vUv+uArah*1.3846153846)+texture2D(tSrc,vUv-uArah*1.3846153846))*0.3162162162;
     c+=(texture2D(tSrc,vUv+uArah*3.2307692308)+texture2D(tSrc,vUv-uArah*3.2307692308))*0.0702702703;
     gl_FragColor=c; }`);
-const paduMat=bahanLayar({tTajam:{value:rtTajam.texture},tBuram:{value:rtC.texture},uK:{value:0}},`uniform sampler2D tTajam, tBuram; uniform float uK; varying vec2 vUv;
+const paduMat=bahanLayar({tTajam:{value:rtTajam.texture},tBuram:{value:rtC.texture},uK:{value:0},uKabut:{value:0}},`uniform sampler2D tTajam, tBuram; uniform float uK, uKabut; varying vec2 vUv;
   void main(){ vec3 c=mix(texture2D(tTajam,vUv).rgb,texture2D(tBuram,vUv).rgb,uK);
     vec2 q=(vUv-0.5)*vec2(1.3,1.0); float tepi=smoothstep(0.18,0.85,length(q));
     c=mix(c,vec3(0.040,0.017,0.006),uK*(0.10+0.20*tepi));       // redup hangat (nilai linear), lebih pekat di tepi
+    c=mix(c,vec3(0.901,0.897,0.929),uKabut*(0.70+0.30*tepi));   // kabut senada awan (linear dari sRGB .955/.953/.968), tepi lebih dulu
     gl_FragColor=vec4(c,1.0);
     #include <colorspace_fragment>
   }`);
@@ -1833,7 +1816,7 @@ function tick(now){
     B.pages.uniforms.uOpacity.value=op;
     B.coverMat.uniforms.uOpacity.value=op;
     B.backMat.uniforms.uOpacity.value=op;
-    B.titleMat.opacity=op; B.endMat.opacity=op; B.tepiMat.opacity=op; B.blankMat.opacity=op*B.kosong;
+    B.titleMat.opacity=op; B.endMat.opacity=op; B.tepiMat.opacity=op;
     B.tCover.update(); B.hinge.rotation.y=B.tCover.v[0];
     if(!MOBILE){
       const lift=B.tHover.v[1], away=clamp((B.tHover.v[2]-B.base[2])/0.075,0,1);
@@ -1849,7 +1832,7 @@ function tick(now){
     }
   }
 
-  const wantBlur=(S.anim==='animatingForward'||S.anim==='active'||S.anim==='opening'||S.anim==='open'||S.anim==='closing');
+  const wantBlur=!KELUAR.on&&(S.anim==='animatingForward'||S.anim==='active'||S.anim==='opening'||S.anim==='open'||S.anim==='closing');
   if(redupTw._w!==wantBlur){redupTw._w=wantBlur; redupTw.start([wantBlur?1:0],wantBlur?460:320,easeOutQuart,wantBlur?80:0);}
   redupTw.update();
 
@@ -1860,7 +1843,9 @@ function tick(now){
     renderer.clear(true,true,false);
   } else {
     camera.layers.set(LAY_BG);
-    if(redupTw.v[0]>0.002) gambarFokus(redupTw.v[0]);
+    const kabut=(SELAM.on&&SELAM.awan)?smooth(clamp((NOW-SELAM.tAwan)/480,0,1)):0;   // latar memudar jadi kabut saat awan datang
+    paduMat.uniforms.uKabut.value=kabut;
+    if(redupTw.v[0]>0.002||kabut>0.002) gambarFokus(redupTw.v[0]);
     else { renderer.setRenderTarget(null); renderer.clear(true,true,false); renderer.render(scene,camera); }
   }
   if(act){
@@ -1913,8 +1898,6 @@ function snapBack(){
   }
   if(S.lifted&&S.lifted!==B) hoverOut(S.lifted);
   S.active=null; S.lifted=null; if(S.anim!=='intro') S.anim='inactive';
-  if(SELAM.B) SELAM.B.kosong=0;
-  if(KELUAR.B) KELUAR.B.kosong=0;
   SELAM.on=false; SELAM.B=null; SELAM.tutup=false; KELUAR.on=false; KELUAR.B=null; KELUAR.tutup=false;
   detailEl.classList.remove('on'); hintEl.classList.remove('on');
   document.body.classList.remove('reading','opening','menyelam');

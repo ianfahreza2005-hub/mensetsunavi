@@ -147,6 +147,11 @@ terpanjang ±3,7 layar). Disepakati: panel Navi yang tidak penting untuk belajar
 - Gerak buku dihaluskan (30 Nov, keluhan pemilik: terang-gelap "kaku, tidak sinkron"): satu cahaya bersama `CAHAYA` (kiri atas) untuk sampul, punggung, dan halaman,
   kontras rendah tanpa batas tajam; angkat/turun buku memakai `Pegas` (pegas teredam, kecepatan bersambung) menggantikan tween berdurasi;
   goyang ke arah kursor diredam (ζ ±0,8); buku yang dipegang melayang pelan; garis tepi buku terkunci abu netral.
+- Bayangan buku di panel belakang rak (1 Des, keluhan pemilik dari rekaman: bayangan bergerak patah-patah saat kursor digerakkan):
+  bahan rak transparan (memudar saat muncul), jadi three.js mengurutkannya bersama bayangan menurut jarak ke kamera; saat kamera
+  mengikuti kursor, panel belakang kadang tergambar setelah bayangan dan menimpanya, sehingga bayangan hilang-muncul. Urutan gambar
+  kini dikunci (latar −3, rak −2, bayangan −1, buku 0): bayangan selalu ada, jatuh ke kanan-bawah searah cahaya kiri-atas, dan
+  hanya bergeser halus mengikuti paralaks kamera.
 - Prototipe: https://claude.ai/artifact/HcEfFzfnaz414uPJ3Wus6A (sumber: rak-bab-mensetsu-navi.html); versi produk = rak.html di repo.
 - Rak 2 susun × 4 buku: Bab 1–4 atas; Bab 5, Bab 6, Simulasi, Post-test & Rapor bawah. Sampul = warna bab + seigaiha + kanji (面接, 報連相, 入室, 自己紹介, 質疑応答, 退室, 模擬面接, 修了). Sampul belakang = isi bab (P1–Pn + kuis).
 - Alur: hover/ketuk → buku terangkat → pilih → buku keluar ke depan, rak blur, panel sobekan kertas dari kiri (label bab, judul, kanji, status, gambaran umum, daftar pelajaran) + tombol **Buka** dan **Tutup**. Tutup = buku kembali ke rak. Buka = sampul depan terbuka di engsel punggung → halaman judul mendekat memenuhi layar → berganti ke Sampul Bab (T01).

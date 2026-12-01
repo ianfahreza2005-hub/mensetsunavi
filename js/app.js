@@ -103,6 +103,8 @@
     return (String(txt).match(/B\d-\d\d/g) || []).filter(function (c, i, a) { return a.indexOf(c) === i; })
       .map(function (c) { var l = slideLink(c); return l ? '<a href="' + l.href + '">' + esc(l.judul) + '</a>' : ''; }).filter(Boolean).join(' · ');
   }
+  /* pose Navi yang muncul setelah menjawab dimuat lebih dulu, supaya gambarnya tidak kosong sesaat saat berganti */
+  ['exp_berpikir', 'pose_jempol', 'pose_semangat', 'exp_senang'].forEach(function (n) { var im = new Image(); im.src = navi(n); });
   function naviSay(code, text, pose, nobtn) {
     if (!text || /^tidak ada/i.test(text)) return '';
     return '<div class="navi-say"><img src="' + navi(pose || 'exp_senang') + '" alt="Navi"><div class="bubble">' + esc(text) +
@@ -148,6 +150,9 @@
   }
   var hashTampil = location.hash;
   function show(html, opts) {
+    /* layar yang sama digambar ulang (memilih jawaban kuis/tes, umpan balik simulasi): tanpa animasi masuk dan posisi gulir tetap.
+       Dulu .screen memudar lagi dari 0 dan bilah progres tumbuh lagi dari 0 setiap klik, jadi layar tampak berkedip. */
+    var ulang = location.hash === hashTampil && !view.hidden && !!view.firstElementChild, gulir = window.scrollY;
     stopVoice();
     var keBuku = !!buku && !buku.tampil;   /* masuk ke buku: halaman disusun di atas rak, tak terlihat, rak tetap berjalan */
     if (!keBuku) { rakEl.hidden = true; if (window.MN_RAK) window.MN_RAK.hide(); }
@@ -156,6 +161,7 @@
     view.classList.toggle('dari-buku', keBuku); view.inert = keBuku;
     document.body.className = ((opts && opts.dark) ? 'sim' : '') + setClasses();
     view.innerHTML = html;
+    view.classList.toggle('ulang', ulang);
     view.querySelectorAll('.screen').forEach(function (sc) { for (var c = sc.firstElementChild; c; c = c.nextElementSibling) if (c.classList.contains('bottombar')) { sc.classList.add('has-bar'); break; } });
     /* saat isi sedang bergeser (View Transitions), animasi masuk layar dimatikan pada elemen itu sendiri; bila dimatikan lewat
        atribut <html>, animasinya justru menyala setelah geseran selesai sehingga isi berkedip dua kali */
@@ -169,7 +175,7 @@
     view.querySelectorAll('.gt').forEach(function (b) { b.addEventListener('click', function () { setG(b.dataset.g, !ST.set()[b.dataset.g]); }); });
     var ab = view.querySelector('.ab-say');
     if (ab) ab.addEventListener('click', function () { var sp = view.querySelector('.screen [data-speak]'); if (sp) sp.click(); else toast('Layar ini tidak punya audio narasi.'); });
-    window.scrollTo(0, 0);
+    window.scrollTo(0, ulang ? gulir : 0);
     view.querySelectorAll('[data-menu]').forEach(function (b) { b.addEventListener('click', openMenu); });
     bindSpeak(view);
     if (keBuku) {

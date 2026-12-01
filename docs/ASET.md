@@ -14,6 +14,24 @@ Awalan nama: `exp_` ekspresi, `pose_` pose seluruh badan, `act_` aktivitas. Bila
 `rak_washitsu` (WebP 1586 × 992): latar rak bab 3D (`rak.html`), ruang Jepang bergaya anime dengan dinding tengah kosong tempat rak berdiri.
 Garis lantai (dinding bertemu lantai kayu) di 79 % tinggi gambar; bila gambar diganti, sesuaikan `LATAR` di `rak.html`.
 
+## Rencana: latar kuis bab bernuansa Jepang (menunggu aset, 1 Des)
+
+Kuis bab akan jadi layar tersendiri (tanpa sidebar, seperti Simulasi) dengan latar ilustrasi berbeda tiap bab. Yang perlu dibuat tim hanya
+enam latar; papan soal (ema), kartu pilihan (fuda), stempel, kelopak/daun berjatuhan, dan efek suara digambar dengan kode.
+
+| File | Bab | Suasana | Warna dominan |
+|---|---|---|---|
+| `assets/bg/kuis_b1.webp` | 1 面接 Mengenal Mensetsu | pagi cerah di depan gedung kantor Jepang modern, sakura muda | biru 藍 #0F4C81 |
+| `assets/bg/kuis_b2.webp` | 2 報連相 Hou-Ren-Sou | ruang kerja pabrik yang rapi, papan informasi, cahaya siang | hijau toska #17706B |
+| `assets/bg/kuis_b3.webp` | 3 入室 Nyuushitsu & Ojigi | lorong kayu tradisional menuju pintu geser, torii merah di luar jendela | merah 茜 #B3282F |
+| `assets/bg/kuis_b4.webp` | 4 自己紹介 Jikoshoukai | taman musim gugur dengan momiji dan panggung kayu kecil | jingga-amber #9A5A12 |
+| `assets/bg/kuis_b5.webp` | 5 質疑応答 Menjawab Pertanyaan | jalan kota Jepang saat senja dengan lampion, langit ungu | ungu #5E4391 |
+| `assets/bg/kuis_b6.webp` | 6 退室 Taishitsu | jalan setapak hutan bambu menuju gerbang saat matahari terbenam | hijau #2D6A45 |
+
+Syarat: lanskap 16:9 (minimal 1920 × 1080), gaya sama dengan `rak_washitsu` (unggah gambar Navi dan `rak_washitsu` sebagai acuan),
+tanpa tulisan dan tanpa orang, bagian tengah dan bawah tenang/kosong (tempat papan soal), detail di tepi kiri dan kanan. Kirim PNG;
+WebP dibuat saat dipasang. Catat sumbernya di tabel "Asal aset".
+
 ## Asal aset
 
 Catat setiap aset baru di sini: sumber dan dasar izin pakainya. Jangan memakai gambar dari mesin pencari, Pinterest, atau situs stok tanpa lisensi yang jelas.

@@ -618,7 +618,7 @@ const books = [];
 /* ---- dinding: gambar latar (ukuran dan letaknya diatur pasLatar() tiap kali kamera dibingkai) ---- */
 const wallMat = new THREE.MeshBasicMaterial({color:LATAR.warna,transparent:true,opacity:0});
 const wall = new THREE.Mesh(new THREE.PlaneGeometry(1,1),wallMat);
-wall.position.set(0,0,K.wallZ);
+wall.position.set(0,0,K.wallZ); wall.renderOrder=-3;   // latar paling dulu (lihat urutan gambar di kotak())
 scene.add(wall);
 const muatLatar = new THREE.TextureLoader().loadAsync(LATAR.src).then(t=>{
   t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8;
@@ -670,9 +670,12 @@ const tepiMat=new THREE.MeshBasicMaterial({color:RAK.tepi,side:THREE.BackSide,tr
 const BAHAN_RAK=[kayuH,kayuV,kayuBelakang,besiMat,tepiMat];
 const furniture = new THREE.Group();
 scene.add(furniture);
+/* Urutan gambar dikunci: rak (-2) → bayangan di rak (-1) → buku (0, buku yang dipegang 10). Bahan rak transparan (memudar saat
+   rak muncul), jadi tanpa renderOrder three.js mengurutkannya bersama bayangan menurut jarak ke kamera; begitu kamera ikut kursor,
+   urutan panel belakang dan bayangan bisa terbalik dan bayangan tertimpa lalu muncul lagi (tampak patah-patah). */
 function kotak(w,h,d,x,y,z,bahan,garis){
-  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),bahan); m.position.set(x,y,z);
-  if(garis!==false){ const t=RAK.garis; m.add(new THREE.Mesh(new THREE.BoxGeometry(w+2*t,h+2*t,d+2*t),tepiMat)); }
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),bahan); m.position.set(x,y,z); m.renderOrder=-2;
+  if(garis!==false){ const t=RAK.garis, o=new THREE.Mesh(new THREE.BoxGeometry(w+2*t,h+2*t,d+2*t),tepiMat); o.renderOrder=-2; m.add(o); }
   furniture.add(m); return m;
 }
 {
@@ -1029,7 +1032,7 @@ function buildBook(data,index){
   const wallSh=new THREE.Mesh(new THREE.PlaneGeometry(2.20,2.70),
     new THREE.MeshBasicMaterial({map:SHADOW_TEX,transparent:true,opacity:0,depthWrite:false,color:0x241c12}));
   wallSh.position.set(B.basePos[0]+0.05,B.basePos[1]-0.04,K.wallZ+0.026);
-  scene.add(wallSh);
+  scene.add(wallSh); wallSh.renderOrder=-1;
 
   const footZ=K.bookZ+(SZH/2)*Math.sin(-B._lean);            // where the boards meet the plank
   const csBack=footZ-SZD*0.5-0.045;                          // just behind the boards
@@ -1039,11 +1042,11 @@ function buildBook(data,index){
     new THREE.MeshBasicMaterial({map:CONTACT_TEX,transparent:true,opacity:0,depthWrite:false,color:0x241a10}));
   cs.rotation.x=-Math.PI/2;
   cs.position.set(B.basePos[0],K.shelfTop[data.shelf]+0.0022,csBack+csDepth*0.5);
-  scene.add(cs);
+  cs.renderOrder=-1; scene.add(cs);
   const crease=new THREE.Mesh(new THREE.PlaneGeometry(SZW*1.16,0.075),
     new THREE.MeshBasicMaterial({map:CREASE_TEX,color:0x1a1208,transparent:true,opacity:0,depthWrite:false}));
   crease.position.set(B.basePos[0],K.shelfTop[data.shelf]+0.030,footZ+SZD*0.5+0.004);
-  scene.add(crease);
+  crease.renderOrder=-1; scene.add(crease);
 
   let refl=null;
   const reflMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,

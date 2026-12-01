@@ -14,23 +14,22 @@ Awalan nama: `exp_` ekspresi, `pose_` pose seluruh badan, `act_` aktivitas. Bila
 `rak_washitsu` (WebP 1586 × 992): latar rak bab 3D (`rak.html`), ruang Jepang bergaya anime dengan dinding tengah kosong tempat rak berdiri.
 Garis lantai (dinding bertemu lantai kayu) di 79 % tinggi gambar; bila gambar diganti, sesuaikan `LATAR` di `rak.html`.
 
-## Rencana: latar kuis bab bernuansa Jepang (menunggu aset, 1 Des)
+## Latar kuis bab — `assets/bg/kuis_b1` … `kuis_b5` (1 Des)
 
-Kuis bab akan jadi layar tersendiri (tanpa sidebar, seperti Simulasi) dengan latar ilustrasi berbeda tiap bab. Yang perlu dibuat tim hanya
-enam latar; papan soal (ema), kartu pilihan (fuda), stempel, kelopak/daun berjatuhan, dan efek suara digambar dengan kode.
+WebP 1672 × 941, dipakai layar kuis bab (`js/app.js` `KUIS_TEMA`). Bagian tengah-bawah tertutup papan soal; detail di tepi.
 
-| File | Bab | Suasana | Warna dominan |
+| File | Bab | Suasana | Hiasan jatuh (`js/hiasan.js`) |
 |---|---|---|---|
-| `assets/bg/kuis_b1.webp` | 1 面接 Mengenal Mensetsu | pagi cerah di depan gedung kantor Jepang modern, sakura muda | biru 藍 #0F4C81 |
-| `assets/bg/kuis_b2.webp` | 2 報連相 Hou-Ren-Sou | ruang kerja pabrik yang rapi, papan informasi, cahaya siang | hijau toska #17706B |
-| `assets/bg/kuis_b3.webp` | 3 入室 Nyuushitsu & Ojigi | lorong kayu tradisional menuju pintu geser, torii merah di luar jendela | merah 茜 #B3282F |
-| `assets/bg/kuis_b4.webp` | 4 自己紹介 Jikoshoukai | taman musim gugur dengan momiji dan panggung kayu kecil | jingga-amber #9A5A12 |
-| `assets/bg/kuis_b5.webp` | 5 質疑応答 Menjawab Pertanyaan | jalan kota Jepang saat senja dengan lampion, langit ungu | ungu #5E4391 |
-| `assets/bg/kuis_b6.webp` | 6 退室 Taishitsu | jalan setapak hutan bambu menuju gerbang saat matahari terbenam | hijau #2D6A45 |
+| `kuis_b1.webp` | 1 面接 | plaza kantor modern, sakura, langit pagi | kelopak sakura |
+| `kuis_b2.webp` | 2 報連相 | lantai pabrik rapi, jendela besar, papan informasi | debu cahaya + sedikit kelopak |
+| `kuis_b3.webp` | 3 入室 | serambi kayu merah, pintu geser, torii dan sakura di luar | kelopak sakura |
+| `kuis_b4.webp` | 4 自己紹介 | taman musim gugur, lentera batu, panggung kayu | daun momiji + cahaya hangat |
+| `kuis_b5.webp` | 5 質疑応答 | jalan kota Jepang saat senja, lampion, pagoda | kelopak lembayung + cahaya lampion |
+| *(belum ada)* `kuis_b6.webp` | 6 退室 | jalan setapak hutan bambu menuju gerbang, senja | daun hijau + kelopak |
 
-Syarat: lanskap 16:9 (minimal 1920 × 1080), gaya sama dengan `rak_washitsu` (unggah gambar Navi dan `rak_washitsu` sebagai acuan),
-tanpa tulisan dan tanpa orang, bagian tengah dan bawah tenang/kosong (tempat papan soal), detail di tepi kiri dan kanan. Kirim PNG;
-WebP dibuat saat dipasang. Catat sumbernya di tabel "Asal aset".
+Bab 6 sementara memakai gradasi senja-hijau dengan siluet bambu dari CSS (`.kj-gbr.kosong`). Bila gambarnya sudah ada, simpan
+sebagai `assets/bg/kuis_b6.webp` lalu isi `bg: 'kuis_b6'` pada `KUIS_TEMA[6]`. Syarat gambar: lanskap 16:9, gaya sama dengan latar
+lain, tanpa tulisan dan tanpa orang, tengah-bawah tenang.
 
 ## Asal aset
 
@@ -38,6 +37,7 @@ Catat setiap aset baru di sini: sumber dan dasar izin pakainya. Jangan memakai g
 
 | Aset | Sumber | Catatan |
 |---|---|---|
+| `assets/bg/kuis_b1`–`kuis_b5.webp` | Dibuat tim (1 Des) dengan ChatGPT (pembuat gambar), latar lain dan Navi sebagai acuan gaya | Diubah ke WebP kualitas 80 |
 | `assets/bg/rak_washitsu.webp` | Dibuat tim (30 Nov) dengan ChatGPT (pembuat gambar), gambar Navi diunggah sebagai acuan gaya | Prompt: ruang Jepang gaya latar anime, tengah dinding kosong, tanpa orang/teks/logo, tanpa nama studio/seniman (lengkapnya di riwayat percakapan tim; ringkas di `docs/KEPUTUSAN.md`) |
 | Rak kayu, buku, sampul di `rak.html` | Digambar dengan kode (Three.js MIT, kanvas) | Tidak memakai file gambar luar |
 | Logo (`assets/logo/`) | Dibuat tim dengan generator gambar AI, divektorkan `sumber/logo/buat_logo.py` | |

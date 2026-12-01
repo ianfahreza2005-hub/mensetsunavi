@@ -122,6 +122,18 @@ Mengubah naskah lalu `gen_data.py` otomatis mengubah pilihan. Yang tetap di kode
 nama kota berbahasa Indonesia (kolom arti); konverter katakana → romaji (gaya naskah: koukou, juu); rumus durasi 0,27 dtk/karakter (patokan contoh Rani ±40 dtk).
 Isian dan hasil disimpan di `MN_STORE.get().jiko` (`f` = isian, `hasil` = teks akhir) supaya bisa dipakai B4-15.
 
+## Kuis bab (layar Jepang)
+
+`scrKuis(n)` di `js/app.js` menggambar layar penuh `.screen.kj` lewat `show(html, { imersif: true, kelas: 'kuis-j' })` (tanpa kerangka
+sidebar; body berkelas `kuis-j`). Tema per bab di `KUIS_TEMA` (latar `assets/bg/kuis_bN.webp`, jenis sinar, lapisan hiasan).
+Status kuis di variabel `quiz` (`qs`, `i`, `ans[]`, `pick[]`, `runtun`, `intro`, `done`). Alur tanpa menggambar ulang layar:
+`kjJawab` (kelas + cap + lembar `.kj-lembar` di frame berikutnya), `kjLanjut` (papan `.keluar`, lalu `outerHTML` papan baru),
+`kjHasil` (papan diganti papan hasil; memanggil `ST.quiz`). `show()` hanya dipanggil saat masuk / Ulangi. Pintasan: A–D, Enter/→,
+tombol apa pun melewati pembuka. Perpindahan ke/dari kuis memakai transisi `silang`.
+`js/hiasan.js` (`MN_HIASAN.mulai(lapisan, elParalaks)`, `ledak(x, y, n)`, `hembus(arah)`, `berhenti()`): satu kanvas `#hiasan`
+(z-index 40, di bawah awan 50), sprite 64 px per bentuk+warna, ±25 hiasan; loop yang sama menggeser `.kj-latar` (paralaks).
+Berhenti sendiri bila `.screen.kj` tidak tampil, saat tab tersembunyi, dan tidak berjalan saat "Kurangi gerak".
+
 ## Bank Kosakata dan Kartu Hafalan (GLB-03)
 
 `js/kosakata.js` (`MN_KOSA.mount`) dipasang oleh `scrHal('GLB-03')` di `app.js`. Data: `D.bab[i].glos[]` = `{jp, ro, ar, kat, k}` yang dibuat

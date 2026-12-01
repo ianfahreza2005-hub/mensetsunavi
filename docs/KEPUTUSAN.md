@@ -75,6 +75,27 @@ Catatan keputusan yang sudah dikunci. Semua dokumen T1/T2 harus mengikuti ini.
   viewport `width=1280` sehingga HP menampilkan versi laptop yang diperkecil.
 - Uji tampilan cukup di laptop: 1276×675 (laptop Windows 150%) dan 1440×900.
 
+## Kuis bab bernuansa Jepang (1 Des)
+Permintaan pemilik repo: kuis terasa seperti masuk ke halaman lain bernuansa Jepang-anime, berbeda tiap bab, dengan gerak yang
+halus dan kelopak sakura berguguran.
+- Layar penuh tanpa sidebar (seperti Simulasi). Latar ilustrasi per bab (lihat `docs/ASET.md`) yang "bernapas" pelan (skala 1 → 1,07
+  dalam 60 dtk) dan bergeser sedikit mengikuti kursor; hiasan jatuh 60 fps di kanvas (`js/hiasan.js`): sakura (Bab 1, 3), debu
+  cahaya (Bab 2), momiji (Bab 4), kelopak lembayung + cahaya lampion (Bab 5), daun hijau (Bab 6). Kelopak menghindar dari kursor.
+- Pembuka 1,5 dtk: aksara bab besar + judul (klik/tombol apa pun melewatinya). Soal di papan ema kayu yang tergantung tali dan
+  berayun saat masuk; nomor soal 第一問…第五問; pilihan di kartu fuda A–D (huruf A–D di keyboard). Bilah atas: keluar, judul bab,
+  lima penanda soal berbentuk ema (hijau tepat, merah kurang tepat), skor, penanda 連続 (beruntun), tombol efek suara.
+- Menjawab tidak menggambar ulang layar (penyebab kedip): kelas ditambahkan di tempat. Tepat: cap 正解, semburan kelopak dari kartu,
+  lonceng dua nada (Web Audio, tanpa file), Navi melompat dan berkomentar. Kurang tepat: kartu bergetar dan dicap 惜, jawaban tepat
+  ikut dicap, Navi menyemangati. Penjelasan muncul di lembar bawah; papan naik secukupnya agar tidak tertutup.
+- Pindah soal: papan terlepas ke kiri, angin menyapu kelopak, papan baru berayun masuk. Hasil: papan 結果 dengan cincin skor,
+  stempel 済 dan hujan kelopak bila lulus, materi yang perlu diulang, Ulangi / Lanjut.
+- Soal dengar Bab 5: tombol "Putar pertanyaan" (suara perangkat); transkrip baru tampil setelah menjawab, sesuai naskah
+  ("ditampilkan setelah menjawab"; sebelumnya langsung terlihat).
+- Kinerja: hanya transform/opacity per frame; klik jawaban ±10 ms di Chrome tanpa GPU (sebelumnya 88 ms: AudioContext dibuat di
+  dalam klik dan restart animasi dengan `offsetWidth` memaksa tata letak; kini AudioContext dibuat saat senggang dan animasi diulang
+  lewat dua frame). Kurangi gerak: tanpa pembuka, napas, ayun, getar, dan hiasan; perubahan cukup memudar singkat.
+- Belum: latar Bab 6 (hutan bambu) belum dikirim; sementara gradasi CSS.
+
 ## Tata letak materi v4 (Des)
 Pemilik repo: tampilan materi kurang rapi, kurang menarik, dan padat (sebelumnya 69 dari 82 slide lebih panjang dari layar laptop,
 terpanjang ±3,7 layar). Disepakati: panel Navi yang tidak penting untuk belajar dihapus, progres tetap terlihat.

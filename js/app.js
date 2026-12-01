@@ -29,7 +29,8 @@
     book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/>',
     chat: '<path d="M4 5h16v11H9l-5 4z"/>', bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
-    trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 21h8M10 17h4"/>', play: '<path d="M8 5v14l11-7z" fill="currentColor"/>'
+    trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 21h8M10 17h4"/>',
+    quote: '<path d="M9 7H5v6h4v-2a4 4 0 0 1-4 4M19 7h-4v6h4v-2a4 4 0 0 1-4 4"/>', kartu: '<rect x="3" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/>', play: '<path d="M8 5v14l11-7z" fill="currentColor"/>'
   };
   function ic(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>'; }
   var SG = '<svg class="sg" aria-hidden="true"><defs><pattern id="sgp" width="48" height="24" patternUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-width="1.4"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="7"/><circle cx="0" cy="12" r="21"/><circle cx="0" cy="12" r="14"/><circle cx="48" cy="12" r="21"/><circle cx="48" cy="12" r="14"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#sgp)"/></svg>';
@@ -529,22 +530,37 @@
         '<span class="pl-bar"><i style="width:' + Math.round(n / g.js.length * 100) + '%"></i></span><span class="pl-n">' + n + '/' + g.js.length + ' slide</span></a>';
     }).join('') + '</div>';
   }
+  /* sampul buku mini (sama dengan "Yang diukur" di petunjuk tes dan buku di rak 3D): warna bab, seigaiha, cincin, aksara */
+  function sampulMini(kj, col, colL) {
+    var k = kj.length, isi = k === 4 ? esc(kj.slice(0, 2)) + '<br>' + esc(kj.slice(2)) : esc(kj);
+    return '<span class="ck-sampul sd-cov" style="--c:' + col + (colL ? ';--cl:' + colL : '') + '" aria-hidden="true"><span class="ck-cincin"></span><b class="ck-kj" data-n="' + k + '">' + isi + '</b></span>';
+  }
+  /* Sidebar: Beranda; Bab (sampul mini + judul + bilah progres; 済 bila selesai, gembok bila terkunci); Evaluasi (sampul mini
+     buku Simulasi dan Post-test/Rapor seperti di rak); Sumber belajar (ubin ikon berwarna). */
   function sidebar(cur) {   /* cur = { bab, k } di slide bab · { bab } di kuis · { page } di layar lain */
-    var S = ST.get(), L = function (href, icon, label, key, lock) {
-      return '<a class="sd-l' + (cur.page === key ? ' cur' : '') + (lock ? ' lock' : '') + '" href="' + href + '">' + ic(lock ? 'lock' : icon) + '<span>' + label + '</span></a>';
+    var S = ST.get();
+    var L = function (href, icon, label, key, warna, lock) {
+      return '<a class="sd-l' + (cur.page === key ? ' cur' : '') + (lock ? ' lock' : '') + '" href="' + href + '" style="--t:' + warna + '"><span class="sd-ubin">' + ic(icon) + '</span><span class="sd-lt">' + label + '</span>' + (lock ? '<span class="sd-gembok">' + ic('lock') + '</span>' : '') + '</a>';
     };
-    var h = '<aside class="side" aria-label="Navigasi">' + L('#/rak', 'home', 'Beranda · rak bab', 'rak') + '<div class="sd-sec">Bab</div>';
+    var E = function (href, kj, col, label, ket, key, lock) {
+      return '<a class="sd-l sd-ev' + (cur.page === key ? ' cur' : '') + (lock ? ' lock' : '') + '" href="' + href + '" style="--c:' + col + '">' + sampulMini(kj, col) +
+        '<span class="sd-lt">' + label + '<small>' + ket + '</small></span>' + (lock ? '<span class="sd-gembok">' + ic('lock') + '</span>' : '') + '</a>';
+    };
+    var h = '<aside class="side" aria-label="Navigasi">' + L('#/rak', 'home', 'Beranda · rak bab', 'rak', '#0E2A47') + '<div class="sd-sec">Bab</div>';
     D.bab.forEach(function (b) {
       var st = ST.status(b.no), pct = Math.round(ST.progress(b.no) * 100), on = cur.bab === b.no;
-      h += '<a class="sd-bab' + (on ? ' cur' : '') + (st === 'locked' ? ' lock' : '') + '" href="#/bab/' + b.no + '/' + (ST.bab(b.no).last || 0) + '" style="--c:' + b.col + ';--cl:' + b.colL + '">' +
-        '<span class="sd-n' + (st === 'done' ? ' done' : '') + '">' + (st === 'done' ? '<span class="jp">済</span>' : st === 'locked' ? ic('lock') : b.no) + '</span><span class="sd-t">' + esc(b.title) + '</span>' +
-        (st !== 'done' && pct ? '<small>' + pct + '%</small>' : '') + '</a>';
+      h += '<a class="sd-bab' + (on ? ' cur' : '') + (st === 'locked' ? ' lock' : '') + (st === 'done' ? ' done' : '') + '" href="#/bab/' + b.no + '/' + (ST.bab(b.no).last || 0) + '" style="--c:' + b.col + ';--cl:' + b.colL + ';--p:' + pct + '%">' +
+        '<span class="sd-covw">' + sampulMini(b.kj, b.col) + (st === 'done' ? '<i class="sd-hanko jp" aria-label="selesai">済</i>' : '') + (st === 'locked' ? '<i class="sd-kunci">' + ic('lock') + '</i>' : '') + '</span>' +
+        '<span class="sd-t"><small>' + esc(b.label) + '</small><b>' + esc(b.title) + '</b>' + (st === 'locked' ? '' : '<span class="sd-bar"><i></i></span>') + '</span>' +
+        (st === 'done' ? '' : pct ? '<em>' + pct + '%</em>' : '') + '</a>';
       if (on && cur.k != null) h += pelajaran(b, cur.k);
     });
-    h += '<div class="sd-sec">Evaluasi</div>' + L('#/sim/0', 'chat', 'Simulasi Mensetsu', 'sim', ST.status(7) === 'locked') + L('#/post/0', 'check', 'Post-test', 'post', ST.status(8) === 'locked') +
-      L('#/rapor', 'trophy', 'Rapor Kesiapan', 'rapor', !(S.post && S.sim)) +
-      '<div class="sd-sec">Sumber belajar</div>' + L('#/hal/GLB-03', 'book', 'Bank Kosakata', 'GLB-03') + L('#/hal/GLB-04', 'chat', 'Latihan Pertanyaan Acak', 'GLB-04') +
-      L('#/hal/GLB-05', 'bulb', 'Tips & Trik', 'GLB-05') + L('#/hal/GLB-07', 'bulb', 'Kata Mutiara', 'GLB-07') + L('#/atur', 'gear', 'Pengaturan', 'atur');
+    h += '<div class="sd-sec">Evaluasi</div>' +
+      E('#/sim/0', '模擬面接', '#0E2A47', 'Simulasi Mensetsu', S.sim && S.sim.done ? 'Selesai' : '13 momen wawancara', 'sim', ST.status(7) === 'locked') +
+      E('#/post/0', '修了', '#7E3420', 'Post-test', S.post && S.post.done ? 'Selesai · skor ' + S.post.score : '20 soal', 'post', ST.status(8) === 'locked') +
+      E('#/rapor', '成績', '#7E3420', 'Rapor Kesiapan', 'Nilai akhirmu', 'rapor', !(S.post && S.sim)) +
+      '<div class="sd-sec">Sumber belajar</div>' + L('#/hal/GLB-03', 'kartu', 'Bank Kosakata', 'GLB-03', '#0F4C81') + L('#/hal/GLB-04', 'chat', 'Latihan Pertanyaan Acak', 'GLB-04', '#17706B') +
+      L('#/hal/GLB-05', 'bulb', 'Tips & Trik', 'GLB-05', '#9A5A12') + L('#/hal/GLB-07', 'quote', 'Kata Mutiara', 'GLB-07', '#B3282F') + L('#/atur', 'gear', 'Pengaturan', 'atur', '#5D6476');
     return h + '</aside>';
   }
   function curDariHash() {

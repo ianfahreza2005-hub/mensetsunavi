@@ -75,6 +75,14 @@ Catatan keputusan yang sudah dikunci. Semua dokumen T1/T2 harus mengikuti ini.
   viewport `width=1280` sehingga HP menampilkan versi laptop yang diperkecil.
 - Uji tampilan cukup di laptop: 1276×675 (laptop Windows 150%) dan 1440×900.
 
+## Video & sidebar (1 Des)
+- Video macet di 0:00 sampai halaman dimuat ulang: penyebabnya service worker (unduhan salinan penuh bersamaan dengan pemutaran,
+  potongan dari cache dibaca utuh lewat arrayBuffer, cache video terhapus tiap versi). Kini video yang belum tersimpan tidak dicegat;
+  salinan offline diunduh setelah video selesai ditonton ke cache tetap `mn-video-1` (naikkan angkanya bila isi video diganti) dan
+  dilayani per potongan lewat Blob.slice. Pemutar memuat ulang sekali bila 7 dtk belum berjalan; gagal lagi: Coba lagi / tab baru.
+- Sidebar: sampul buku mini per bab (+ bilah progres, cap 済, gembok), sampul buku Simulasi (模擬面接) dan Post-test/Rapor (修了/成績),
+  ubin ikon berwarna untuk sumber belajar.
+
 ## Kuis bab bernuansa Jepang (1 Des)
 Permintaan pemilik repo: kuis terasa seperti masuk ke halaman lain bernuansa Jepang-anime, berbeda tiap bab, dengan gerak yang
 halus dan kelopak sakura berguguran.

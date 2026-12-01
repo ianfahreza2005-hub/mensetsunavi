@@ -802,7 +802,7 @@
       if (window.MN_HIASAN) { MN_HIASAN.ledak(rb.right - 48, rb.top + rb.height / 2, 30); MN_HIASAN.hujan(quiz.runtun >= 3 ? 70 : 44); }
       kjKilat('benar', rb.left + rb.width / 2, rb.top + rb.height / 2);
     } else {       /* kurang tepat: coretan tinta merah di kartu yang dipilih, kilat merah di tepi layar, papan bergetar */
-      dipilih.insertAdjacentHTML('beforeend', '<svg class="kj-coret" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M7 9 C 32 15, 66 26, 93 32"/><path pathLength="1" d="M9 32 C 36 24, 64 15, 92 8"/></svg>');
+      dipilih.insertAdjacentHTML('beforeend', '<svg class="kj-coret" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="M18 16 C 40 38, 62 60, 84 86"/><path pathLength="1" d="M84 14 C 62 38, 40 62, 16 86"/></svg>');
       kjKilat('salah');
       papan.classList.remove('goyah'); kjNanti(function () { papan.classList.add('goyah'); });
     }

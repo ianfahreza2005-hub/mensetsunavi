@@ -82,7 +82,7 @@
   /* ---------- riak di titik sentuh ---------- */
   document.addEventListener('pointerdown', function (e) {
     if (diam()) return;
-    var el = e.target.closest ? e.target.closest('.btn, .opt') : null;
+    var el = e.target.closest ? e.target.closest('.btn, .opt, .kj-o') : null;
     if (!el || el.disabled) return;
     var r = el.getBoundingClientRect(), s = document.createElement('span');
     s.className = 'rip';

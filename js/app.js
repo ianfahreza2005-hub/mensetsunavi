@@ -159,7 +159,8 @@
     saranEl.hidden = true;
     view.hidden = false;
     view.classList.toggle('dari-buku', keBuku); view.inert = keBuku;
-    document.body.className = ((opts && opts.dark) ? 'sim' : '') + setClasses();
+    document.body.className = ((opts && opts.dark) ? 'sim' : (opts && opts.kelas) || '') + setClasses();
+    if (window.MN_HIASAN && !(opts && opts.kelas === 'kuis-j')) MN_HIASAN.berhenti();   /* hiasan kuis hanya di layar kuis */
     view.innerHTML = html;
     view.classList.toggle('ulang', ulang);
     view.querySelectorAll('.screen').forEach(function (sc) { for (var c = sc.firstElementChild; c; c = c.nextElementSibling) if (c.classList.contains('bottombar')) { sc.classList.add('has-bar'); break; } });
@@ -167,7 +168,7 @@
        atribut <html>, animasinya justru menyala setelah geseran selesai sehingga isi berkedip dua kali */
     if (document.documentElement.hasAttribute('data-geser')) view.querySelectorAll('.screen').forEach(function (sc) { sc.classList.add('diam'); });
     var sc0 = view.firstElementChild;   /* layar isi (bukan pembuka/simulasi) dibungkus kerangka laptop */
-    if (!(opts && opts.dark) && sc0 && sc0.classList.contains('screen') && !sc0.classList.contains('start')) {
+    if (!(opts && (opts.dark || opts.imersif)) && sc0 && sc0.classList.contains('screen') && !sc0.classList.contains('start')) {
       var wrap0 = document.createElement('div'); wrap0.className = 'with-side shell';
       view.replaceChild(wrap0, sc0); wrap0.innerHTML = sidebar(curDariHash()); wrap0.appendChild(sc0);
     }
@@ -628,66 +629,247 @@
     });
   }
 
-  /* ------------------------------------------------------------ kuis bab */
-  var quiz = null;
+  /* ------------------------------------------------------------ kuis bab: layar bernuansa Jepang (1 Des)
+     Layar penuh tanpa sidebar, latar ilustrasi berbeda tiap bab (assets/bg/kuis_bN.webp) yang bernapas pelan dan bergeser
+     mengikuti kursor, hiasan jatuh 60 fps (js/hiasan.js: sakura, momiji, daun, cahaya).
+     Soal di papan ema yang tergantung (berayun saat masuk), pilihan di kartu fuda A–D. Menjawab TIDAK menggambar ulang layar:
+     kelas dan cap ditambahkan di tempat, jadi tidak ada kedip. Tepat: cap 正解, semburan kelopak, bunyi lonceng, Navi melompat.
+     Kurang tepat: kartu bergetar, cap 惜, jawaban tepat ikut dicap, Navi menyemangati. Penjelasan muncul di lembar bawah.
+     Pindah soal: papan lama terlepas ke kiri, angin menyapu kelopak, papan baru berayun masuk (hanya transform/opacity).
+     Pembuka singkat (aksara bab) di soal pertama; layar hasil di tempat yang sama dengan stempel 済 dan hujan kelopak bila lulus. */
+  var quiz = null, kjLewatiBuka = false;
+  var KUIS_TEMA = {
+    1: { bg: 'kuis_b1', sinar: 'pagi', hias: [{ bentuk: 'kelopak', warna: ['#FFD6E0', '#FFC4D3', '#FBE4EB', '#F6B5C8'], n: 1 }] },
+    2: { bg: 'kuis_b2', sinar: 'siang', hias: [{ bentuk: 'cahaya', warna: ['#FFFFFF', '#FFF7DC', '#E4FFF6'], n: 0.6, angin: 0.6 }, { bentuk: 'kelopak', warna: ['#FFD6E0', '#FBE4EB'], n: 0.4 }] },
+    3: { bg: 'kuis_b3', sinar: 'hangat', hias: [{ bentuk: 'kelopak', warna: ['#FFD3DE', '#FFC0D0', '#FDE6EC', '#F4AEC2'], n: 1 }] },
+    4: { bg: 'kuis_b4', sinar: 'hangat', hias: [{ bentuk: 'momiji', warna: ['#E8562A', '#F08A24', '#D9381E', '#F2B33D', '#C8401E'], n: 0.85 }, { bentuk: 'cahaya', warna: ['#FFE7B0', '#FFF2D6'], n: 0.15 }] },
+    5: { bg: 'kuis_b5', sinar: 'senja', hias: [{ bentuk: 'kelopak', warna: ['#F7C9E4', '#EBB8F2', '#FFD9EC', '#D9A6E8'], n: 0.7 }, { bentuk: 'cahaya', warna: ['#FFE2A8', '#FFD08A', '#FFF0C9'], n: 0.3 }] },
+    6: { bg: null, sinar: 'senja', hias: [{ bentuk: 'daun', warna: ['#8DB86B', '#A9C96F', '#6FA05A'], n: 0.6 }, { bentuk: 'kelopak', warna: ['#FFD6E0', '#FBE4EB'], n: 0.4 }] }
+  };
+  var ANGKA = '一二三四五';
+  var KATA_NAVI = {
+    benar: ['すごい! Tepat sekali!', '正解! Bagus!', 'いいね! Lanjutkan!'],
+    runtun: ['連続正解! Hebat, terus begitu!', 'Beruntun! Kamu makin siap!'],
+    salah: ['惜しい! Baca penjelasannya, ya.', 'ドンマイ! Ingat lagi materinya.', '大丈夫! Belajar dari kesalahan.'],
+    mulai: ['Ayo mulai! Pilih jawaban yang paling tepat.']
+  };
+  var kuisBunyi = (function () { try { return localStorage.getItem('mn-kuis-bunyi') !== '0'; } catch (e) { return true; } })(), actx = null;
+  /* bunyi pendek dengan Web Audio (tanpa file): lonceng dua nada saat tepat, nada turun lembut saat kurang tepat */
+  function bunyiKuis(jenis) {
+    if (!kuisBunyi) return;
+    try {
+      siapBunyi(); if (!actx) return;
+      if (actx.state === 'suspended') actx.resume();
+      var t = actx.currentTime, nada = jenis === 'benar' ? [[1046.5, 0, 0.07], [1568, 0.09, 0.06], [2093, 0.18, 0.03]]
+        : jenis === 'lulus' ? [[784, 0, 0.06], [988, 0.12, 0.06], [1175, 0.24, 0.06], [1568, 0.36, 0.06]] : [[293.7, 0, 0.05], [246.9, 0.11, 0.045]];
+      nada.forEach(function (n) {
+        var o = actx.createOscillator(), gn = actx.createGain(), mulai = t + n[1], lama = jenis === 'salah' ? 0.32 : 0.8;
+        o.type = jenis === 'salah' ? 'triangle' : 'sine'; o.frequency.value = n[0];
+        gn.gain.setValueAtTime(0.0001, mulai); gn.gain.exponentialRampToValueAtTime(n[2], mulai + 0.012); gn.gain.exponentialRampToValueAtTime(0.0001, mulai + lama);
+        o.connect(gn); gn.connect(actx.destination); o.start(mulai); o.stop(mulai + lama + 0.05);
+      });
+    } catch (e) { /* peramban tanpa Web Audio */ }
+  }
+  /* AudioContext dibuat saat peramban senggang (membuatnya ±30 ms), bukan di dalam klik jawaban; dilanjutkan saat bunyi pertama */
+  function siapBunyi() { if (!actx && kuisBunyi) try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } }
+  function acakDari(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function kjSkor() { return quiz.ans.filter(Boolean).length * 20; }
+  function kjJejak() {
+    return quiz.qs.map(function (_, k) {
+      var st = quiz.ans[k] === undefined ? (k === quiz.i ? 'now' : '') : quiz.ans[k] ? 'ok' : 'no';
+      return '<li class="' + st + '" aria-label="Soal ' + (k + 1) + (st === 'ok' ? ', tepat' : st === 'no' ? ', kurang tepat' : '') + '"><span class="jp">' + ANGKA[k] + '</span></li>';
+    }).join('');
+  }
+  /* soal dengar (naskah: "Transkrip (ditampilkan setelah menjawab): 「…」"): tombol putar, transkrip baru tampil setelah menjawab */
+  function kjDengar(q, dijawab) {
+    var bg = String(q.stem).split(/\n?Transkrip\s*\([^)]*\):\s*/);
+    if (bg.length < 2) return { tanya: fmtStem(q.stem), dengar: '' };
+    var jp = (/「([^」]+)」/.exec(bg[1]) || [0, ''])[1];
+    return { tanya: fmtStem(bg[0]), dengar: '<div class="kj-dengar"><button class="kj-putar" data-t="' + esc(jp) + '" aria-label="Putar pertanyaan pewawancara">' + ic('speaker') + '<span>Putar pertanyaan</span></button>' +
+      '<p class="kj-transkrip"' + (dijawab ? '' : ' hidden') + '><small>Transkrip</small>' + fmtStem(bg[1]) + '</p></div>' };
+  }
+  function kjPapan(b, q, i, pick) {
+    var dijawab = pick != null, dg = kjDengar(q, dijawab);
+    return '<section class="kj-papan' + (dijawab ? ' statis' : '') + '" aria-label="Soal ' + (i + 1) + ' dari 5">' +
+      '<div class="kj-ema"><span class="kj-tali" aria-hidden="true"></span><span class="kj-mon jp">第' + ANGKA[i] + '問</span><span class="kj-nomor">Soal ' + (i + 1) + ' dari 5</span></div>' +
+      '<div class="kj-isi"><p class="kj-tanya">' + dg.tanya + '</p>' + dg.dengar + kosaSoal(q, b) +
+      '<div class="kj-opsi" role="group" aria-label="Pilihan jawaban">' + q.opts.map(function (o, k) {
+        var L = 'ABCD'[k], cls = dijawab ? (L === q.key ? ' benar' : L === pick ? ' salah' : ' redup') : '';
+        return '<button class="kj-o' + cls + '" data-l="' + L + '" style="--i:' + k + '"' + (dijawab ? ' disabled' : '') + '><span class="kj-L">' + L + '</span><span class="kj-ot">' + esc(o) + '</span>' +
+          '<span class="kj-cap jp" aria-hidden="true">' + (L === q.key ? '正解' : '惜') + '</span></button>';
+      }).join('') + '</div><p class="kj-petunjuk">Pilih satu jawaban · tekan <span class="kbd">A</span>–<span class="kbd">D</span></p></div></section>';
+  }
+  function kjLembar(q, i, benar, statis) {
+    return '<div class="kj-lembar ' + (benar ? 'ok' : 'no') + (statis ? ' statis' : '') + '" role="status"><div class="kj-lb-ikon jp" aria-hidden="true">' + (benar ? '正' : '惜') + '</div>' +
+      '<div class="kj-lb-isi"><b>' + (benar ? '正解! Jawabanmu tepat' : '惜しい! Kurang tepat') + '</b><p>' + tanpaKode(esc(String(benar ? (q.ok || '') : (q.no || '')).replace(/^(Tepat|Benar|Kurang tepat|Salah)( sekali)?[.!,]\s*/i, ''))) + '</p>' +
+      (q.exp ? '<p class="kj-lb-exp">' + tanpaKode(esc(q.exp.charAt(0).toUpperCase() + q.exp.slice(1))) + '</p>' : '') + '</div>' +
+      '<button class="btn kj-lanjut">' + (i === quiz.qs.length - 1 ? 'Lihat hasil' : 'Soal berikutnya') + ic('next') + '</button></div>';
+  }
   function scrKuis(n) {
     var b = D.bab[n - 1]; if (!b) return go('#/rak');
-    if (!quiz || quiz.n !== n || quiz.done) quiz = { n: n, qs: shuffle(b.kuis).slice(0, 5), i: 0, ans: [], done: false };
-    var Q = quiz.qs, i = quiz.i;
-    var head = topbar(b.label + ' · Kuis', 'Soal ' + Math.min(i + 1, 5) + ' dari 5', i / 5, b.col);
-    if (i >= Q.length) {
-      quiz.done = true;
-      var adaSebelum = !!ST.bab(n).stamp;
-      var right = quiz.ans.filter(Boolean).length, score = right * 20, stamp = ST.quiz(n, score), baru = stamp && !adaSebelum;
-      var best = ST.bab(n).best, lulus = score >= 80;
-      var remed = []; Q.forEach(function (q, k) { if (!quiz.ans[k]) q.remed.forEach(function (c) { if (remed.indexOf(c) < 0) remed.push(c); }); });
-      var judulH = lulus ? 'Kamu lulus ' + b.label + '!' : adaSebelum ? 'Skor kali ini ' + score + '.' : 'Hampir! Butuh skor 80 untuk stempel.';
-      var pesan = lulus ? (baru ? 'Hebat! Stempel ' + b.label + ' sudah ditempel di rak.' : 'Stempel ' + b.label + ' sudah kamu miliki. Skor kali ini memperkuatnya.')
-        : adaSebelum ? 'Stempel ' + b.label + ' tetap milikmu (skor terbaik ' + best + '). Baca lagi slide di samping, lalu ulangi kalau ingin melatih lagi.'
-        : 'Belum lulus, tidak apa-apa. Baca lagi slide di samping, lalu coba kuis dengan soal yang berbeda. Kamu pasti bisa!';
-      var semua = baru && ST.stamps() === 6;
-      var berikut = n < 6 ? { href: '#/bab/' + (n + 1) + '/0', t: 'Lanjut ke Bab ' + (n + 1) } : { href: '#/sim/0', t: 'Ke Simulasi' };
-      var kotak = Q.map(function (_, k) { return '<span class="jl-t ' + (quiz.ans[k] ? 'ok' : 'no') + '"><b>' + (k + 1) + '</b><i aria-hidden="true">' + (quiz.ans[k] ? '✓' : '✗') + '</i></span>'; }).join('');
-      show('<div class="screen wide" style="--c:' + b.col + ';--cl:' + b.colL + '">' + head + '<div class="body hasil-kuis">' +
-        '<div class="duo"><div class="duo-l duo-skor">' +
-          '<div class="hk-skor"><div class="score-ring" style="--p:' + score + '%"><span>' + score + '</span></div>' +
-          (lulus ? '<div class="hanko"><span><span class="jp">済</span>' + esc(b.label.toUpperCase()) + '</span></div>' : '') + '</div>' +
-          '<h2 class="slide-h" style="text-align:center">' + esc(judulH) + '</h2>' +
-          naviSay('', pesan, lulus ? 'pose_jempol' : adaSebelum ? 'exp_senang' : 'pose_semangat', true) + '</div>' +
-        '<div class="duo-r"><div class="card"><h3 class="sec-h">Jawabanmu</h3><div class="jl-soal hk-kotak">' + kotak + '</div><p class="mini">' + right + ' dari ' + Q.length + ' soal tepat · skor terbaik ' + best + '</p></div>' +
-          (remed.length ? '<div class="card"><h3 class="sec-h">Pelajari lagi</h3><div class="row-list">' + remed.map(function (c) {
-            var j = b.slides.indexOf(c), sl = D.slides[c];
-            return j < 0 ? '' : '<div><a href="#/bab/' + n + '/' + j + '">' + esc(sl.title.replace(/^Aktivitas:\s*/, '')) + '</a></div>';
-          }).join('') + '</div></div>' : '<div class="card"><b>Semua soal tepat.</b><p class="mini">Tidak ada slide yang perlu diulang.</p></div>') +
-          (semua ? '<a class="card hk-semua" href="#/sim/0"><span class="jp">済</span><span><b>Enam stempel lengkap!</b><span class="mini">Simulasi Mensetsu sudah terbuka.</span></span></a>' : '') +
-          '<div class="hk-aksi"><button class="btn ghost" id="ulang">Ulangi kuis</button>' +
-          (lulus || adaSebelum ? '<a class="btn" href="' + berikut.href + '">' + esc(berikut.t) + ic('next') + '</a>' : '<a class="btn" href="#/rak">Ke rak bab' + ic('next') + '</a>') + '</div>' +
-        '</div></div></div></div>');
-      /* tombol Ulangi: dulu tidak terpasang karena layar hasil keluar sebelum pemasangan di bawah */
-      document.getElementById('ulang').addEventListener('click', function () { quiz = null; scrKuis(n); });
-      return;
-    }
-    var q = Q[i], a = quiz.ans[i];
-    var answered = a !== undefined;
-    show('<div class="screen wide layar-soal" style="--c:' + b.col + ';--cl:' + b.colL + '">' + head + '<div class="body">' + layarSoal({
-        meta: '<span class="soal-no">Soal <b>' + (i + 1) + '</b> dari 5</span><span class="soal-bab"><span class="jp">' + esc(b.kj) + '</span> Kuis ' + esc(b.label + ' · ' + b.title) + '</span>',
-        dots: titikSoal(5, i), stem: q.stem, pose: answered ? (a ? 'pose_jempol' : 'exp_berpikir') : 'exp_berpikir',
-        kanan: '<p class="soal-arah">' + (answered ? (a ? 'Jawabanmu tepat.' : 'Jawaban yang tepat ditandai hijau.') : 'Pilih satu jawaban <span class="kbd">A</span>–<span class="kbd">D</span>') + '</p><div class="opts">' +
-          q.opts.map(function (o, k) {
-            var L = 'ABCD'[k], cls = '';
-            if (answered) { if (L === q.key) cls = ' ok'; else if (quiz.pick === L) cls = ' no'; }
-            return '<button class="opt' + cls + '" data-l="' + L + '"' + (answered ? ' disabled' : '') + '><span class="L">' + L + '</span><span>' + esc(o) + '</span></button>';
-          }).join('') + '</div>' +
-          (answered ? '<div class="fb soal-fb ' + (a ? 'ok' : 'no') + '"><b class="fb-h">' + (a ? '✓ Tepat' : '✗ Kurang tepat') + '</b><p>' + tanpaKode(esc(a ? (q.ok || 'Tepat!') : (q.no || 'Kurang tepat.'))) + '</p>' + (q.exp ? '<p class="mini">' + tanpaKode(esc(q.exp.charAt(0).toUpperCase() + q.exp.slice(1))) + '</p>' : '') + '</div>' : ''),
-        kosa: kosaSoal(q, b), jalur: jalurKuis(Q, quiz.ans, i, b)
-      }) + '</div>' +
-      '<footer class="bottombar"><span class="no">' + (i + 1) + ' / 5</span><button class="btn" id="nx"' + (answered ? '' : ' disabled') + '>' + (i === 4 ? 'Lihat hasil' : 'Soal berikutnya') + ic('next') + '</button></footer></div>');
-    bindSayJa(view);
-    view.querySelectorAll('.opt:not([disabled])').forEach(function (bt) {
-      bt.addEventListener('click', function () { quiz.pick = bt.dataset.l; quiz.ans[i] = bt.dataset.l === q.key; scrKuis(n); });
+    if (!quiz || quiz.n !== n || quiz.done) quiz = { n: n, qs: shuffle(b.kuis).slice(0, 5), i: 0, ans: [], pick: [], runtun: 0, intro: false, done: false };
+    var T = KUIS_TEMA[n] || KUIS_TEMA[1], last = b.slides.length - 1, i = quiz.i, q = quiz.qs[i], pick = quiz.pick[i];
+    var intro = !quiz.intro && !gerakKurang() && !kjLewatiBuka; quiz.intro = true; kjLewatiBuka = false;
+    var napas = ((Date.now() / 1000) % 120).toFixed(1);   /* latar "bernapas" bersambung walau layar digambar ulang */
+    show('<div class="screen kj" data-bab="' + n + '" style="--c:' + b.col + ';--cl:' + b.colL + (intro ? ';--tunda:1.45s' : '') + '">' +
+      '<div class="kj-latar" aria-hidden="true"><div class="kj-gbr' + (T.bg ? '' : ' kosong') + '" style="' + (T.bg ? 'background-image:url(assets/bg/' + T.bg + '.webp);' : '') + 'animation-delay:-' + napas + 's"></div>' +
+        '<div class="kj-sinar kj-' + T.sinar + '"></div><div class="kj-vignet"></div></div>' +
+      '<header class="kj-hud"><a class="kj-tutup" href="#/bab/' + n + '/' + last + '" aria-label="Keluar dari kuis">' + ic('x') + '</a>' +
+        '<div class="kj-judul"><span class="kj-kj jp" data-n="' + b.kj.length + '">' + esc(b.kj) + '</span><span><small>Kuis ' + esc(b.label) + '</small><b>' + esc(b.title) + '</b></span></div>' +
+        '<ol class="kj-jejak" aria-label="Kemajuan kuis">' + kjJejak() + '</ol>' +
+        '<div class="kj-skor"><small>Skor</small><b>' + kjSkor() + '</b><span class="kj-runtun"' + (quiz.runtun >= 2 ? '' : ' hidden') + '>連続 ' + quiz.runtun + '</span></div>' +
+        '<button class="kj-bunyi' + (kuisBunyi ? '' : ' mati') + '" aria-pressed="' + kuisBunyi + '" aria-label="Efek suara kuis">' + ic('speaker') + '</button></header>' +
+      '<main class="kj-panggung"><figure class="kj-navi"><div class="kj-ucap" hidden></div><img src="' + navi(pick == null ? 'exp_berpikir' : quiz.ans[i] ? 'pose_jempol' : 'pose_semangat') + '" alt=""></figure>' +
+        kjPapan(b, q, i, pick) + '</main>' +
+      (pick != null ? kjLembar(q, i, quiz.ans[i], true) : '') +
+      (intro ? '<div class="kj-buka" aria-hidden="true"><div class="kj-bk-isi"><span class="kj-bk-eb">Kuis · ' + esc(b.label) + '</span><span class="kj-bk-kj jp">' + esc(b.kj) + '</span>' +
+        '<span class="kj-bk-garis"></span><span class="kj-bk-t">' + esc(b.title) + '</span><span class="kj-bk-ket">5 soal · skor 80 untuk stempel <span class="jp">済</span></span></div></div>' : '') +
+      '</div>', { imersif: true, kelas: 'kuis-j' });
+    var sc = view.querySelector('.screen.kj');
+    if (window.MN_HIASAN) MN_HIASAN.mulai(T.hias, sc.querySelector('.kj-latar'));
+    ['pose_melompat', 'pose_jempol', 'pose_semangat', 'exp_bingung', 'exp_percaya_diri'].forEach(function (p) { var im = new Image(); im.src = navi(p); });
+    sc.querySelector('.kj-bunyi').addEventListener('click', function () {
+      kuisBunyi = !kuisBunyi; this.classList.toggle('mati', !kuisBunyi); this.setAttribute('aria-pressed', kuisBunyi);
+      try { localStorage.setItem('mn-kuis-bunyi', kuisBunyi ? '1' : '0'); } catch (e) { /* diblokir */ }
     });
-    var nx = document.getElementById('nx'); if (nx) nx.addEventListener('click', function () { quiz.i++; quiz.pick = null; denganGeser('maju', function () { scrKuis(n); }); });
-    var ul = document.getElementById('ulang'); if (ul) ul.addEventListener('click', function () { quiz = null; scrKuis(n); });
+    var buka = sc.querySelector('.kj-buka');
+    if (buka) {
+      var lewat = function () { if (!buka.parentNode) return; buka.remove(); sc.style.setProperty('--tunda', '0s'); kjUcap(acakDari(KATA_NAVI.mulai), 3200); };
+      buka.addEventListener('animationend', function (e) { if (e.target === buka) lewat(); });
+      buka.addEventListener('click', lewat);
+      setTimeout(lewat, 1900);   /* jaga-jaga bila animationend tidak datang (tab di latar) */
+    }
+    kjIkat(n);
+    if (pick != null) kjIkatLembar(n);
+    if (window.requestIdleCallback) requestIdleCallback(siapBunyi, { timeout: 3000 }); else setTimeout(siapBunyi, 1500);
+  }
+  function kjIkat(n) {
+    var papan = view.querySelector('.kj-papan'); if (!papan) return;
+    bindSayJa(papan);
+    var pt = papan.querySelector('.kj-putar');
+    if (pt) pt.addEventListener('click', function () {
+      pt.classList.add('main');
+      if (!(window.MN_IX && MN_IX.sayJa(pt.dataset.t, 0.9, function () { pt.classList.remove('main'); }))) { pt.classList.remove('main'); toast('Suara Jepang belum tersedia di perangkat ini. Transkrip muncul setelah menjawab.'); }
+    });
+    papan.querySelectorAll('.kj-o:not([disabled])').forEach(function (bt) { bt.addEventListener('click', function () { kjJawab(n, bt.dataset.l); }); });
+  }
+  function kjIkatLembar(n) {
+    var lj = view.querySelector('.kj-lanjut'); if (lj) lj.addEventListener('click', function () { kjLanjut(n); });
+    kjGeserPapan();
+  }
+  /* lembar penjelasan menutupi bagian bawah papan: papan naik secukupnya (transform), tidak melewati bilah atas */
+  function kjGeserPapan() {
+    var papan = view.querySelector('.kj-papan'), lb = view.querySelector('.kj-lembar'), hud = view.querySelector('.kj-hud'); if (!papan || !lb) return;
+    requestAnimationFrame(function () {
+      var rp = papan.getBoundingClientRect(), rl = lb.getBoundingClientRect(), rh = hud.getBoundingClientRect();
+      var lewat = rp.bottom - (innerHeight - rl.height - 18) + 14, ruang = rp.top - rh.bottom - 10;
+      papan.style.setProperty('--naik', Math.max(0, Math.min(lewat, ruang)) + 'px');
+      papan.classList.add('naik');
+    });
+  }
+  /* mengulang animasi CSS tanpa memaksa tata letak (void offsetWidth memakan ±13 ms di dalam klik): kelas dipasang lagi dua frame kemudian */
+  function kjNanti(f) { requestAnimationFrame(function () { requestAnimationFrame(f); }); }
+  function kjUcap(teks, lama) {
+    var u = view.querySelector('.kj-ucap'); if (!u) return;
+    clearTimeout(kjUcap.t); u.textContent = teks; u.hidden = false; u.classList.remove('on'); kjNanti(function () { u.classList.add('on'); });
+    if (lama) kjUcap.t = setTimeout(function () { u.classList.remove('on'); }, lama);
+  }
+  function kjNavi(pose, lompat) {
+    var im = view.querySelector('.kj-navi img'); if (!im) return;
+    im.src = navi(pose); im.classList.remove('lompat', 'angguk'); kjNanti(function () { im.classList.add(lompat ? 'lompat' : 'angguk'); });
+  }
+  function kjHitung(el, dari, ke) {
+    if (gerakKurang() || dari === ke) { el.textContent = ke; return; }
+    var t0 = null; (function f(ts) { if (!t0) t0 = ts; var p = Math.min(1, (ts - t0) / 600), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(dari + (ke - dari) * e); if (p < 1) requestAnimationFrame(f); })(performance.now());
+  }
+  function kjHud() {
+    var sc = view.querySelector('.screen.kj'); if (!sc) return;
+    sc.querySelectorAll('.kj-hud .kj-jejak li').forEach(function (li, k) {   /* hanya kelas yang berganti, elemen tetap */
+      var st = quiz.ans[k] === undefined ? (k === quiz.i && quiz.i < quiz.qs.length ? 'now' : '') : quiz.ans[k] ? 'ok' : 'no';
+      if (li.className !== st) li.className = st;
+    });
+    var sk = sc.querySelector('.kj-skor b'), lama = +sk.textContent || 0; kjHitung(sk, lama, kjSkor());
+    var rt = sc.querySelector('.kj-runtun');
+    if (quiz.runtun >= 2) { rt.hidden = false; rt.textContent = '連続 ' + quiz.runtun; rt.classList.remove('pop'); kjNanti(function () { rt.classList.add('pop'); }); } else rt.hidden = true;
+  }
+  function kjJawab(n, L) {
+    var i = quiz.i, q = quiz.qs[i]; if (quiz.pick[i] != null) return;
+    var benar = L === q.key; quiz.pick[i] = L; quiz.ans[i] = benar; quiz.runtun = benar ? quiz.runtun + 1 : 0;
+    var papan = view.querySelector('.kj-papan'), rb = papan.querySelector('.kj-o[data-l="' + q.key + '"]').getBoundingClientRect();   /* baca ukuran sebelum menulis kelas */
+    papan.querySelectorAll('.kj-o').forEach(function (t) {
+      var l = t.dataset.l; t.disabled = true;
+      t.classList.add(l === q.key ? 'benar' : l === L ? 'salah' : 'redup');
+      if (l === q.key && !benar) t.classList.add('tunda');
+    });
+    var tr = papan.querySelector('.kj-transkrip'); if (tr) { tr.hidden = false; tr.classList.add('buka'); }
+    bunyiKuis(benar ? 'benar' : 'salah');
+    if (benar && window.MN_HIASAN) MN_HIASAN.ledak(rb.right - 48, rb.top + rb.height / 2, 30);
+    kjHud();
+    kjNavi(benar ? (quiz.runtun >= 3 ? 'pose_melompat' : acakDari(['pose_melompat', 'pose_jempol'])) : acakDari(['pose_semangat', 'exp_bingung']), benar);
+    kjUcap(acakDari(benar ? (quiz.runtun >= 3 ? KATA_NAVI.runtun : KATA_NAVI.benar) : KATA_NAVI.salah));
+    requestAnimationFrame(function () {   /* lembar penjelasan di frame berikutnya: frame klik hanya mengganti kelas */
+      var sc = view.querySelector('.screen.kj'); if (!sc || quiz.i !== i) return;
+      sc.insertAdjacentHTML('beforeend', kjLembar(q, i, benar));
+      kjIkatLembar(n);
+      var lj = view.querySelector('.kj-lanjut'); if (lj) setTimeout(function () { try { lj.focus({ preventScroll: true }); } catch (e) { /* lama */ } }, 450);
+    });
+  }
+  function kjLanjut(n) {
+    var sc = view.querySelector('.screen.kj'); if (!sc || sc.dataset.sibuk) return; sc.dataset.sibuk = '1';
+    var papan = sc.querySelector('.kj-papan'), lb = sc.querySelector('.kj-lembar'), kurang = gerakKurang();
+    if (lb) lb.classList.add('tutup');
+    papan.classList.add('keluar');
+    if (window.MN_HIASAN) MN_HIASAN.hembus(-1);
+    var u = sc.querySelector('.kj-ucap'); if (u) u.classList.remove('on');
+    setTimeout(function () {
+      delete sc.dataset.sibuk;
+      if (!view.contains(sc)) return;
+      if (lb) lb.remove();
+      quiz.i++;
+      if (quiz.i >= quiz.qs.length) { kjHasil(n); return; }
+      var b = D.bab[n - 1];
+      papan.outerHTML = kjPapan(b, quiz.qs[quiz.i], quiz.i, null);
+      kjHud(); kjNavi('exp_berpikir', false); kjIkat(n);
+    }, kurang ? 0 : 320);
+  }
+  function kjHasil(n) {
+    var b = D.bab[n - 1], Q = quiz.qs, sc = view.querySelector('.screen.kj');
+    quiz.done = true;
+    var adaSebelum = !!ST.bab(n).stamp;
+    var right = quiz.ans.filter(Boolean).length, score = right * 20, stamp = ST.quiz(n, score), baru = stamp && !adaSebelum;
+    var best = ST.bab(n).best, lulus = score >= 80;
+    var remed = []; Q.forEach(function (q, k) { if (!quiz.ans[k]) q.remed.forEach(function (c) { if (remed.indexOf(c) < 0) remed.push(c); }); });
+    var judulH = lulus ? 'Kamu lulus ' + b.label + '!' : adaSebelum ? 'Skor kali ini ' + score + '.' : 'Hampir! Butuh skor 80 untuk stempel.';
+    var pesan = lulus ? (baru ? 'Hebat! Stempel ' + b.label + ' sudah ditempel di rak.' : 'Stempel ' + b.label + ' sudah kamu miliki. Skor kali ini memperkuatnya.')
+      : adaSebelum ? 'Stempel ' + b.label + ' tetap milikmu (skor terbaik ' + best + '). Baca lagi materi di bawah, lalu ulangi kalau ingin melatih lagi.'
+      : 'Belum lulus, tidak apa-apa. Baca lagi materi di bawah, lalu coba kuis dengan soal yang berbeda. Kamu pasti bisa!';
+    var semua = baru && ST.stamps() === 6;
+    var berikut = n < 6 ? { href: '#/bab/' + (n + 1) + '/0', t: 'Lanjut ke Bab ' + (n + 1) } : { href: '#/sim/0', t: 'Ke Simulasi' };
+    var kotak = Q.map(function (_, k) { return '<li class="' + (quiz.ans[k] ? 'ok' : 'no') + '"><span class="jp">' + ANGKA[k] + '</span></li>'; }).join('');
+    var html = '<section class="kj-papan kj-hasil' + (lulus ? ' lulus' : '') + '" aria-label="Hasil kuis">' +
+      '<div class="kj-ema"><span class="kj-tali" aria-hidden="true"></span><span class="kj-mon jp">結果</span><span class="kj-nomor">Hasil kuis ' + esc(b.label) + '</span></div>' +
+      '<div class="kj-isi kj-hs"><div class="kj-hs-skor"><div class="score-ring" style="--p:' + score + '%"><span>0</span></div>' +
+        (lulus ? '<div class="hanko kj-hs-hanko"><span><span class="jp">済</span>' + esc(b.label.toUpperCase()) + '</span></div>' : '') +
+        '<ol class="kj-jejak kj-hs-jejak">' + kotak + '</ol><p class="kj-hs-ket">' + right + ' dari ' + Q.length + ' soal tepat · skor terbaik ' + best + '</p></div>' +
+      '<div class="kj-hs-kanan"><h2 class="kj-hs-judul">' + esc(judulH) + '</h2><p class="kj-hs-pesan">' + esc(pesan) + '</p>' +
+        (remed.length ? '<h3 class="kj-hs-sub">Pelajari lagi</h3><div class="kj-hs-remed">' + remed.map(function (c) {
+          var j = b.slides.indexOf(c), sl = D.slides[c];
+          return j < 0 ? '' : '<a href="#/bab/' + n + '/' + j + '">' + ic('book') + '<span>' + esc(sl.title.replace(/^Aktivitas:\s*/, '')) + '</span></a>';
+        }).join('') + '</div>' : '<p class="kj-hs-pesan"><b>Semua soal tepat.</b> Tidak ada materi yang perlu diulang.</p>') +
+        (semua ? '<a class="kj-hs-semua" href="#/sim/0"><span class="jp">済</span><span><b>Enam stempel lengkap!</b> Simulasi Mensetsu sudah terbuka.</span></a>' : '') +
+        '<div class="kj-hs-aksi"><button class="btn ghost" id="ulang">Ulangi kuis</button>' +
+          (lulus || adaSebelum ? '<a class="btn" href="' + berikut.href + '">' + esc(berikut.t) + ic('next') + '</a>' : '<a class="btn" href="#/bab/' + n + '/0">Buka sampul ' + esc(b.label) + ic('next') + '</a>') +
+        '</div></div></div></section>';
+    var papan = sc.querySelector('.kj-papan'); papan.outerHTML = html;
+    var ring = sc.querySelector('.kj-hasil .score-ring span'); setTimeout(function () { kjHitung(ring, 0, score); }, gerakKurang() ? 0 : 350);
+    kjHud();
+    kjNavi(lulus ? 'pose_melompat' : 'pose_semangat', lulus);
+    kjUcap(lulus ? (baru ? 'おめでとう! Stempel ' + b.label + ' milikmu!' : 'Mantap, tetap konsisten!') : 'がんばって! Ulangi materinya, lalu coba lagi.');
+    if (lulus) {
+      bunyiKuis('lulus');
+      if (window.MN_HIASAN) [0, 380, 760].forEach(function (t, k) { setTimeout(function () { MN_HIASAN.ledak(innerWidth * (0.3 + 0.2 * k), innerHeight * 0.45, 34); }, 500 + t); });
+    }
+    sc.querySelector('#ulang').addEventListener('click', function () { quiz = null; kjLewatiBuka = true; scrKuis(n); });
   }
 
   /* ------------------------------------------------------------ simulasi mensetsu */
@@ -1013,6 +1195,15 @@
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || view.hidden || view.inert) return;   /* inert: halaman sedang masuk/keluar buku */
     var t = e.target, tag = t && t.tagName;
     if (/^(INPUT|TEXTAREA|SELECT|VIDEO)$/.test(tag) || (t && t.isContentEditable) || document.querySelector('.drawer')) return;   /* video yang difokus: spasi/panah untuk video */
+    var kj = view.querySelector('.screen.kj');
+    if (kj) {   /* kuis bab: A–D memilih, Enter/→ lanjut, tombol apa pun melewati pembuka */
+      var kb = kj.querySelector('.kj-buka'); if (kb) { kb.click(); e.preventDefault(); return; }
+      var ko = /^[a-dA-D]$/.test(e.key) && kj.querySelector('.kj-o[data-l="' + e.key.toUpperCase() + '"]:not([disabled])');
+      if (ko) { e.preventDefault(); ko.click(); return; }
+      var kl = (e.key === 'ArrowRight' || (e.key === 'Enter' && !/^(BUTTON|A)$/.test(tag))) && kj.querySelector('.kj-lembar:not(.tutup) .kj-lanjut');
+      if (kl) { e.preventDefault(); kl.click(); }
+      return;
+    }
     var bar = view.querySelector('.screen > .bottombar'), k = e.key, el;
     if (k === 'ArrowRight' && bar) { el = bar.querySelector('.btn:not(.ghost)'); if (el && el.getAttribute('aria-disabled') !== 'true' && !el.disabled) { e.preventDefault(); el.click(); } }
     else if (k === 'ArrowLeft' && bar) { el = bar.querySelector('a.btn.ghost'); if (el) { e.preventDefault(); el.click(); } }
@@ -1037,9 +1228,10 @@
   }
   function jenisPindah(a, b) {
     var g = arahGeser(a, b); if (g) return g;
-    if (KERANGKA.test(a) && KERANGKA.test(b)) return 'pudar';
     if (/^#\/rak\b/.test(b)) return 'tutup';
     if (/^#\/rak\b/.test(a)) return 'buka';
+    if (/^#\/kuis\//.test(a) !== /^#\/kuis\//.test(b)) return 'silang';   /* layar kuis bab berlatar penuh: pudar silang */
+    if (KERANGKA.test(a) && KERANGKA.test(b)) return 'pudar';
     return a && b ? 'silang' : null;
   }
   /* gerak dikurangi bila pengguna memilihnya di Pengaturan ATAU perangkat meminta (prefers-reduced-motion); berubah langsung tanpa muat ulang */

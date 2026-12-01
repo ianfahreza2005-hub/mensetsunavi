@@ -82,6 +82,10 @@ Catatan keputusan yang sudah dikunci. Semua dokumen T1/T2 harus mengikuti ini.
   dilayani per potongan lewat Blob.slice. Pemutar memuat ulang sekali bila 7 dtk belum berjalan; gagal lagi: Coba lagi / tab baru.
 - Sidebar: sampul buku mini per bab (+ bilah progres, cap 済, gembok), sampul buku Simulasi (模擬面接) dan Post-test/Rapor (修了/成績),
   ubin ikon berwarna untuk sumber belajar.
+- Sidebar bisa ditutup (rel 76 px: sampul & ikon, judul lewat title) lewat tombol bulat di tepi sidebar atau tombol [; disimpan di
+  localStorage `mn-sisi`, kelas `html.side-tutup`; perpindahan memakai View Transitions.
+- Petunjuk pre/post-test: kartu ringkas penuh di atas (judul, penjelasan naskah, tiga angka: jumlah soal, menit, bobot nilai),
+  di bawahnya "Yang diukur" | "Cara mengerjakan" + Navi + Mulai. Bilah bawah dihapus di layar ini (tombol Mulai di halaman).
 
 ## Kuis bab bernuansa Jepang (1 Des)
 Permintaan pemilik repo: kuis terasa seperti masuk ke halaman lain bernuansa Jepang-anime, berbeda tiap bab, dengan gerak yang

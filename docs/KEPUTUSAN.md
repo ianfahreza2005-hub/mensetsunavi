@@ -86,8 +86,8 @@ halus dan kelopak sakura berguguran.
   lima penanda soal berbentuk ema (hijau tepat, merah kurang tepat), skor, penanda 連続 (beruntun), tombol efek suara.
 - Menjawab tidak menggambar ulang layar (penyebab kedip): kelas ditambahkan di tempat. Navi tidak ditampilkan di kuis (pemilik:
   mengganggu); benar/salah ditandai efek. Tepat: cap 正解, semburan kelopak dari kartu, hujan kelopak dari atas (lebih deras saat
-  beruntun ≥3), cahaya hangat di kartu, lonceng dua nada (Web Audio, tanpa file). Kurang tepat: coretan tinta merah ✗ di kartu yang
-  dipilih, cap 惜, kilat merah di tepi layar, papan bergetar, nada turun; jawaban tepat ikut dicap. Penjelasan muncul di lembar bawah;
+  beruntun ≥3), cahaya hangat di kartu, lonceng dua nada (Web Audio, tanpa file). Kurang tepat: tanda silang merah tegas di sisi kanan kartu
+  yang dipilih (teks tetap terbaca), kilat merah di tepi layar, papan bergetar, nada turun; jawaban tepat ikut dicap. Penjelasan muncul di lembar bawah;
   papan naik secukupnya agar tidak tertutup.
 - Panel progres (bilah atas): lima ema kayu tergantung di tali merah; ema soal aktif berwarna bab, menyala, dan berayun; ema yang
   dijawab hijau bercap 正 atau abu bercap ×. Skor 得点 dengan bilah menuju 80 dan lencana 済 yang menyala saat tercapai.

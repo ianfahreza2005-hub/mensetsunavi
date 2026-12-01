@@ -2340,8 +2340,9 @@ body.kuis-j { background: #1E2433; overflow: hidden; }
 .kj-kilat.salah { background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 50%, rgba(194, 40, 47, .5) 100%); animation: kjKilat .8s ease-out; }
 @keyframes kjKilat { 0% { opacity: 0; } 18% { opacity: 1; } 100% { opacity: 0; } }
 .kj-o.benar::after { opacity: 1; box-shadow: 0 0 0 4px rgba(46, 139, 87, .22), 0 14px 28px -14px rgba(46, 139, 87, .65); }
-.kj-coret { position: absolute; left: 52px; right: 58px; top: 8px; bottom: 8px; width: calc(100% - 110px); height: calc(100% - 16px); overflow: visible; pointer-events: none; }
-.kj-coret path { fill: none; stroke: #C2363A; stroke-width: 4.5; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .72; stroke-dasharray: 1; stroke-dashoffset: 1; animation: kjCoret .26s cubic-bezier(.3, 0, .2, 1) forwards; }
+.kj-o.salah .kj-cap { visibility: hidden; }   /* kurang tepat: tanda silang tegas menggantikan cap 惜 */
+.kj-coret { position: absolute; right: 8px; top: 50%; width: 52px; height: 52px; margin-top: -26px; overflow: visible; pointer-events: none; z-index: 2; filter: drop-shadow(0 2px 0 rgba(255, 255, 255, .7)); }
+.kj-coret path { fill: none; stroke: #C2363A; stroke-width: 11; stroke-linecap: round; opacity: .9; stroke-dasharray: 1; stroke-dashoffset: 1; animation: kjCoret .22s cubic-bezier(.3, 0, .2, 1) forwards; }
 .kj-coret path + path { animation-delay: .16s; }
 @keyframes kjCoret { to { stroke-dashoffset: 0; } }
 .kj-papan.goyah { animation: kjGoyah .45s ease; }

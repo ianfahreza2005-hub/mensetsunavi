@@ -173,7 +173,11 @@
       var wrap0 = document.createElement('div'); wrap0.className = 'with-side shell';
       view.replaceChild(wrap0, sc0); wrap0.innerHTML = sidebar(curDariHash()); wrap0.appendChild(sc0);
     }
-    view.querySelectorAll('.with-side').forEach(function (ws) { ws.insertAdjacentHTML('afterbegin', appbar(ws)); });
+    view.querySelectorAll('.with-side').forEach(function (ws) {
+      ws.insertAdjacentHTML('afterbegin', appbar(ws));
+      ws.insertAdjacentHTML('beforeend', tombolSisi());
+      ws.querySelector('.sd-togel').addEventListener('click', function () { aturSisi(!document.documentElement.classList.contains('side-tutup')); });
+    });
     view.querySelectorAll('.gt').forEach(function (b) { b.addEventListener('click', function () { setG(b.dataset.g, !ST.set()[b.dataset.g]); }); });
     var ab = view.querySelector('.ab-say');
     if (ab) ab.addEventListener('click', function () { var sp = view.querySelector('.screen [data-speak]'); if (sp) sp.click(); else toast('Layar ini tidak punya audio narasi.'); });
@@ -433,10 +437,20 @@
     if (i === 0) {
       testAns[kind] = [];
       var intro = isPre ? D.slides['PRE-00'] : D.slides['POST-00'];
-      return show('<div class="screen">' + topbar(base, 'Petunjuk', 0) + '<div class="body">' +
-        '<span class="chip">' + (isPre ? N + ' soal · ±8 menit · belum dinilai' : N + ' soal · bagian dari nilai akhir') + '</span>' +
-        '<h2 class="slide-h">' + esc(intro.title) + '</h2><div class="duo"><div class="duo-l"><div class="card">' + blocks(intro.screen, intro.code) + '</div>' +
-        naviSay(intro.code, intro.narasi, 'pose_menunjuk') + '</div><div class="duo-r">' + cakupan(Q, base) + '</div></div></div>' + bottombar(null, '', root + '1', 'Mulai') + '</div>');
+      /* petunjuk tes: kolom kiri = kartu ringkas (tiga angka utama + penjelasan), cara mengerjakan, Navi + Dengarkan, tombol Mulai;
+         kolom kanan = "Yang diukur". Kedua kolom setinggi, tanpa ruang kosong. */
+      var tile = function (b, t, k) { return '<div class="tp-tile"><b>' + b + '</b><span>' + t + '</span>' + (k ? '<small>' + k + '</small>' : '') + '</div>'; };
+      return show('<div class="screen wide tes-petunjuk" style="--c:' + (isPre ? 'var(--ai)' : '#7E3420') + ';--cl:' + (isPre ? 'var(--priL)' : '#F4E7E2') + '">' + topbar(base, 'Petunjuk', 0) + '<div class="body">' +
+        '<section class="card tp-hero"><div class="tp-kiri"><div class="tp-eb">' + esc(base) + (isPre ? ' · kemampuan awal' : ' · evaluasi akhir') + '</div><h2 class="slide-h">' + esc(intro.title) + '</h2>' +
+          '<div class="tp-teks">' + blocks(intro.screen, intro.code) + '</div></div><div class="tp-tiles">' + tile(N, 'soal', 'pilihan ganda') + tile(isPre ? '±8' : '±15', 'menit', 'satu soal per layar') + (isPre ? tile('0%', 'nilai akhir', 'tidak menentukan lulus') : tile('50%', 'nilai akhir', 'nilai sumatif')) + '</div></section>' +
+        '<div class="duo"><div class="duo-l">' + cakupan(Q, base) + '</div><div class="duo-r">' +
+        '<section class="card tp-cara"><h3 class="sec-h">Cara mengerjakan</h3><ol class="tp-langkah">' +
+          '<li><b>Baca soal, pilih satu jawaban.</b><span>Klik pilihan atau tekan <span class="kbd">A</span>–<span class="kbd">D</span>.</span></li>' +
+          '<li><b>Boleh mengganti jawaban.</b><span>Kembali ke soal yang sudah dijawab lewat nomor soal di bawah.</span></li>' +
+          '<li><b>' + (isPre ? 'Hasil tampil di akhir.' : 'Nilai dan pembahasan tampil di akhir.') + '</b><span>' + (isPre ? 'Dipakai untuk menyarankan bab yang perlu kamu pelajari lebih dulu.' : 'Skormu masuk ke Rapor Kesiapan.') + '</span></li>' +
+        '</ol></section>' +
+        '<div class="tp-bawah">' + naviSay(intro.code, intro.narasi, 'pose_menunjuk') + '<a class="btn tp-mulai" href="' + root + '1">Mulai ' + esc(base) + ic('next') + '</a></div>' +
+        '</div></div></div></div>');
     }
     if (i > N) {
       var ans = testAns[kind];
@@ -530,6 +544,31 @@
         '<span class="pl-bar"><i style="width:' + Math.round(n / g.js.length * 100) + '%"></i></span><span class="pl-n">' + n + '/' + g.js.length + ' slide</span></a>';
     }).join('') + '</div>';
   }
+  /* Sidebar bisa ditutup jadi rel ramping (hanya sampul & ikon) dan dibuka lagi. Tombol bulat di tepi sidebar dengan panah
+     yang berbalik arah; label muncul saat kursor di atasnya. Pintasan: [. Pilihan disimpan (localStorage mn-sisi).
+     Perubahan lebar memakai View Transitions (sidebar & isi bergeser mulus di GPU); tanpa dukungan: langsung. */
+  function tombolSisi() {
+    var tutup = document.documentElement.classList.contains('side-tutup'), baru = false;
+    try { baru = !localStorage.getItem('mn-sisi'); } catch (e) { /* diblokir */ }
+    return '<button class="sd-togel' + (baru ? ' kenal' : '') + '" type="button" aria-expanded="' + !tutup + '" aria-label="' + (tutup ? 'Buka' : 'Tutup') + ' menu navigasi">' +
+      '<span class="sd-tg-ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/><path d="M19 6l-6 6 6 6" opacity=".45"/></svg></span>' +
+      '<span class="sd-tg-label"><b>' + (tutup ? 'Buka menu' : 'Tutup menu') + '</b><small>tekan <span class="kbd">[</span></small></span></button>';
+  }
+  function aturSisi(tutup) {
+    var h = document.documentElement;
+    function terap() {
+      h.classList.toggle('side-tutup', tutup);
+      var b = view.querySelector('.sd-togel');
+      if (b) { b.setAttribute('aria-expanded', !tutup); b.setAttribute('aria-label', (tutup ? 'Buka' : 'Tutup') + ' menu navigasi'); b.querySelector('b').textContent = tutup ? 'Buka menu' : 'Tutup menu'; b.classList.remove('kenal'); }
+    }
+    try { localStorage.setItem('mn-sisi', tutup ? 'tutup' : 'buka'); } catch (e) { /* diblokir */ }
+    if (!document.startViewTransition || gerakKurang() || h.hasAttribute('data-geser')) return terap();
+    h.classList.add('vt-side');
+    var vt = document.startViewTransition(terap);
+    var beres = function () { h.classList.remove('vt-side'); }; vt.finished.then(beres, beres);
+    if (vt.ready) vt.ready.catch(function () {});
+  }
+  try { if (localStorage.getItem('mn-sisi') === 'tutup') document.documentElement.classList.add('side-tutup'); } catch (e) { /* diblokir */ }
   /* sampul buku mini (sama dengan "Yang diukur" di petunjuk tes dan buku di rak 3D): warna bab, seigaiha, cincin, aksara */
   function sampulMini(kj, col, colL) {
     var k = kj.length, isi = k === 4 ? esc(kj.slice(0, 2)) + '<br>' + esc(kj.slice(2)) : esc(kj);
@@ -540,16 +579,16 @@
   function sidebar(cur) {   /* cur = { bab, k } di slide bab · { bab } di kuis · { page } di layar lain */
     var S = ST.get();
     var L = function (href, icon, label, key, warna, lock) {
-      return '<a class="sd-l' + (cur.page === key ? ' cur' : '') + (lock ? ' lock' : '') + '" href="' + href + '" style="--t:' + warna + '"><span class="sd-ubin">' + ic(icon) + '</span><span class="sd-lt">' + label + '</span>' + (lock ? '<span class="sd-gembok">' + ic('lock') + '</span>' : '') + '</a>';
+      return '<a class="sd-l' + (cur.page === key ? ' cur' : '') + (lock ? ' lock' : '') + '" href="' + href + '" title="' + label + '" style="--t:' + warna + '"><span class="sd-ubin">' + ic(icon) + '</span><span class="sd-lt">' + label + '</span>' + (lock ? '<span class="sd-gembok">' + ic('lock') + '</span>' : '') + '</a>';
     };
     var E = function (href, kj, col, label, ket, key, lock) {
-      return '<a class="sd-l sd-ev' + (cur.page === key ? ' cur' : '') + (lock ? ' lock' : '') + '" href="' + href + '" style="--c:' + col + '">' + sampulMini(kj, col) +
+      return '<a class="sd-l sd-ev' + (cur.page === key ? ' cur' : '') + (lock ? ' lock' : '') + '" href="' + href + '" title="' + label + '" style="--c:' + col + '">' + sampulMini(kj, col) +
         '<span class="sd-lt">' + label + '<small>' + ket + '</small></span>' + (lock ? '<span class="sd-gembok">' + ic('lock') + '</span>' : '') + '</a>';
     };
     var h = '<aside class="side" aria-label="Navigasi">' + L('#/rak', 'home', 'Beranda · rak bab', 'rak', '#0E2A47') + '<div class="sd-sec">Bab</div>';
     D.bab.forEach(function (b) {
       var st = ST.status(b.no), pct = Math.round(ST.progress(b.no) * 100), on = cur.bab === b.no;
-      h += '<a class="sd-bab' + (on ? ' cur' : '') + (st === 'locked' ? ' lock' : '') + (st === 'done' ? ' done' : '') + '" href="#/bab/' + b.no + '/' + (ST.bab(b.no).last || 0) + '" style="--c:' + b.col + ';--cl:' + b.colL + ';--p:' + pct + '%">' +
+      h += '<a class="sd-bab' + (on ? ' cur' : '') + (st === 'locked' ? ' lock' : '') + (st === 'done' ? ' done' : '') + '" href="#/bab/' + b.no + '/' + (ST.bab(b.no).last || 0) + '" title="' + esc(b.label + ' · ' + b.title + (pct ? ' · ' + pct + '%' : '')) + '" style="--c:' + b.col + ';--cl:' + b.colL + ';--p:' + pct + '%">' +
         '<span class="sd-covw">' + sampulMini(b.kj, b.col) + (st === 'done' ? '<i class="sd-hanko jp" aria-label="selesai">済</i>' : '') + (st === 'locked' ? '<i class="sd-kunci">' + ic('lock') + '</i>' : '') + '</span>' +
         '<span class="sd-t"><small>' + esc(b.label) + '</small><b>' + esc(b.title) + '</b>' + (st === 'locked' ? '' : '<span class="sd-bar"><i></i></span>') + '</span>' +
         (st === 'done' ? '' : pct ? '<em>' + pct + '%</em>' : '') + '</a>';
@@ -1211,6 +1250,7 @@
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || view.hidden || view.inert) return;   /* inert: halaman sedang masuk/keluar buku */
     var t = e.target, tag = t && t.tagName;
     if (/^(INPUT|TEXTAREA|SELECT|VIDEO)$/.test(tag) || (t && t.isContentEditable) || document.querySelector('.drawer')) return;   /* video yang difokus: spasi/panah untuk video */
+    if (e.key === '[' && view.querySelector('.sd-togel')) { e.preventDefault(); aturSisi(!document.documentElement.classList.contains('side-tutup')); return; }
     var kj = view.querySelector('.screen.kj');
     if (kj) {   /* kuis bab: A–D memilih, Enter/→ lanjut, tombol apa pun melewati pembuka */
       var kb = kj.querySelector('.kj-buka'); if (kb) { kb.click(); e.preventDefault(); return; }

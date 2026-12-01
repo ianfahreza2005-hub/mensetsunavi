@@ -15,6 +15,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 - Pengaturan "Kurangi gerak" (mengikuti setelan perangkat bila tidak diaktifkan).
 
 ### Diubah
+- Sidebar bisa ditutup menjadi rel ramping (hanya sampul bab dan ikon) dan dibuka lagi lewat tombol bulat berpanah di tepinya (label "Tutup menu" / "Buka menu" saat disentuh kursor, pintasan [). Pilihan diingat; perpindahannya bergeser halus.
+- Petunjuk pre-test dan post-test ditata ulang tanpa ruang kosong: kartu ringkas penuh (judul, penjelasan, tiga angka utama), "Yang diukur" di kiri, "Cara mengerjakan" + Navi + tombol Mulai di kanan; muat satu layar laptop.
 - Video animasi (B2-09, B5-09) tidak lagi macet di 0:00: service worker tidak mencegat video yang belum tersimpan (dulu mengunduh salinan penuh bersamaan dengan pemutaran, membaca seluruh berkas ke memori untuk setiap potongan, dan menghapus cache video setiap versi baru). Salinan offline disimpan setelah video selesai ditonton, di cache tetap. Pemutar memuat ulang sendiri bila 7 detik belum berjalan dan menampilkan Coba lagi / Buka di tab baru bila tetap gagal. Sampul video kini mengajak menonton: poster bergerak pelan, tombol putar berdenyut, kilau, lencana Video animasi, judul, "Tonton sekarang" / "Tonton lagi", tanda Sudah ditonton.
 - Sidebar: tiap bab memakai sampul buku mini (seperti di rak) dengan bilah progres dan cap 済; Simulasi, Post-test, dan Rapor memakai sampul buku seperti di rak; sumber belajar memakai ubin ikon berwarna.
 - Kuis bab, pre-test, dan post-test tidak lagi berkedip saat jawaban dipilih: layar yang sama digambar ulang tanpa animasi masuk (sebelumnya layar memudar dari nol dan bilah progres tumbuh ulang setiap klik), posisi gulir tetap, dan pose Navi dimuat lebih dulu.

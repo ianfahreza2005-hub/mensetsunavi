@@ -1,6 +1,6 @@
 /* Service worker Mensetsu Navi: menyimpan aplikasi agar bisa dipakai tanpa internet.
    Daftar dan VERSION diperbarui oleh tools/build_sw.py setiap kali isi berubah. */
-var VERSION = 'mn-b870716d8c';
+var VERSION = 'mn-9533675b32';
 var PRECACHE = [
  "./",
  "index.html",
@@ -79,7 +79,7 @@ self.addEventListener('install', function (e) {
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k.indexOf('mn-') === 0 && k !== VERSION && k !== VERSION + '-rt'; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k.indexOf('mn-') === 0 && k !== VERSION && k !== VERSION + '-rt' && k !== CACHE_VIDEO; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 
@@ -97,45 +97,52 @@ function jaringanDulu(req, url) {
   });
 }
 
-/* video (assets/video/*.mp4): pemutar meminta potongan (Range → 206) yang tidak bisa disimpan cache.
-   Jadi: putar langsung dari jaringan, unduh salinan utuh sekali di latar belakang; setelah tersimpan, potongan dilayani
-   dari salinan itu sehingga video juga bisa diputar offline. */
-var unduhVideo = {};
+/* video (assets/video/*.mp4). Dulu: setiap putar pertama memicu unduhan salinan penuh 8–10 MB di latar BERSAMAAN dengan pemutaran,
+   setiap potongan dari cache dibaca utuh ke memori (arrayBuffer), dan cache video ikut dihapus setiap versi baru, sehingga
+   pemutaran sering macet di 0:00 sampai halaman dimuat ulang. Sekarang:
+   - video yang belum tersimpan TIDAK dicegat sama sekali: peramban memutarnya langsung dari jaringan (paling andal);
+   - halaman mengirim pesan { simpanVideo } setelah video selesai ditonton; baru saat itu salinan utuh diunduh ke cache
+     tetap 'mn-video-1' (tidak terhapus saat versi aplikasi berganti; naikkan angkanya bila isi video diganti);
+   - video tersimpan dilayani per potongan lewat Blob.slice (tidak membaca seluruh berkas), jadi bisa diputar offline. */
+var CACHE_VIDEO = 'mn-video-1', videoSiap = {};
+caches.open(CACHE_VIDEO).then(function (c) { return c.keys(); }).then(function (ks) { ks.forEach(function (r) { videoSiap[new URL(r.url).pathname] = 1; }); }).catch(function () {});
 function layaniVideo(req, url) {
-  var kunci = url.origin + url.pathname;
-  return caches.open(VERSION + '-rt').then(function (c) {
-    return c.match(kunci).then(function (hit) {
-      if (!hit) {
-        if (!unduhVideo[kunci]) {
-          unduhVideo[kunci] = fetch(kunci).then(function (res) { if (res.ok && res.status === 200) return c.put(kunci, res); })
-            .catch(function () {}).then(function () { delete unduhVideo[kunci]; });
-        }
-        return fetch(req);
-      }
-      var range = req.headers.get('range');
-      if (!range) return hit;
-      return hit.arrayBuffer().then(function (buf) {
-        var m = /bytes=(\d*)-(\d*)/.exec(range) || [], n = buf.byteLength;
-        var awal = m[1] ? +m[1] : 0, akhir = m[2] ? Math.min(+m[2], n - 1) : n - 1;
-        return new Response(buf.slice(awal, akhir + 1), { status: 206, statusText: 'Partial Content', headers: {
-          'Content-Type': hit.headers.get('Content-Type') || 'video/mp4', 'Content-Range': 'bytes ' + awal + '-' + akhir + '/' + n,
-          'Content-Length': String(akhir - awal + 1), 'Accept-Ranges': 'bytes' } });
-      });
+  return caches.open(CACHE_VIDEO).then(function (c) { return c.match(url.origin + url.pathname); }).then(function (hit) {
+    if (!hit) { delete videoSiap[url.pathname]; return fetch(req); }
+    return hit.blob().then(function (blob) {
+      var range = req.headers.get('range'), n = blob.size;
+      if (!range) return new Response(blob, { status: 200, headers: { 'Content-Type': 'video/mp4', 'Content-Length': String(n), 'Accept-Ranges': 'bytes' } });
+      var m = /bytes=(\d*)-(\d*)/.exec(range) || [], awal = m[1] ? +m[1] : 0, akhir = m[2] ? Math.min(+m[2], n - 1) : n - 1;
+      if (awal >= n) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + n } });
+      return new Response(blob.slice(awal, akhir + 1), { status: 206, statusText: 'Partial Content', headers: {
+        'Content-Type': 'video/mp4', 'Content-Range': 'bytes ' + awal + '-' + akhir + '/' + n, 'Content-Length': String(akhir - awal + 1), 'Accept-Ranges': 'bytes' } });
     });
   }).catch(function () { return fetch(req); });
 }
+self.addEventListener('message', function (e) {
+  var d = e.data || {}; if (!d.simpanVideo) return;
+  var url = new URL(d.simpanVideo, self.location.href), kunci = url.origin + url.pathname;
+  if (videoSiap[url.pathname] || !/\/assets\/video\/[^/]+\.mp4$/.test(url.pathname)) return;
+  e.waitUntil(fetch(kunci, { cache: 'no-store' }).then(function (res) {
+    if (!res.ok || res.status !== 200) return;
+    return caches.open(CACHE_VIDEO).then(function (c) { return c.put(kunci, res); }).then(function () { videoSiap[url.pathname] = 1; });
+  }).catch(function () {}));
+});
 
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
-  if (url.origin === location.origin && /\/assets\/video\/[^/]+\.mp4$/.test(url.pathname)) { e.respondWith(layaniVideo(req, url)); return; }
+  if (url.origin === location.origin && /\/assets\/video\/[^/]+\.mp4$/.test(url.pathname)) {
+    if (videoSiap[url.pathname]) e.respondWith(layaniVideo(req, url));   /* belum tersimpan: tidak dicegat, langsung dari jaringan */
+    return;
+  }
   if (url.origin === location.origin && (req.mode === 'navigate' || /\.(html|js|css|webmanifest)$/.test(url.pathname) || /\/$/.test(url.pathname))) {
     e.respondWith(jaringanDulu(req, url));
     return;
   }
   // font Google & rekaman audio: simpan saat pertama dipakai
-  var runtime = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname) || url.pathname.indexOf('/assets/audio/') >= 0 || url.pathname.indexOf('/assets/video/') >= 0;
+  var runtime = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname) || url.pathname.indexOf('/assets/audio/') >= 0 || url.pathname.indexOf('/assets/video/') >= 0;   /* video di sini = poster .jpg */
   e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
     if (hit) return hit;
     return fetch(req).then(function (res) {

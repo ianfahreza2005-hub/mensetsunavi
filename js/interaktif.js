@@ -640,17 +640,66 @@
       judul: 'Saat tetap tidak paham: jujur dengan sopan', kredit: 'Suara: VOICEVOX:雀松朱司', teks: 'Lihat teks lengkap (langkah, hal yang dihindari, saat gugup)' }
   };
   var PUTAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
+  /* video animasi di slide (B2-09, B5-09). Sampul mengajak menonton (poster bergerak pelan, tombol putar berdenyut, kilau lewat);
+     pemutar pulih sendiri: bila 7 dtk setelah ditekan video belum berjalan (atau galat), sumbernya dimuat ulang sekali; bila
+     masih gagal, tampil pesan dengan tombol Coba lagi dan tautan membuka video di tab baru. Selesai ditonton: tanda "Sudah ditonton"
+     dan service worker diminta menyimpan salinan untuk offline. Menonton tidak diwajibkan untuk membuka Lanjut. */
+  var ULANG = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
+  function sudahDitonton(src, set) {
+    try { var d = JSON.parse(localStorage.getItem('mn-video-ditonton') || '{}'); if (set) { d[src] = 1; localStorage.setItem('mn-video-ditonton', JSON.stringify(d)); } return !!d[src]; } catch (e) { return false; }
+  }
   W.video = function (v) {
+    var lihat = sudahDitonton(v.src);
     return {
-      html: '<figure class="vid"><div class="vid-bingkai"><video class="vid-el" controls playsinline preload="metadata" poster="' + v.poster + '" src="' + v.src + '"></video>' +
-        '<button class="vid-main" type="button" aria-label="Putar video"><span class="vid-ikon">' + PUTAR + '</span><span class="vid-label">Video animasi · ' + esc(v.durasi) + '</span></button></div>' +
-        '<figcaption><span>' + esc(v.judul) + '</span><span class="vid-kredit">' + esc(v.kredit) + '</span></figcaption></figure>',
+      html: '<figure class="vid' + (lihat ? ' dilihat' : '') + '"><div class="vid-bingkai">' +
+        '<video class="vid-el" playsinline preload="metadata" poster="' + v.poster + '" src="' + v.src + '"></video>' +
+        '<div class="vid-sampul" aria-hidden="true"><img class="vid-gbr" src="' + v.poster + '" alt=""></div>' +
+        '<button class="vid-main" type="button" aria-label="Putar video: ' + esc(v.judul) + '">' +
+          '<span class="vid-atas"><span class="vid-lencana"><i class="vid-titik"></i>Video animasi</span><span class="vid-dur">' + esc(v.durasi) + '</span></span>' +
+          '<span class="vid-pusat"><i class="vid-cincin"></i><i class="vid-cincin"></i><span class="vid-ikon">' + PUTAR + ULANG + '</span></span>' +
+          '<span class="vid-bawah"><b class="vid-judul">' + esc(v.judul) + '</b>' +
+            '<span class="vid-info"><span class="vid-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Suara Jepang · teks Indonesia</span>' +
+            '<span class="vid-ajak"><span class="a1">Tonton sekarang</span><span class="a2">Tonton lagi</span>' + '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>' +
+        '</button>' +
+        '<div class="vid-muat" aria-live="polite"><span class="vid-spin"></span><span class="vid-muat-t">Memuat video…</span></div>' +
+        '<div class="vid-gagal" role="alert"><b>Video belum bisa diputar.</b><span>Periksa koneksi, lalu coba lagi.</span>' +
+          '<span class="vid-gagal-aksi"><button class="btn vid-coba" type="button">Coba lagi</button><a class="btn ghost" href="' + v.src + '" target="_blank" rel="noopener">Buka di tab baru</a></span></div>' +
+        '</div><figcaption><span class="vid-kredit">' + esc(v.kredit) + '</span><span class="vid-cek">✓ Sudah ditonton</span></figcaption></figure>',
       bind: function (el, done) {
-        var fig = el.querySelector('.vid'), vid = el.querySelector('.vid-el'), main = el.querySelector('.vid-main');
-        main.addEventListener('click', function () { var p = vid.play(); if (p && p.catch) p.catch(function () {}); });
-        vid.addEventListener('play', function () { fig.classList.add('main'); try { window.speechSynthesis.cancel(); } catch (e) { /* tanpa TTS */ } });
-        vid.addEventListener('ended', function () { fig.classList.remove('main'); });
-        done();   // menonton video tidak diwajibkan untuk membuka Lanjut
+        var fig = el.querySelector('.vid'), vid = el.querySelector('.vid-el'), main = el.querySelector('.vid-main'), muatT = el.querySelector('.vid-muat-t');
+        var jaga = 0, coba = 0, jalan = false;
+        function status(s) { fig.classList.remove('muat', 'main', 'gagal', 'selesai'); if (s) fig.classList.add(s); }
+        function hentiJaga() { clearTimeout(jaga); jaga = 0; }
+        function pantau() {
+          hentiJaga();
+          jaga = setTimeout(function () {
+            if (jalan) return;
+            if (coba < 1) { coba++; muatT.textContent = 'Masih memuat… mencoba lagi'; muatUlang(); }
+            else { status('gagal'); try { vid.pause(); } catch (e) { /* abaikan */ } }
+          }, 7000);
+        }
+        function muatUlang() {
+          var t = vid.currentTime || 0;
+          vid.src = v.src + '?r=' + Date.now(); vid.load();
+          if (t) vid.addEventListener('loadedmetadata', function f() { vid.removeEventListener('loadedmetadata', f); try { vid.currentTime = t; } catch (e) { /* abaikan */ } });
+          putar();
+        }
+        function putar() {
+          jalan = false; status('muat'); vid.controls = true; pantau();
+          var p = vid.play();
+          if (p && p.catch) p.catch(function (e) { if (e && e.name === 'AbortError') return; if (coba < 1) { coba++; muatUlang(); } else { hentiJaga(); status('gagal'); } });
+        }
+        main.addEventListener('click', function () { coba = 0; muatT.textContent = 'Memuat video…'; if (fig.classList.contains('selesai')) { try { vid.currentTime = 0; } catch (e) { /* abaikan */ } } putar(); });
+        el.querySelector('.vid-coba').addEventListener('click', function () { coba = 0; muatT.textContent = 'Memuat video…'; muatUlang(); });
+        vid.addEventListener('playing', function () { jalan = true; hentiJaga(); status('main'); try { window.speechSynthesis.cancel(); } catch (e) { /* tanpa TTS */ } });
+        vid.addEventListener('waiting', function () { if (fig.classList.contains('main')) fig.classList.add('tunggu'); });
+        vid.addEventListener('playing', function () { fig.classList.remove('tunggu'); });
+        vid.addEventListener('error', function () { if (!fig.classList.contains('muat') && !fig.classList.contains('main')) return; jalan = false; if (coba < 1) { coba++; muatUlang(); } else { hentiJaga(); status('gagal'); } });
+        vid.addEventListener('ended', function () {
+          hentiJaga(); status('selesai'); fig.classList.add('dilihat'); sudahDitonton(v.src, true);
+          try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ simpanVideo: v.src }); } catch (e) { /* tanpa SW */ }
+        });
+        done();
       }
     };
   };

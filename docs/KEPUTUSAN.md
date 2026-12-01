@@ -84,9 +84,13 @@ halus dan kelopak sakura berguguran.
 - Pembuka 1,5 dtk: aksara bab besar + judul (klik/tombol apa pun melewatinya). Soal di papan ema kayu yang tergantung tali dan
   berayun saat masuk; nomor soal 第一問…第五問; pilihan di kartu fuda A–D (huruf A–D di keyboard). Bilah atas: keluar, judul bab,
   lima penanda soal berbentuk ema (hijau tepat, merah kurang tepat), skor, penanda 連続 (beruntun), tombol efek suara.
-- Menjawab tidak menggambar ulang layar (penyebab kedip): kelas ditambahkan di tempat. Tepat: cap 正解, semburan kelopak dari kartu,
-  lonceng dua nada (Web Audio, tanpa file), Navi melompat dan berkomentar. Kurang tepat: kartu bergetar dan dicap 惜, jawaban tepat
-  ikut dicap, Navi menyemangati. Penjelasan muncul di lembar bawah; papan naik secukupnya agar tidak tertutup.
+- Menjawab tidak menggambar ulang layar (penyebab kedip): kelas ditambahkan di tempat. Navi tidak ditampilkan di kuis (pemilik:
+  mengganggu); benar/salah ditandai efek. Tepat: cap 正解, semburan kelopak dari kartu, hujan kelopak dari atas (lebih deras saat
+  beruntun ≥3), cahaya hangat di kartu, lonceng dua nada (Web Audio, tanpa file). Kurang tepat: coretan tinta merah ✗ di kartu yang
+  dipilih, cap 惜, kilat merah di tepi layar, papan bergetar, nada turun; jawaban tepat ikut dicap. Penjelasan muncul di lembar bawah;
+  papan naik secukupnya agar tidak tertutup.
+- Panel progres (bilah atas): lima ema kayu tergantung di tali merah; ema soal aktif berwarna bab, menyala, dan berayun; ema yang
+  dijawab hijau bercap 正 atau abu bercap ×. Skor 得点 dengan bilah menuju 80 dan lencana 済 yang menyala saat tercapai.
 - Pindah soal: papan terlepas ke kiri, angin menyapu kelopak, papan baru berayun masuk. Hasil: papan 結果 dengan cincin skor,
   stempel 済 dan hujan kelopak bila lulus, materi yang perlu diulang, Ulangi / Lanjut.
 - Soal dengar Bab 5: tombol "Putar pertanyaan" (suara perangkat); transkrip baru tampil setelah menjawab, sesuai naskah

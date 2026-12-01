@@ -6,7 +6,7 @@
      menyapu semua hiasan ke samping (pindah soal).
    - Loop yang sama menggeser lapisan latar mengikuti kursor (paralaks, dihaluskan), jadi tidak ada loop kedua.
    - Berhenti sendiri bila layar kuis sudah tidak tampil atau tab disembunyikan. "Kurangi gerak": tidak dijalankan.
-   API: MN_HIASAN.mulai(lapisan, elParalaks) · berhenti() · ledak(x, y, n) · hembus(arah) */
+   API: MN_HIASAN.mulai(lapisan, elParalaks) · berhenti() · ledak(x, y, n) · hujan(n) · hembus(arah) */
 (function () {
   'use strict';
   var cv = null, g = null, W = 0, H = 0, DPR = 1, raf = 0, lalu = 0, waktu = 0, cek = 0;
@@ -177,6 +177,16 @@
         var a = -Math.PI / 2 + acak(-1.25, 1.25), v = acak(220, 520), wr = pilih(L.warna);
         B.push({ a1: sprite(L.bentuk, wr), a2: sprite(L.bentuk, wr, true), s: acak(9, 17), x: x + acak(-20, 20), y: y + acak(-8, 8),
           vx: Math.cos(a) * v, vy: Math.sin(a) * v, rot: acak(0, 6.28), vr: acak(-6, 6), fl: acak(0, 6.28), vf: acak(5, 10), sw: acak(0, 6.28), t: 0, umur: acak(1.2, 1.8) });
+      }
+    },
+    /* hujan kelopak dari atas layar (jawaban tepat, lulus): lebih banyak dan lebih lama dari hiasan biasa */
+    hujan: function (n) {
+      if (!lapisan || !raf) return;
+      var L = lapisan.filter(function (l) { return l.bentuk !== 'cahaya'; })[0] || lapisan[0];
+      for (var i = 0; i < (n || 40); i++) {
+        var wr = pilih(L.warna);
+        B.push({ a1: sprite(L.bentuk, wr), a2: sprite(L.bentuk, wr, true), s: acak(10, 19), x: acak(-40, W + 40), y: acak(-H * 0.5, -20),
+          vx: acak(-30, 50), vy: acak(40, 140), rot: acak(0, 6.28), vr: acak(-3, 3), fl: acak(0, 6.28), vf: acak(2.5, 6), sw: acak(0, 6.28), t: 0, umur: acak(2.4, 3.4) });
       }
     },
     hembus: function (arah) { gustArah = arah || -1; gust = 260; },

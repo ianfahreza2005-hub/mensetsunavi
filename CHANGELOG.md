@@ -14,6 +14,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 - Pengaturan "Kurangi gerak" (mengikuti setelan perangkat bila tidak diaktifkan).
 
 ### Diubah
+- Kuis bab, pre-test, dan post-test tidak lagi berkedip saat jawaban dipilih: layar yang sama digambar ulang tanpa animasi masuk (sebelumnya layar memudar dari nol dan bilah progres tumbuh ulang setiap klik), posisi gulir tetap, dan pose Navi dimuat lebih dulu.
 - Rak bab 3D: bayangan di belakang buku tidak lagi hilang-muncul (patah-patah) saat kursor digerakkan; setiap buku kini selalu punya bayangan lembut yang bergeser halus mengikuti sudut pandang.
 - Tampilan materi dirapikan: panel Navi di kanan slide dihapus sehingga materi selebar layar, pita progres bab satu baris (pelajaran, jalur slide, persen dipelajari), tombol Dengarkan di samping judul, dan kosakata slide sebagai kartu kecil di bawah materi. Sidebar hanya membuka pelajaran yang sedang dipelajari. Kartu, kartu ungkapan, dan aktivitas pilah tersusun berkolom; slide berbagian (B3-12, B5-08, B6-09) memakai tab; kotak catatan diseragamkan (catatan, hindari, kalimat kunci). Sampul bab kini muat satu layar dengan aksara besar, pengantar, tujuan, dan progres per pelajaran.
 - B4-05 Lima Blok: kartu kini berjudul nama bloknya (sebelumnya angka 1–5). B4-06: daftar cara membaca usia menjadi tombol "Baca usiamu" sesuai naskah. B5-08 Bagian B menjadi latihan dengar: putar pertanyaannya, pilih topiknya, lalu teksnya muncul.

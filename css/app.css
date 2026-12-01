@@ -2086,3 +2086,8 @@ a.jl-t:hover { transform: translateY(-2px); background: var(--cl); color: var(--
 .callout.warn .ct-li li::marker { color: var(--akane); }
 .items { gap: 6px; }
 .items li:not(:has(> .n)) { padding: 9px 14px; }
+
+/* layar yang sama digambar ulang (js/app.js show(), kelas #view.ulang): animasi masuk tidak diputar lagi, jadi tidak berkedip.
+   Umpan balik jawaban (.soal-fb, huruf pilihan, stempel) tetap beranimasi karena memang baru muncul. */
+#view.ulang .screen, #view.ulang .bar i, #view.ulang .ab-prog i, #view.ulang .pl-bar i, #view.ulang .jl-t.now, #view.ulang .score-ring,
+#view.ulang .ck-judul span::before, #view.ulang .rv { animation: none; }

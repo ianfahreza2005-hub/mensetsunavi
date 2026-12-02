@@ -1189,8 +1189,11 @@
 
   /* ------------------------------------------------------------ rak */
   /* GLB-07: Navi di beranda menyarankan bagian berikutnya; kartu bisa ditutup (diingat selama sesi untuk saran yang sama) */
+  /* kartu saran baru muncul setelah layar muat rak selesai, supaya tidak menutupi Navi yang sedang terbang di layar muat */
+  var rakSiap = false, saranTunda = false;
   function tampilSaran() {
     if (!window.MN_NAVI) return;
+    if (!rakSiap) { saranTunda = true; saranEl.hidden = true; return; }
     var sr = MN_NAVI.saran(), kunci = 'mn-saran-tutup', tutup = ''; try { tutup = sessionStorage.getItem(kunci) || ''; } catch (e) { /* diblokir */ }
     if (tutup === sr.t) { saranEl.hidden = true; return; }
     saranEl.innerHTML = '<img src="' + navi(sr.pose) + '" alt="Navi"><div class="sr-isi"><p>' + esc(sr.t) + '</p><div class="sr-aksi"><a class="btn" href="' + sr.href + '">' + esc(sr.label) + '</a>' +
@@ -1206,6 +1209,7 @@
     rakEl.hidden = false;
     if (window.MN_RAK) window.MN_RAK.show();
     tampilSaran();
+    if (!rakSiap) setTimeout(function () { window.MN_APP.rakSiap(); }, 9000);   /* cadangan bila rak gagal memberi kabar */
     if (!ST.ok() && !window.__tanpaSimpan) { window.__tanpaSimpan = true; toast('Peramban menolak penyimpanan. Progresmu hanya bertahan sampai halaman ditutup.'); }
   }
   window.MN_APP = {
@@ -1222,6 +1226,7 @@
     awanBuku: awanBuku,
     tibaBuku: tibaBuku,
     gerakKurang: gerakKurang,
+    rakSiap: function () { if (rakSiap) return; rakSiap = true; if (saranTunda && !rakEl.hidden) { saranTunda = false; tampilSaran(); } },
     menu: openMenu
   };
 

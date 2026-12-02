@@ -31,6 +31,7 @@ Keputusan desain yang sudah dikunci ada di **`docs/KEPUTUSAN.md`**. Baca itu seb
 | `sumber/video/` | Proyek Remotion untuk video animasi (`b2-09/`, `b5-09/`); hasil ekspor ke `assets/video/`. README tiap folder berisi cara membuat ulang |
 | `sumber/desain-canvas/` | Berkas canvas interface v2 (`*.dc.html`, `canvas.json`) + `_generator.py` |
 | `sumber/logo/` | Logo: gambar asli, `buat_logo.py` (SVG ke `assets/logo/` + favicon), `ikon.js` (ikon PWA + PNG dokumen). Lihat README-nya |
+| `sumber/maskot/` | `buat_kepala.py`: kepala Navi bertepi stiker untuk layar muat rak (`assets/navi/kepala_*.webp`) |
 | `docs/` | `KEPUTUSAN.md`, `ARSITEKTUR.md`, `ROADMAP.md`, `ASET.md` |
 
 ## Perintah

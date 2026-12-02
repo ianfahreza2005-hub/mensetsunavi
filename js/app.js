@@ -457,12 +457,13 @@
       testAns[kind] = [];
       var intro = isPre ? D.slides['PRE-00'] : D.slides['POST-00'];
       /* petunjuk tes (dirombak 3 Des): panggung pembuka yang mengajak (judul besar + kalimat hook + tombol Mulai + posisi di
-         perjalanan belajar), lalu "Yang diukur" ringkas, cara mengerjakan dalam tiga kartu, dan Navi dalam kotak dialog. */
+         perjalanan belajar), lalu "Yang diukur" ringkas, cara mengerjakan dalam tiga kartu, dan Navi dalam kotak dialog
+         (teks + tombol Mulai sebaris; tanpa tombol Dengarkan karena teksnya sudah tertulis). */
       var pil = function (ikon, t) { return '<span class="tp-pil">' + ic(ikon) + t + '</span>'; };
       var jalan = [['Pre-test', 'cek kemampuan awalmu'], ['Belajar Bab 1–6', 'kumpulkan enam stempel 済'], ['Simulasi Mensetsu', '13 momen wawancara'], ['Post-test & Rapor', 'lihat seberapa jauh kamu berkembang']];
       var kini = isPre ? 0 : 3;
       var langkah = [
-        ['klik', 'Pilih satu jawaban', 'Klik pilihan, atau tekan <span class="kbd">A</span>–<span class="kbd">D</span>.'],
+        ['klik', 'Pilih satu jawaban', 'Klik pilihan, atau tekan <span class="tp-utuh"><span class="kbd">A</span>–<span class="kbd">D</span>.</span>'],
         ['ulang', 'Boleh ganti jawaban', 'Klik nomor soal di bawah untuk kembali.'],
         isPre ? ['peta', 'Dapat peta belajar', 'Bab yang perlu dipelajari dulu tampil di akhir.'] : ['trophy', 'Lihat hasilnya', 'Nilai dan pembahasan tampil di akhir.']];
       return show('<div class="screen wide tes-petunjuk" style="--c:' + (isPre ? 'var(--ai)' : '#7E3420') + ';--cl:' + (isPre ? 'var(--priL)' : '#F4E7E2') + '">' + topbar(base, 'Petunjuk', 0) + '<div class="body">' +
@@ -482,8 +483,7 @@
             return '<li style="--i:' + k + '"><span class="tp-no" aria-hidden="true">' + (k + 1) + '</span><span class="tp-ik">' + ic(l[0]) + '</span><b>' + l[1] + '</b><span class="tp-ket">' + l[2] + '</span></li>';
           }).join('') + '</ol></section>' +
           '<div class="tp-dialog"><img class="tp-navi" src="' + navi('exp_senang') + '" alt="Navi"><div class="tp-kotak"><span class="tp-nama">Navi<span class="jp">ナビ</span></span>' +
-            '<p>' + esc(intro.narasi) + '</p><div class="tp-dlg-aksi"><button class="btn soft tp-dengar" data-speak="' + esc(intro.code) + '">' + ic('speaker') + 'Dengarkan</button>' +
-            '<a class="btn tp-mulai" href="' + root + '1">Mulai ' + esc(base) + ic('next') + '</a></div></div></div>' +
+            '<p>' + esc(intro.narasi) + '</p><a class="btn tp-mulai" href="' + root + '1">Mulai ' + esc(base) + ic('next') + '</a></div></div>' +
         '</div></div></div></div>');
     }
     if (i > N) {

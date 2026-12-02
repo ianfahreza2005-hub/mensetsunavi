@@ -84,8 +84,12 @@ Catatan keputusan yang sudah dikunci. Semua dokumen T1/T2 harus mengikuti ini.
   ubin ikon berwarna untuk sumber belajar.
 - Sidebar bisa ditutup (rel 76 px: sampul & ikon, judul lewat title) lewat tombol bulat di tepi sidebar atau tombol [; disimpan di
   localStorage `mn-sisi`, kelas `html.side-tutup`; perpindahan memakai View Transitions.
-- Petunjuk pre/post-test: kartu ringkas penuh di atas (judul, penjelasan naskah, tiga angka: jumlah soal, menit, bobot nilai),
-  di bawahnya "Yang diukur" | "Cara mengerjakan" + Navi + Mulai. Bilah bawah dihapus di layar ini (tombol Mulai di halaman).
+- Petunjuk pre/post-test (dirombak 3 Des atas permintaan pemilik repo): panggung pembuka yang mengajak, dengan chip "Langkah 1"
+  (post-test: "Langkah terakhir"), judul besar berstabilo kuning, kalimat hook ("Seberapa siap kamu menghadapi mensetsu?" /
+  "Saatnya menunjukkan hasil belajarmu!"), tombol Mulai putih berdenyut, chip info (jumlah soal, menit, pengaruh ke nilai), dan
+  "Perjalanan belajarmu" empat langkah dengan penanda "Kamu di sini". Di bawahnya "Yang diukur" dua kolom, cara mengerjakan dalam
+  tiga kartu ikon, dan Navi dalam kotak dialog bergaya visual novel (papan nama Navi ナビ, Dengarkan, tombol Mulai kedua).
+  Muat satu layar di 1276×675 (sidebar terbuka maupun tertutup). Teks naskah PRE-00/POST-00 diganti kalimat hook; faktanya sama.
 
 ## Layar muat rak (2 Des, revisi atas contoh video pemilik)
 - Meniru layar muat kartun: tokoh terbang di atas bilah progres dan ikut maju bersama isinya. Tokohnya kepala Navi saja

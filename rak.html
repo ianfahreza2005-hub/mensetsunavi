@@ -234,51 +234,97 @@
   .ov-note{font-size:12.5px;color:var(--ink-soft)}
   .ov-pad{height:32px;flex:none}
 
-  /* ---------- loader / fallback ---------- */
-  .loader{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
-    background:var(--bg);transition:opacity .6s linear;pointer-events:none}
+  /* ---------- layar muat (revisi 2 Des): kepala Navi terbang menyusuri bilah progres ----------
+     Seperti layar muat kartun: tokoh melayang di atas ujung bilah dan ikut maju bersama isinya, garis angin dan kelopak
+     sakura tertinggal di belakang, awan dan kelopak di latar bergerak ke kiri (kesan terbang ke kanan), titik "memuat"
+     berdenyut. Saat selesai Navi berganti wajah senang, kelopak memercik, lalu ia melesat keluar dan layar memudar.
+     Hanya transform/opacity, jadi tetap 60 fps walau utas utama sibuk membangun buku. Progres berjalan lewat transisi CSS
+     yang panjang (merayap) saat menunggu huruf/latar, sehingga tidak pernah diam lalu meloncat. */
+  .loader{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#BCE0F6 0%,#D3EAF8 52%,#EAF4FB 100%);transition:opacity .55s ease .14s}
   .loader.gone{opacity:0}
-  /* layar muat (2 Des): emblem melayang + dua cincin orbit + gelombang cahaya, kelopak sakura berguguran, pola ombak bergeser,
-     bilah progres berkilau + persen + kalimat status. Hanya transform/opacity: tetap halus walau utas utama sibuk membangun buku. */
-  .loader{overflow:hidden;background:radial-gradient(60% 55% at 50% 46%,#FFF4E2 0%,#F6E3C4 55%,#EBCFA6 100%)}
-  .ld-pola{position:absolute;inset:-60px;opacity:.16;pointer-events:none;
-    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20'%3E%3Cg fill='none' stroke='%230E2A47' stroke-width='1'%3E%3Cpath d='M0 20a20 20 0 0 1 40 0M6 20a14 14 0 0 1 28 0M12 20a8 8 0 0 1 16 0M-20 10a20 20 0 0 1 40 0M-14 10a14 14 0 0 1 28 0M20 10a20 20 0 0 1 40 0M26 10a14 14 0 0 1 28 0'/%3E%3C/g%3E%3C/svg%3E") 0 0/60px 30px;
-    -webkit-mask-image:radial-gradient(closest-side,transparent 35%,#000 100%);mask-image:radial-gradient(closest-side,transparent 35%,#000 100%);animation:ldPola 18s linear infinite}
-  @keyframes ldPola{to{transform:translate3d(60px,30px,0)}}
-  .ld-pusat{position:relative;width:220px;height:220px;display:grid;place-items:center}
-  .ld-orbit{position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(14,42,71,.22);animation:ldPutar 14s linear infinite}
-  .ld-orbit.b{inset:22px;border:1.5px solid rgba(179,40,47,.18);animation-duration:9s;animation-direction:reverse}
-  .ld-orbit i{position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:12px 0 12px 0;background:linear-gradient(135deg,#FFD3DE,#F49AB4);box-shadow:0 2px 6px rgba(179,40,47,.25)}
-  .ld-orbit.b i{top:auto;bottom:-5px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#0E2A47;box-shadow:0 0 0 3px rgba(14,42,71,.12)}
-  @keyframes ldPutar{to{transform:rotate(360deg)}}
-  .ld-gel{position:absolute;inset:48px;border-radius:50%;border:2px solid rgba(14,42,71,.35);animation:ldGel 2.6s cubic-bezier(.2,.6,.3,1) infinite;opacity:0}
-  .ld-gel+.ld-gel{animation-delay:1.3s}
-  @keyframes ldGel{0%{transform:scale(.9);opacity:.55}100%{transform:scale(1.9);opacity:0}}
-  .ld-logo{position:relative;width:auto;height:112px;filter:drop-shadow(0 14px 18px rgba(14,42,71,.28));animation:ldApung 3.2s ease-in-out infinite;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .5s}
-  @keyframes ldApung{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
-  .ld-kilau{position:absolute;width:112px;height:112px;border-radius:50%;overflow:hidden;pointer-events:none;animation:ldApung 3.2s ease-in-out infinite}
-  .ld-kilau::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:ldKilau 2.8s ease-in-out .6s infinite}
-  @keyframes ldKilau{0%,55%{transform:translateX(0) skewX(-18deg)}100%{transform:translateX(420%) skewX(-18deg)}}
-  .ld-bawah{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px}
-  .ld-judul{font:800 15px/1 var(--sans);letter-spacing:.32em;color:var(--ink);text-indent:.32em}
-  .ld-judul span{font-family:"Noto Sans JP",var(--sans);font-weight:700;letter-spacing:.2em;color:#B3282F;margin-left:4px}
-  .ld-baris{display:flex;align-items:center;gap:10px}
-  .bar{width:180px;height:6px;border-radius:999px;background:rgba(14,42,71,.12);position:relative;overflow:hidden}
-  .bar i{position:absolute;inset:0;border-radius:inherit;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#0E2A47,#0F4C81 60%,#B3282F);
-    transition:transform .45s cubic-bezier(.2,.8,.2,1)}
-  .bar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);transform:translateX(-100%);animation:ldBar 1.4s ease-in-out infinite}
-  @keyframes ldBar{to{transform:translateX(100%)}}
-  .ld-pct{min-width:38px;font:800 13px/1 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
-  .ld-status{height:18px;font:600 13px/18px var(--sans);color:rgba(22,33,62,.7)}
-  .ld-status span{display:inline-block;animation:ldTeks .45s ease both}
-  @keyframes ldTeks{from{opacity:0;transform:translateY(6px)}}
-  .ld-kelopak{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-  .ld-kelopak b{position:absolute;top:-24px;left:var(--x);animation:ldJatuh var(--d) linear var(--t) infinite}
-  .ld-kelopak b i{display:block;width:var(--s);height:var(--s);border-radius:12px 0 12px 0;background:linear-gradient(135deg,#FFE4EB,#F6A9BF);opacity:.9;animation:ldGoyang calc(var(--d) / 3) ease-in-out infinite alternate}
-  @keyframes ldJatuh{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--dx),110vh,0)}}
-  @keyframes ldGoyang{from{transform:translateX(-14px) rotate(-30deg) scaleX(1)}to{transform:translateX(14px) rotate(200deg) scaleX(.5)}}
-  .loader.gone .ld-logo{transform:scale(1.25);opacity:0}
-  @media (prefers-reduced-motion:reduce){.ld-pola,.ld-orbit,.ld-gel,.ld-logo,.ld-kilau,.ld-kilau::after,.bar::after,.ld-kelopak{animation:none!important}.ld-kelopak{display:none}}
+  .ld-awan{position:absolute;left:0;top:var(--y);width:var(--w);height:calc(var(--w) / 2);opacity:var(--o);
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cpath fill='%23fff' d='M38 92a26 26 0 0 1-3-51.8A34 34 0 0 1 98 26a30 30 0 0 1 52 10a28 28 0 0 1 14 56z'/%3E%3C/svg%3E") center/contain no-repeat;
+    animation:ldAwan var(--d) linear var(--t) infinite;will-change:transform}
+  @keyframes ldAwan{from{transform:translate3d(105vw,0,0)}to{transform:translate3d(calc(-1 * var(--w) - 10px),0,0)}}
+  .ld-angin-latar{position:absolute;inset:0;pointer-events:none}
+  .ld-angin-latar b{position:absolute;left:0;top:var(--y);animation:ldTiup var(--d) linear var(--t) infinite;will-change:transform}
+  .ld-angin-latar b i{display:block;width:var(--s);height:var(--s);border-radius:14px 0 14px 0;background:linear-gradient(135deg,#FFE6EC,#F49AB4);
+    animation:ldPutarK calc(var(--d) / 4) ease-in-out infinite alternate}
+  @keyframes ldTiup{from{transform:translate3d(104vw,0,0)}to{transform:translate3d(-30px,var(--dy),0)}}
+  @keyframes ldPutarK{from{transform:translateY(-12px) rotate(-20deg) scaleX(1)}to{transform:translateY(12px) rotate(200deg) scaleX(.7)}}
+
+  .ld-panggung{position:relative;display:flex;flex-direction:column;align-items:center}
+  .ld-jalur{position:relative;width:min(520px,64vw);padding-top:124px}
+  .ld-naik{position:absolute;left:0;top:0;width:100%;height:124px;transform:translateX(0%);
+    transition:transform .6s cubic-bezier(.22,.8,.3,1);will-change:transform}
+  .ld-tokoh{position:absolute;left:-54px;bottom:6px;width:108px;height:108px;
+    animation:ldMasukT .75s cubic-bezier(.34,1.56,.64,1) .12s backwards;
+    transition:transform .55s cubic-bezier(.55,0,.8,.2),opacity .35s ease .2s}
+  @keyframes ldMasukT{from{transform:translate(-36px,22px) scale(.3) rotate(-28deg);opacity:0}}
+  .ld-pop{position:absolute;inset:0}
+  .ld-kepala{position:absolute;inset:0;transform-origin:50% 85%;animation:ldBob 1.05s ease-in-out infinite alternate}
+  @keyframes ldBob{from{transform:translateY(1px) rotate(-8deg) scale(1.01,.99)}to{transform:translateY(-8px) rotate(-3deg) scale(.99,1.01)}}
+  .ld-kepala img{position:absolute;left:50%;bottom:0;height:104px;width:auto;transform:translateX(-50%);transition:opacity .2s ease;
+    filter:drop-shadow(0 6px 8px rgba(14,42,71,.18))}
+  .ld-kepala .k2{opacity:0}
+  .loader.siap .ld-kepala .k1{opacity:0}
+  .loader.siap .ld-kepala .k2{opacity:1}
+  .loader.siap .ld-pop{animation:ldPop .5s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes ldPop{0%{transform:scale(1)}35%{transform:scale(1.18) rotate(4deg)}100%{transform:scale(1)}}
+  .ld-bayang{position:absolute;left:50%;bottom:-14px;width:62px;height:10px;margin-left:-31px;border-radius:50%;
+    background:radial-gradient(closest-side,rgba(14,42,71,.28),rgba(14,42,71,0));animation:ldBayang 1.05s ease-in-out infinite alternate}
+  @keyframes ldBayang{from{transform:scaleX(1);opacity:1}to{transform:scaleX(.72);opacity:.55}}
+  .ld-garis-angin{position:absolute;right:96px;top:40px;width:56px;height:46px}
+  .ld-garis-angin i{position:absolute;right:0;height:3.5px;border-radius:4px;background:rgba(15,76,129,.62);transform-origin:right center;
+    animation:ldAngin .9s cubic-bezier(.3,.6,.4,1) infinite;opacity:0}
+  .ld-garis-angin i:nth-child(1){top:4px;width:52px}
+  .ld-garis-angin i:nth-child(2){top:20px;width:34px;animation-delay:.3s}
+  .ld-garis-angin i:nth-child(3){top:36px;width:44px;animation-delay:.6s}
+  @keyframes ldAngin{0%{transform:translateX(14px) scaleX(.15);opacity:0}25%{opacity:1}100%{transform:translateX(-30px) scaleX(1);opacity:0}}
+  .ld-jejak{position:absolute;left:16px;top:56px}
+  .ld-jejak b{position:absolute;left:0;top:0;width:11px;height:11px;border-radius:11px 0 11px 0;background:linear-gradient(135deg,#FFE0E8,#F28FAD);
+    animation:ldJejak 1.5s linear infinite;opacity:0}
+  .ld-jejak b:nth-child(2){--jy:-28px;animation-delay:.38s;width:8px;height:8px}
+  .ld-jejak b:nth-child(3){--jy:18px;animation-delay:.75s}
+  .ld-jejak b:nth-child(4){--jy:-6px;animation-delay:1.12s;width:7px;height:7px}
+  @keyframes ldJejak{0%{transform:translate(0,0) rotate(0);opacity:0}12%{opacity:1}100%{transform:translate(-104px,var(--jy,12px)) rotate(300deg);opacity:0}}
+  .ld-ledak{position:absolute;left:50%;top:46%}
+  .ld-ledak b{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:12px 0 12px 0;background:linear-gradient(135deg,#FFE0E8,#EE7FA1);opacity:0}
+  .loader.siap .ld-ledak b{animation:ldLedak .7s cubic-bezier(.2,.7,.3,1) .05s}
+  @keyframes ldLedak{0%{transform:rotate(var(--a)) translateX(20px) scale(.4);opacity:1}100%{transform:rotate(var(--a)) translateX(78px) scale(1) rotate(160deg);opacity:0}}
+
+  .bar{position:relative;height:24px;border-radius:999px;border:3px solid #0F4C81;background:#fff;overflow:hidden;
+    box-shadow:0 8px 18px -10px rgba(15,76,129,.55);animation:ldMuncul .55s cubic-bezier(.2,.8,.2,1) backwards;
+    transition:opacity .3s ease,transform .3s ease}
+  @keyframes ldMuncul{from{opacity:0;transform:translateY(10px) scaleX(.9)}}
+  .ld-isi{position:absolute;inset:0;border-radius:999px;overflow:hidden;transform:translateX(-100%);
+    transition:transform .6s cubic-bezier(.22,.8,.3,1);will-change:transform}
+  .ld-geser{position:absolute;inset:0;transform:translateX(100%);transition:transform .6s cubic-bezier(.22,.8,.3,1);will-change:transform}
+  .ld-geser i{position:absolute;top:0;bottom:0;left:-57px;right:0;
+    background:repeating-linear-gradient(-45deg,#0F4C81 0 10px,#2E72B3 10px 20px);animation:ldGaris .75s linear infinite}
+  .ld-isi::after{content:"";position:absolute;left:0;right:0;top:2px;height:5px;margin:0 8px;border-radius:5px;background:rgba(255,255,255,.28)}
+  @keyframes ldGaris{to{transform:translateX(28.284px)}}
+  .ld-status{display:flex;align-items:baseline;justify-content:center;gap:1px;height:22px;margin-top:20px;
+    font:700 16px/22px var(--sans);color:#0F4C81;animation:ldMuncul .55s cubic-bezier(.2,.8,.2,1) .18s backwards;transition:opacity .3s ease}
+  .ld-status span{display:inline-block;animation:ldTeks .4s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes ldTeks{from{opacity:0;transform:translateY(7px)}}
+  .ld-titik{display:inline-flex;gap:3px;margin-left:3px;transition:opacity .2s}
+  .ld-titik i{width:4px;height:4px;border-radius:50%;background:currentColor;animation:ldTitik 1.2s ease-in-out infinite;opacity:.35}
+  .ld-titik i:nth-child(2){animation-delay:.16s}
+  .ld-titik i:nth-child(3){animation-delay:.32s}
+  @keyframes ldTitik{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-5px);opacity:1}}
+  .loader.siap .ld-titik{opacity:0}
+  .ld-merek{position:absolute;bottom:26px;left:0;right:0;text-align:center;font:800 12px/1 var(--sans);letter-spacing:.32em;text-indent:.32em;color:rgba(15,76,129,.5)}
+  .ld-merek span{font-family:"Noto Sans JP",var(--sans);font-weight:700;letter-spacing:.18em;color:rgba(179,40,47,.62);margin-left:6px}
+  /* keluar: Navi melesat ke kanan atas, bilah dan tulisan tenggelam, lalu layar memudar */
+  .loader.gone .ld-tokoh{transform:translate(240px,-96px) rotate(16deg) scale(.62);opacity:0}
+  .loader.gone .bar,.loader.gone .ld-status{opacity:0;transform:translateY(6px)}
+  @media (prefers-reduced-motion:reduce){
+    .ld-awan,.ld-angin-latar,.ld-garis-angin,.ld-jejak,.ld-ledak{display:none}
+    .ld-kepala,.ld-bayang,.ld-geser i,.ld-titik i,.ld-tokoh,.bar,.ld-status,.loader.siap .ld-pop{animation:none!important}
+    .ld-naik,.ld-isi,.ld-geser{transition-duration:.2s!important}
+    .loader.gone .ld-tokoh{transform:none}}
   .nogl{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:24px;background:var(--bg);text-align:center;font-size:16px;line-height:1.6}
 </style>
 </head>
@@ -332,13 +378,20 @@
 
 
 <div class="nogl" id="nogl"><div style="max-width:420px;width:100%"><b>Perangkat ini belum mendukung tampilan 3D.</b><br>Pilih bab dari daftar:<div id="nogl-list" style="display:flex;flex-direction:column;gap:8px;margin-top:14px"></div></div></div>
-<div class="loader" id="loader" role="status" aria-label="Memuat rak bab"><div class="ld-pola"></div>
-  <div class="ld-kelopak" aria-hidden="true"><b style="--x:8%;--d:9s;--t:-1s;--dx:60px;--s:12px"><i></i></b><b style="--x:22%;--d:11s;--t:-6s;--dx:-40px;--s:9px"><i></i></b><b style="--x:37%;--d:8.5s;--t:-3s;--dx:80px;--s:13px"><i></i></b><b style="--x:55%;--d:10s;--t:-8s;--dx:50px;--s:10px"><i></i></b><b style="--x:68%;--d:9.5s;--t:-2s;--dx:-60px;--s:12px"><i></i></b><b style="--x:81%;--d:12s;--t:-5s;--dx:40px;--s:8px"><i></i></b><b style="--x:93%;--d:8s;--t:-4s;--dx:-30px;--s:11px"><i></i></b><b style="--x:46%;--d:13s;--t:-10s;--dx:-70px;--s:7px"><i></i></b></div>
-  <div class="ld-pusat"><span class="ld-orbit"><i></i></span><span class="ld-orbit b"><i></i></span><span class="ld-gel"></span><span class="ld-gel"></span>
-    <img class="ld-logo" src="assets/logo/logo-emblem-navy.svg" width="587" height="631" alt=""><span class="ld-kilau"></span></div>
-  <div class="ld-bawah"><div class="ld-judul">MENSETSU NAVI<span>面接ナビ</span></div>
-    <div class="ld-baris"><div class="bar"><i id="barfill"></i></div><span class="ld-pct" id="ldpct">0%</span></div>
-    <div class="ld-status" id="ldstatus"><span>Menyiapkan ruanganmu…</span></div></div></div>
+<div class="loader" id="loader" aria-hidden="false"><i class="ld-awan" style="--y:10%;--w:230px;--o:.9;--d:46s;--t:-8s"></i><i class="ld-awan" style="--y:22%;--w:150px;--o:.75;--d:34s;--t:-21s"></i><i class="ld-awan" style="--y:64%;--w:260px;--o:.85;--d:52s;--t:-30s"></i><i class="ld-awan" style="--y:74%;--w:130px;--o:.7;--d:30s;--t:-4s"></i><i class="ld-awan" style="--y:38%;--w:110px;--o:.55;--d:40s;--t:-15s"></i>
+  <div class="ld-angin-latar" aria-hidden="true"><b style="--y:18%;--d:11s;--t:-2s;--s:13px;--dy:70px"><i></i></b><b style="--y:31%;--d:9s;--t:-6s;--s:11px;--dy:-50px"><i></i></b><b style="--y:57%;--d:12s;--t:-9s;--s:15px;--dy:40px"><i></i></b><b style="--y:70%;--d:10s;--t:-1s;--s:12px;--dy:-60px"><i></i></b><b style="--y:84%;--d:13s;--t:-5s;--s:10px;--dy:30px"><i></i></b><b style="--y:46%;--d:8.5s;--t:-3.5s;--s:13px;--dy:-30px"><i></i></b></div>
+  <div class="ld-panggung">
+    <div class="ld-jalur" id="ldjalur" role="progressbar" aria-label="Memuat rak bab" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="ld-naik" id="ldnaik" aria-hidden="true"><div class="ld-tokoh">
+        <span class="ld-garis-angin"><i></i><i></i><i></i></span><span class="ld-jejak"><b></b><b></b><b></b><b></b></span>
+        <span class="ld-bayang"></span><span class="ld-ledak"><b style="--a:-150deg"></b><b style="--a:-100deg"></b><b style="--a:-40deg"></b><b style="--a:20deg"></b><b style="--a:80deg"></b><b style="--a:140deg"></b><b style="--a:200deg"></b></span>
+        <span class="ld-pop"><span class="ld-kepala"><img class="k1" src="assets/navi/kepala_yakin.webp" width="211" height="200" alt=""><img class="k2" src="assets/navi/kepala_senang.webp" width="214" height="200" alt=""></span></span>
+      </div></div>
+      <div class="bar"><span class="ld-isi" id="ldisi"><span class="ld-geser" id="ldgeser"><i></i></span></span></div>
+    </div>
+    <div class="ld-status" role="status"><span id="ldteks">Menyiapkan ruanganmu</span><em class="ld-titik" aria-hidden="true"><i></i><i></i><i></i></em></div>
+  </div>
+  <div class="ld-merek" aria-hidden="true">MENSETSU NAVI<span>面接ナビ</span></div></div>
 
 
 <script type="importmap">
@@ -645,6 +698,7 @@ const canvas   = document.getElementById('gl');
     document.getElementById('nogl').style.display='grid';
     document.getElementById('nogl-list').innerHTML=BOOKS.map(b=>`<button style="min-height:48px;border-radius:14px;border:0;background:${b.col};color:#fff;font:700 15px var(--sans);cursor:pointer" onclick="window.parent.MN_APP&&window.parent.MN_APP.open(${b.no})">${b.label} · ${b.title}${b.status==='locked'?' (terkunci)':''}</button>`).join('');
     document.getElementById('loader').classList.add('gone');
+    try{ if(window.parent.MN_APP&&window.parent.MN_APP.rakSiap) window.parent.MN_APP.rakSiap(); }catch(err){}
     throw new Error('WebGL tidak tersedia'); } }
 const renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE?1.5:2));
@@ -1902,34 +1956,45 @@ function tick(now){
 }
 
 /* ---- boot ---- */
-const loader=document.getElementById('loader'), barfill=document.getElementById('barfill');
-const ldPct=document.getElementById('ldpct'), ldStatus=document.getElementById('ldstatus');
-const STATUS=[[0,'Menyiapkan ruanganmu…'],[0.15,'Menata buku di rak…'],[0.6,'Menempel stempel 済…'],[0.97,'Siap! いらっしゃいませ']];
-let statusKini='';
-const setProgress=p=>{ barfill.style.transform=`scaleX(${p})`; ldPct.textContent=Math.round(p*100)+'%';
+const loader=document.getElementById('loader'), ldJalur=document.getElementById('ldjalur');
+const ldNaik=document.getElementById('ldnaik'), ldIsi=document.getElementById('ldisi'), ldGeser=document.getElementById('ldgeser');
+const STATUS=[[0,'Menyiapkan ruanganmu'],[0.2,'Menata buku di rak'],[0.62,'Menempel stempel 済'],[1,'Siap! いらっしゃいませ']];
+let statusKini='', pMuat=0;
+/* p 0–1; ms = lama perjalanan ke p. Saat menunggu (huruf, gambar latar) dipakai ms panjang supaya Navi terus merayap maju. */
+const setProgress=(p,ms)=>{ p=Math.min(1,Math.max(pMuat,p)); pMuat=p;
+  const d=(REDUCED?200:(ms||600))+'ms';
+  ldNaik.style.transitionDuration=ldIsi.style.transitionDuration=ldGeser.style.transitionDuration=d;
+  ldNaik.style.transform=`translateX(${(p*100).toFixed(2)}%)`;
+  ldIsi.style.transform=`translateX(${((p-1)*100).toFixed(2)}%)`;
+  ldGeser.style.transform=`translateX(${((1-p)*100).toFixed(2)}%)`;
+  ldJalur.setAttribute('aria-valuenow',Math.round(p*100));
   const t=STATUS.filter(x=>p>=x[0]).pop()[1];
-  if(t!==statusKini){ statusKini=t; ldStatus.innerHTML='<span>'+t+'</span>'; } };
-setProgress(0.06);
+  if(t!==statusKini){ statusKini=t; const el=document.getElementById('ldteks'), n=el.cloneNode(); n.textContent=t; el.replaceWith(n); } };
+setProgress(0.18,2600);
 const frame=()=>new Promise(r=>{let done=false;const go=()=>{if(!done){done=true;r();}};
   requestAnimationFrame(go);setTimeout(go,34);});
 
 (async function boot(){
   try{ await Promise.race([Promise.all(['800 40px "Plus Jakarta Sans"','700 40px "Plus Jakarta Sans"','600 40px "Plus Jakarta Sans"','500 40px "Plus Jakarta Sans"','800 40px "Shippori Mincho"','700 40px "Noto Sans JP"'].map(f=>document.fonts.load(f,'面接報連相入室自己紹介質疑応答退室模擬修了済Ab'))),new Promise(r=>setTimeout(r,3500))]); }catch(e){}
-  setProgress(0.10);
-  setProgress(0.16);
+  setProgress(0.22,380);
   if(!document.hidden) await frame();
   for(let i=0;i<BOOKS.length;i++){
     books.push(buildBook(BOOKS[i],i));
-    setProgress(0.16+0.80*(i+1)/BOOKS.length);
+    setProgress(0.22+0.58*(i+1)/BOOKS.length,480);
     if(!document.hidden) await frame();
   }
   applyMode();
+  setProgress(0.95,1800);
   await Promise.race([muatLatar,new Promise(r=>setTimeout(r,4000))]);
   resize(); buatLembar();
-  setProgress(1);
+  setProgress(1,360);
+  loader.classList.add('siap');                     // Navi berganti wajah senang + kelopak memercik
   LOOP=true; requestAnimationFrame(tick);
   await frame(); await frame();
+  if(!document.hidden&&!REDUCED) await new Promise(r=>setTimeout(r,380));   // biarkan Navi sampai ujung dan tersenyum dulu
   loader.classList.add('gone');
+  setTimeout(()=>{ loader.style.display='none'; },1100);   // animasi tak terbatas di layar muat ikut berhenti
+  setTimeout(()=>{ try{ if(APP&&APP.rakSiap) APP.rakSiap(); }catch(err){} },420);   // kartu saran beranda boleh muncul
   canvas.classList.add('on');
   revealChrome();
   document.querySelector('footer').classList.add('on');

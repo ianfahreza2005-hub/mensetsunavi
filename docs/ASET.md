@@ -6,6 +6,7 @@
 - `assets/navi/*.webp`: versi ringan untuk web (tinggi 480 px), dipakai aplikasi.
 
 Awalan nama: `exp_` ekspresi, `pose_` pose seluruh badan, `act_` aktivitas. Bila menambah pose baru, simpan PNG di `assets/mascot/` lalu buat WebP-nya (tinggi 480 px) di `assets/navi/` dengan nama yang sama.
+- `assets/navi/kepala_yakin.webp`, `kepala_senang.webp`: kepala Navi saja (tinggi 200 px, tepi stiker putih) untuk layar muat rak, dipotong dari `exp_percaya_diri` dan `exp_senang` mengikuti garis dagu. Buat ulang: `python3 sumber/maskot/buat_kepala.py` (butuh Pillow, numpy, scipy).
 
 ## Latar lokasi — `assets/bg/`
 

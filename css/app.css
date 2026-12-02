@@ -579,6 +579,10 @@ b, strong { font-weight: 800; }
 #navi-saran .sr-x { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; border: 0; background: none; border-radius: 12px; color: var(--ink2); }
 #navi-saran .sr-x svg { width: 18px; height: 18px; }
  #navi-saran { top: auto; bottom: 92px; left: 50%; right: auto; transform: translateX(-50%); width: 560px; } 
+/* muncul setelah layar muat rak selesai: naik pelan + memudar masuk (properti translate, tidak bentrok dengan transform di atas) */
+#navi-saran:not([hidden]) { animation: srMasuk .55s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes srMasuk { from { opacity: 0; translate: 0 18px; } }
+@media (prefers-reduced-motion: reduce) { #navi-saran:not([hidden]) { animation-duration: .2s; } }
 .navi-hint { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 .navi-hint .navi-say { width: 100%; margin: 0; }
 .kunci.km { display: flex; gap: 12px; align-items: center; cursor: pointer; text-align: left; }

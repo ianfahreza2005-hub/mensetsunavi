@@ -57,7 +57,7 @@ Catatan keputusan yang sudah dikunci. Semua dokumen T1/T2 harus mengikuti ini.
 - Nama produk tetap **Mensetsu Navi 面接ナビ** (tanpa nama tambahan).
 - Logo: Navi setengah badan (jempol + map CV) di lingkaran bermotif seigaiha, bintang kompas di atas cincin (Navi = penunjuk arah), cap merah 面 di kanan bawah (sama dengan cap 済 aplikasi). Tulisan MENSETSU / NAVI / 面接ナビ tebal, tanpa huruf tipis. Gaya vektor satu warna; warna 鉄紺 #0E2A47, putih, 茜 #B3282F.
 - Dua model: **tegak** (emblem di atas, tulisan di bawah) dan **mendatar** (emblem di kiri, tulisan di kanan), plus **ringkas** (mendatar dengan tulisan setinggi emblem, untuk ukuran kecil) dan emblem saja. Masing-masing versi putih (latar gelap) dan navy (latar terang).
-- Penempatan: tegak di layar pembuka (menggantikan judul teks dan Navi melambai), ringkas putih di bilah atas, ringkas navy di header rak, emblem di layar muat rak, favicon, dan ikon aplikasi 192/512.
+- Penempatan: tegak di layar pembuka (menggantikan judul teks dan Navi melambai), ringkas putih di bilah atas, ringkas navy di header rak, favicon, dan ikon aplikasi 192/512.
 - Sumber dan cara membuat ulang: `sumber/logo/README.md`.
 
 ## Layar pembuka hidup (30 Nov)
@@ -86,6 +86,17 @@ Catatan keputusan yang sudah dikunci. Semua dokumen T1/T2 harus mengikuti ini.
   localStorage `mn-sisi`, kelas `html.side-tutup`; perpindahan memakai View Transitions.
 - Petunjuk pre/post-test: kartu ringkas penuh di atas (judul, penjelasan naskah, tiga angka: jumlah soal, menit, bobot nilai),
   di bawahnya "Yang diukur" | "Cara mengerjakan" + Navi + Mulai. Bilah bawah dihapus di layar ini (tombol Mulai di halaman).
+
+## Layar muat rak (2 Des, revisi atas contoh video pemilik)
+- Meniru layar muat kartun: tokoh terbang di atas bilah progres dan ikut maju bersama isinya. Tokohnya kepala Navi saja
+  (`assets/navi/kepala_yakin.webp` saat memuat, `kepala_senang.webp` saat selesai), dipotong di garis dagu dan diberi tepi
+  stiker putih supaya tidak ada potongan kasar; dibuat ulang dengan `sumber/maskot/buat_kepala.py`.
+- Latar langit biru muda (bukan krem) dengan awan dan kelopak bergerak ke kiri: kesan Navi terbang ke kanan.
+- Bilah: pil bergaris tepi 藍 #0F4C81, isi bergaris miring yang bergerak; tanpa angka persen, tulisan status + tiga titik.
+- Progres lewat transisi CSS: saat menunggu huruf (0→0,18, 2,6 dtk) dan gambar latar (→0,95, 1,8 dtk) Navi terus merayap,
+  buku per buku 0,22→0,80. Selesai: wajah senang + percikan kelopak, jeda 380 ms, Navi melesat keluar, layar memudar.
+- Kartu saran Navi di beranda ditahan sampai rak memanggil `MN_APP.rakSiap()` (cadangan 9 dtk), supaya tidak menutupi layar muat.
+- Kurangi gerak: awan, kelopak, garis angin, dan goyangan mati; bilah dan Navi tetap, perpindahan progres 0,2 dtk.
 
 ## Kuis bab bernuansa Jepang (1 Des)
 Permintaan pemilik repo: kuis terasa seperti masuk ke halaman lain bernuansa Jepang-anime, berbeda tiap bab, dengan gerak yang

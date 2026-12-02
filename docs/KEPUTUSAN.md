@@ -21,7 +21,7 @@ Catatan keputusan yang sudah dikunci. Semua dokumen T1/T2 harus mengikuti ini.
 
 ## Flowchart berkode (22 Nov)
 - Isi: tabel simbol + tabel kode, flowchart utama, flowchart per bab (Bab 1–6, per pelajaran dalam kontainer), flowchart evaluasi, flowchart fitur global.
-- Pola tiap bab: Menu → Sampul → P1…Pn → Rangkuman → Kuis → Hasil → "Skor ≥ 80?" ya: Stempel → Menu; tidak: slide remedial → ulangi kuis (5 soal baru).
+- Pola tiap bab: Menu → Sampul → P1…Pn → Rangkuman → Kuis → Hasil → "Skor ≥ 80?" ya: Stempel → Menu; tidak: slide remedial → ulangi kuis (10 soal acak baru).
 - Kode scene evaluasi baru: PRE-00 petunjuk, PRE-01–20 soal, PRE-21 hasil; SIM-00 pengantar, SIM-01–13 momen (Fase A 01–02, B 03–05, C 06, D 07–12, E 13), SIM-14 transisi penilaian, SIM-15 pembahasan; POST-00, POST-01–20; RAP-01–03. Mode Latihan simulasi tanpa timer/nilai.
 - Fitur global: menu ☰ → GLB-01/03/04/05/Pengaturan (GLB-02, 06) → kembali ke slide asal.
 - Kotak garis putus = layer/kartu dalam slide (B3-07, B6-08).
@@ -97,6 +97,17 @@ Catatan keputusan yang sudah dikunci. Semua dokumen T1/T2 harus mengikuti ini.
   buku per buku 0,22→0,80. Selesai: wajah senang + percikan kelopak, jeda 380 ms, Navi melesat keluar, layar memudar.
 - Kartu saran Navi di beranda ditahan sampai rak memanggil `MN_APP.rakSiap()` (cadangan 9 dtk), supaya tidak menutupi layar muat.
 - Kurangi gerak: awan, kelopak, garis angin, dan goyangan mati; bilah dan Navi tetap, perpindahan progres 0,2 dtk.
+
+## Kuis bab 10 soal (2 Des)
+Permintaan pemilik repo: setiap kuis bab ditambah 5 soal baru yang sesuai materi tim, jadi kuis berisi 10 soal.
+- Bank soal tiap bab 15 butir (Soal 1–10 lama + Soal 11–15 baru); setiap percobaan menampilkan 10 soal acak dengan jumlah per indikator
+  dua kali komposisi lama: Bab 1 4/2/4 · Bab 2 2/4/4 · Bab 3 2/2/4/2 · Bab 4 2 per indikator 4.1–4.5 · Bab 5 2/4/2/2 · Bab 6 4/4/2.
+  Lulus tetap skor 80 (8 dari 10 benar). Ulangi kuis = 10 soal acak baru dari bank 15.
+- Soal baru mengikuti prinsip penyusunan naskah: situasi nyata, pengecoh dari kesalahan umum, panjang pilihan setara, tanpa soal
+  negatif; kunci bank tersebar A4 B4 C4 D3. Dicek silang supaya batang soal baru tidak membocorkan jawaban soal lama.
+- Soal dan umpan baliknya ditulis di naskah (doc Bab 1–6 → `tools/xml.json`, `sumber/naskah/`), storyboard (`tools/sb.json`: kisi-kisi
+  dan pokok soal), GBIM ("Kuis 10 soal"), Evaluasi Sumatif ("bank 15"), dan paket Word. Ungkapan Jepang baru yang bukan dari slide
+  masuk daftar "Perlu dicek ke SME" di Bab 2, 4, dan 5.
 
 ## Kuis bab bernuansa Jepang (1 Des)
 Permintaan pemilik repo: kuis terasa seperti masuk ke halaman lain bernuansa Jepang-anime, berbeda tiap bab, dengan gerak yang
@@ -237,7 +248,7 @@ terpanjang ±3,7 layar). Disepakati: panel Navi yang tidak penting untuk belajar
 - Repo: github.com/ianfahreza2005-hub/mensetsunavi (branch main, GitHub Pages via Actions setiap push). Prototipe lama (Modul 1–5, 16:9 lanskap, palet merah-teal) diganti; disimpan di branch `arsip/prototipe-lama`.
 
 - Teknologi: HTML/CSS/JS biasa tanpa build; index.html (router hash) + rak.html (iframe, Three.js r181 lokal di vendor/); js/data/kursus.js dibuat otomatis dari naskah + storyboard (tools/gen_data.py); js/interaktif.js memilih widget dari kode template + judul kolom tabel naskah; progres localStorage kunci `mensetsu-navi-v2`; sw.js + manifest (tools/build_sw.py memperbarui versi cache).
-- Sudah jalan: pembuka, pre-test 10 soal terpilih (dari bank 20) + peta kemampuan, rak, semua slide Bab 1–6, kuis bab (bank 10, tampil 5, stempel ≥80, remedial), simulasi 13 momen (timer 20 dtk, Trust Meter, pembahasan), post-test, rapor (sumatif, kategori, komunikasi/etika, N-gain, rekomendasi), menu ☰, pengaturan + mode uji tim.
+- Sudah jalan: pembuka, pre-test 10 soal terpilih (dari bank 20) + peta kemampuan, rak, semua slide Bab 1–6, kuis bab (bank 15, tampil 10, stempel ≥80, remedial), simulasi 13 momen (timer 20 dtk, Trust Meter, pembahasan), post-test, rapor (sumatif, kategori, komunikasi/etika, N-gain, rekomendasi), menu ☰, pengaturan + mode uji tim.
 - Template interaktif (v0.3, 54 slide): kartu buka T03/T06/T08/T16; kartu ungkapan + suara Jepang + tombol Romaji/Arti T05/T15; tabel bertahap T04; pemantik pilih-dulu T02; kelompokkan T10; kasus bercabang + indikator Kepercayaan dan pilih jawaban terbaik T13; urutkan + lengkapi ungkapan T11; penggeser ojigi T09; cocokkan kartu T12; rekam suara + daftar periksa T15. Syarat selesai per slide: Lanjut aktif setelah aktivitas tuntas (mode uji melewati).
 - Tampilan v0.4: arahan storyboard disembunyikan/ditulis ulang (js/data/tampilan.js); kotak Tahukah kamu/Hindari/Tips/Kalimat kunci bergaya; kode slide & treatment hanya di Mode uji; sampul bab berisi capaian + jalur pelajaran; pembuka dua kolom di laptop; pengantar Simulasi baru.
 - Suara: tombol Dengarkan memutar assets/audio/narasi/<KODE>.mp3 bila ada, jika belum pakai suara bawaan peramban; ungkapan Jepang memakai suara ja-JP perangkat sampai rekaman ada.
@@ -261,7 +272,7 @@ terpanjang ±3,7 layar). Disepakati: panel Navi yang tidak penting untuk belajar
 ## Evaluasi
 - Nilai Sumatif = 50% Simulasi + 50% Post-test; lulus ≥75; kategori ≥85 / 75–84 / <75.
 - Simulasi 13 momen, 10/5/0, 20 dtk, maks 130; Komunikasi SIM-06, 07, 08, 10, 11, 12 (60); Etika SIM-01–05, 09, 13 (70).
-- Kuis bab: bank 10, tampil 5, ≥80 stempel. Lisan 3 lapis (B4-15, B5-13, SIM-06 opsional, GLB-04).
+- Kuis bab: bank 15, tampil 10 (jumlah per indikator sesuai naskah), ≥80 stempel. Lisan 3 lapis (B4-15, B5-13, SIM-06 opsional, GLB-04).
 
 ## Dokumen
 - T1 (final): https://claude.ai/artifact/7UorqxhPoLmEhWmNrXJrz4 · Word: T1_Analisis_Kebutuhan_Kelompok2_KelasA.docx

@@ -3,7 +3,7 @@
 ## Tahap 1 · Kerangka ✅
 - [x] PWA offline (service worker, manifest), terbit otomatis ke GitHub Pages
 - [x] Layar pembuka, pre-test, rak bab 3D, semua slide Bab 1–6 dari naskah
-- [x] Kuis bab (bank 10, tampil 5, stempel ≥ 80, remedial)
+- [x] Kuis bab (bank 15, tampil 10 per indikator, stempel ≥ 80, remedial)
 - [x] Simulasi 13 momen (timer, Trust Meter, pembahasan), post-test, rapor
 - [x] Menu ☰, pengaturan, mode uji tim
 

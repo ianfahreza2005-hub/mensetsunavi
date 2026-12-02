@@ -23,3 +23,4 @@ _export/
 
 # keluaran tools/pratinjau.py
 pratinjau/
+__pycache__/

@@ -434,12 +434,12 @@ Setiap bab diukur di tiga tempat: kuis formatif, post-test, dan simulasi. Tabel 
 
 | Bab | Kuis formatif | Pre/Post-test (no.) | Simulasi | Penilaian lisan |
 |---|---|---|---|---|
-| 1 Mengenal Mensetsu | B1-12 (bank 10) | 1, 2 | SIM-01, SIM-02 | – |
-| 2 Hou-Ren-Sou | B2-13 (bank 10) | 3, 4, 5 | SIM-09 | – |
-| 3 Nyuushitsu & Ojigi | B3-14 (bank 10) | 6, 7, 8, 9 | SIM-03, SIM-04, SIM-05 | Nonverbal (rubrik instruktur) |
-| 4 Jikoshoukai | B4-17 (bank 10) | 10, 11, 12, 13 | SIM-06 (+ rekaman opsional) | B4-15 |
-| 5 Menjawab Pertanyaan | B5-15 (bank 10) | 14, 15, 16, 17 | SIM-07, 08, 10, 11, 12 | B5-13 |
-| 6 Taishitsu | B6-11 (bank 10) | 18, 19, 20 | SIM-13 | Nonverbal (rubrik instruktur) |
+| 1 Mengenal Mensetsu | B1-12 (bank 15) | 1, 2 | SIM-01, SIM-02 | – |
+| 2 Hou-Ren-Sou | B2-13 (bank 15) | 3, 4, 5 | SIM-09 | – |
+| 3 Nyuushitsu & Ojigi | B3-14 (bank 15) | 6, 7, 8, 9 | SIM-03, SIM-04, SIM-05 | Nonverbal (rubrik instruktur) |
+| 4 Jikoshoukai | B4-17 (bank 15) | 10, 11, 12, 13 | SIM-06 (+ rekaman opsional) | B4-15 |
+| 5 Menjawab Pertanyaan | B5-15 (bank 15) | 14, 15, 16, 17 | SIM-07, 08, 10, 11, 12 | B5-13 |
+| 6 Taishitsu | B6-11 (bank 15) | 18, 19, 20 | SIM-13 | Nonverbal (rubrik instruktur) |
 
 **Perlu dicek ke SME sebelum produksi:**
 

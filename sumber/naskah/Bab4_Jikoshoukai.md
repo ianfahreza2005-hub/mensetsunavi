@@ -35,7 +35,7 @@ Bab 4 berisi 17 slide (±18 menit) tentang 自己紹介 (jikoshoukai, perkenalan
 | B4-14 | Susun Jikoshoukai-mu | Latihan | 4.4 |
 | B4-15 | Latihan Lisan: Rekam Jikoshoukai-mu (3 lapis) | Latihan | 4.6 |
 | B4-16 | Rangkuman Bab 4 | Rangkuman | 4.1–4.6 |
-| B4-17 | Kuis Formatif (bank 10 soal) dan Hasil | Evaluasi | 4.1–4.5 |
+| B4-17 | Kuis Formatif (bank 15 soal) dan Hasil | Evaluasi | 4.1–4.5 |
 
 ## Naskah Slide
 
@@ -353,7 +353,7 @@ Hasil akhir: teks utuh (Jepang, romaji, arti), perkiraan durasi bicara, dan tand
 
 ## B4-17 · Kuis Formatif Bab 4
 
-Kuis Bab 4 memakai bank 10 soal; setiap percobaan menampilkan 5 soal acak (1 dari setiap indikator 4.1–4.5), satu soal per layar. Skor minimal 80 (4 dari 5 benar) memberi stempel Bab 4. Indikator 4.6 (mengucapkan) tidak diukur di kuis, tetapi lewat penilaian lisan 3 lapis di B4-15. Kunci tersebar (A3, B2, C3, D2).
+Kuis Bab 4 memakai bank 15 soal; setiap percobaan menampilkan 10 soal acak (2 dari setiap indikator 4.1–4.5), satu soal per layar. Skor minimal 80 (8 dari 10 benar) memberi stempel Bab 4. Indikator 4.6 (mengucapkan) tidak diukur di kuis, tetapi lewat penilaian lisan 3 lapis di B4-15. Kunci tersebar (A4, B4, C4, D3).
 
 | No | Indikator | Level kognitif | Kunci | Slide remedial |
 |---|---|---|---|---|
@@ -367,6 +367,11 @@ Kuis Bab 4 memakai bank 10 soal; setiap percobaan menampilkan 5 soal acak (1 dar
 | 8 | 4.4 | C4 Menganalisis | D | B4-05, B4-14 |
 | 9 | 4.5 | C4 Menganalisis | A | B4-13 |
 | 10 | 4.5 | C4 Menganalisis | C | B4-12, B4-13 |
+| 11 | 4.1 | C2 Memahami | B | B4-03 |
+| 12 | 4.3 | C3 Menerapkan | A | B4-09 |
+| 13 | 4.4 | C3 Menerapkan | B | B4-07, B4-14 |
+| 14 | 4.4 | C3 Menerapkan | C | B4-08, B4-14 |
+| 15 | 4.5 | C4 Menganalisis | D | B4-09, B4-13 |
 
 ### Soal 1 · Indikator 4.1 · C3
 
@@ -544,10 +549,95 @@ Analisis rekaman latihanmu menunjukkan: “Durasi 70 detik, 0 jeda.” Perbaikan
 
 **Umpan balik kurang tepat:** “Kurang tepat. Bicara lebih cepat atau lebih pelan tidak memperbaiki masalahnya. Perhatikan isi yang terlalu panjang dan jeda yang tidak ada. Pelajari lagi: B4-12 dan B4-13.”
 
+### Soal 11 · Indikator 4.1 · C2
+
+Dalam jikoshoukai-nya, Andi menyebut bahwa ia pernah bekerja di restoran. Setelah itu pewawancara berkata, “Ceritakan pekerjaanmu di restoran.” Fungsi jikoshoukai apa yang terlihat dari kejadian ini?
+
+- A. Mencairkan suasana dengan cerita lucu sebelum pertanyaan utama.
+- B. Menjadi “daftar isi” dirimu: pewawancara memilih pertanyaan dari isinya.
+- C. Membuktikan bahwa Andi hafal semua kosakata tentang restoran.
+- D. Menggantikan rirekisho sehingga pewawancara tidak perlu membacanya.
+
+**Kunci: B**
+
+**Penjelasan:** jikoshoukai berfungsi sebagai “daftar isi” dirimu: pewawancara memilih hal yang akan ditanyakan lebih lanjut dari isinya. Karena itu, sebutkan hal yang siap kamu jelaskan. A, C, dan D tidak menjelaskan mengapa pewawancara langsung bertanya tentang restoran.
+
+**Umpan balik tepat:** “Tepat! Jikoshoukai adalah ‘daftar isi’ dirimu. Sebutkan hal yang siap kamu jelaskan lebih lanjut.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Perhatikan hubungan antara isi jikoshoukai Andi dan pertanyaan pewawancara berikutnya. Pelajari lagi: B4-03 Apa Itu Jikoshoukai dalam Wawancara?”
+
+### Soal 12 · Indikator 4.3 · C3
+
+Saat menyampaikan motivasi, kamu ingin menyebut “perusahaan Bapak/Ibu” secara sopan kepada pewawancara. Kata yang paling tepat adalah … *(Arti kata sengaja tidak ditampilkan karena soal ini menguji pemahamannya.)*
+
+- A. 御社 (onsha)
+- B. この会社 (kono kaisha)
+- C. あなたの会社 (anata no kaisha)
+- D. うちの会社 (uchi no kaisha)
+
+**Kunci: A**
+
+**Penjelasan:** 御社 (onsha) adalah cara sopan menyebut “perusahaan Anda” saat berbicara langsung kepada pewawancara. この会社 (kono kaisha) berarti “perusahaan ini” dan kurang sopan, あなたの会社 (anata no kaisha) terdengar kurang sopan karena memakai あなた (anata, “kamu”) kepada pewawancara, dan うちの会社 (uchi no kaisha) berarti “perusahaan kami”.
+
+**Umpan balik tepat:** “Tepat! 御社 (onsha) adalah cara sopan menyebut perusahaan pewawancara saat berbicara langsung.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Untuk menyebut perusahaan pewawancara secara lisan, ada satu kata sopan khusus yang dipelajari di blok motivasi. Pelajari lagi: B4-09 Blok 5: Motivasi dan Penutup.”
+
+### Soal 13 · Indikator 4.4 · C3
+
+Sinta baru lulus SMK tahun ini dan belum pernah bekerja. Ia sudah belajar bahasa Jepang selama delapan bulan di LPK. Isi blok 3 (latar belakang) yang paling tepat untuk jikoshoukai Sinta adalah …
+
+- A. Pengalaman bekerja di pabrik selama satu tahun agar ia terlihat lebih berpengalaman.
+- B. Lulus SMK tahun ini dan sudah belajar bahasa Jepang selama delapan bulan di LPK.
+- C. Kelebihannya yang rajin dan sungguh-sungguh, disertai satu bukti singkat.
+- D. Blok 3 dilewati saja karena Sinta belum pernah bekerja.
+
+**Kunci: B**
+
+**Penjelasan:** blok 3 memuat satu atau dua hal yang paling berhubungan dengan pekerjaan: pendidikan, pengalaman kerja, atau belajar bahasa Jepang. Jika belum pernah bekerja, sebutkan pendidikan dan lama belajar bahasa Jepang. A tidak jujur, C termasuk blok 4 (kelebihan), dan D membuat jikoshoukai tidak lengkap.
+
+**Umpan balik tepat:** “Tepat! Belum pernah bekerja tidak apa-apa. Blok 3 bisa diisi pendidikan dan lama belajar bahasa Jepang.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Blok 3 menjawab ‘pernah apa’, dan isinya harus jujur. Pendidikan dan belajar bahasa Jepang juga termasuk latar belakang. Pelajari lagi: B4-07 dan B4-14.”
+
+### Soal 14 · Indikator 4.4 · C3
+
+Budi bekerja di sebuah toko selama tiga tahun dan tidak pernah sekali pun terlambat. Isi blok 4 (kelebihan) yang paling sesuai untuk jikoshoukai Budi adalah …
+
+- A. Kelebihan “ceria dan mudah bergaul”, tanpa bukti apa pun.
+- B. Pengalaman bekerja di toko selama tiga tahun.
+- C. Kelebihan “selalu tepat waktu”, dengan bukti tidak pernah terlambat selama tiga tahun di toko.
+- D. Keinginan mempelajari keterampilan kerja di Jepang.
+
+**Kunci: C**
+
+**Penjelasan:** blok 4 berisi satu kelebihan dan satu bukti singkat. C memilih kelebihan yang sesuai dengan pengalaman Budi dan langsung membuktikannya. A tidak didukung bukti, B termasuk blok 3 (latar belakang), dan D termasuk blok 5 (motivasi).
+
+**Umpan balik tepat:** “Tepat! Kelebihan yang dipilih sesuai dengan pengalaman Budi dan langsung diberi bukti singkat.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Blok 4 menjawab ‘bisa apa’: satu kelebihan yang didukung satu bukti dari pengalamanmu. Pelajari lagi: B4-08 dan B4-14.”
+
+### Soal 15 · Indikator 4.5 · C4
+
+Jikoshoukai Dimas sudah lengkap dan lancar, tetapi blok 5-nya berbunyi 「お金がほしいので、日本で働きたいです。」 (Okane ga hoshii node, Nihon de hatarakitai desu. “Karena saya ingin uang, saya ingin bekerja di Jepang.”) Perbaikan yang paling tepat adalah …
+
+- A. Menghapus blok 5 agar jikoshoukai-nya lebih singkat.
+- B. Mengubah kalimatnya ke bahasa santai agar terdengar lebih akrab.
+- C. Menyebutkan jumlah gaji yang ia harapkan agar motivasinya jelas.
+- D. Menyampaikan apa yang ingin ia pelajari dan berikan, misalnya keterampilan kerja dan kesungguhan.
+
+**Kunci: D**
+
+**Penjelasan:** motivasi yang hanya tentang uang sebaiknya dihindari. Jujur boleh, tetapi sampaikan juga apa yang ingin kamu pelajari dan berikan, misalnya 「日本で技術を学びたいです。」 (Nihon de gijutsu o manabitai desu. “Saya ingin mempelajari keterampilan kerja di Jepang.”). A menghilangkan blok penting, B tidak sopan, dan C tetap berfokus pada uang.
+
+**Umpan balik tepat:** “Tepat! Motivasi yang baik menyebut apa yang ingin kamu pelajari dan berikan, bukan hanya uang.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Masalahnya ada pada isi motivasi yang hanya tentang uang. Blok 5 tetap perlu ada dan tetap sopan. Pelajari lagi: B4-09 dan B4-13.”
+
 ### Layar hasil kuis
 
 - **Skor ≥ 80:** “Kamu lulus Bab 4!” Show animasi stempel Bab 4; Hit “Kembali ke Menu” atau “Lanjut ke Bab 5”.
-- **Skor < 80:** “Hampir! Ulangi bagian berikut, lalu coba lagi.” Show daftar slide remedial sesuai soal yang salah (Hit → langsung ke slide itu); Hit “Ulangi Kuis” (5 soal baru dari bank).
+- **Skor < 80:** “Hampir! Ulangi bagian berikut, lalu coba lagi.” Show daftar slide remedial sesuai soal yang salah (Hit → langsung ke slide itu); Hit “Ulangi Kuis” (10 soal acak baru dari bank).
 - Skor tersimpan di progres peserta dan tampil di rapor akhir sebagai nilai formatif (tidak masuk batas lulus 75), bersama Profil Kesiapan Lisan dari B4-15.
 
 ## Glosarium, Catatan SME, dan Rujukan
@@ -579,6 +669,7 @@ Glosarium Bab 4 berisi 15 istilah, semuanya dengan audio penutur asli.
 - Pilihan kelebihan dan bukti (B4-08), termasuk 明るいこと (akarui koto): apakah wajar sebagai 長所 di wawancara.
 - Ojigi penutup jikoshoukai saat duduk (B4-09).
 - Penulisan katakana nama kota di B4-14 (ジョグジャカルタ, マカッサル, dst.).
+- Kuis Soal 12: penjelasan bahwa この会社 (kono kaisha) dan あなたの会社 (anata no kaisha) kurang sopan dibanding 御社 (onsha) saat berbicara kepada pewawancara.
 
 **Rujukan bab:**
 

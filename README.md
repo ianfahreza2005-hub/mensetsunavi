@@ -7,7 +7,7 @@
 
 ## Alur peserta
 
-Layar pembuka → **Pre-test** (20 soal) → **Rak bab** (beranda) → **Bab 1–6** (slide per slide + kuis 5 soal, skor ≥ 80 = stempel 済) → **Simulasi Mensetsu** (13 momen, 20 detik per momen, Trust Meter) → **Post-test** → **Rapor Kesiapan** (Nilai Sumatif = 50% Simulasi + 50% Post-test, lulus ≥ 75).
+Layar pembuka → **Pre-test** (20 soal) → **Rak bab** (beranda) → **Bab 1–6** (slide per slide + kuis 10 soal, skor ≥ 80 = stempel 済) → **Simulasi Mensetsu** (13 momen, 20 detik per momen, Trust Meter) → **Post-test** → **Rapor Kesiapan** (Nilai Sumatif = 50% Simulasi + 50% Post-test, lulus ≥ 75).
 
 | Bagian | Isi | Status kerangka |
 |---|---|---|

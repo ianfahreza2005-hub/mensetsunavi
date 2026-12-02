@@ -30,7 +30,7 @@ Bab 3 berisi 13 slide (B3-07 tampil sebagai layer B3-06) (±12 menit) tentang ta
 | B3-11 | Sikap Duduk dan Posisi Barang | Materi | 3.4 |
 | B3-12 | Aktivitas: Susun Langkah Masuk Ruangan | Latihan | 3.1, 3.2 |
 | B3-13 | Rangkuman Bab 3 | Rangkuman | 3.1–3.4 |
-| B3-14 | Kuis Formatif (bank 10 soal) dan Hasil | Evaluasi | 3.1–3.4 |
+| B3-14 | Kuis Formatif (bank 15 soal) dan Hasil | Evaluasi | 3.1–3.4 |
 
 ## Naskah Slide
 
@@ -248,7 +248,7 @@ Kotak “Hindari”: bersandar, menyilangkan kaki atau tangan, menggoyangkan kak
 
 ## B3-14 · Kuis Formatif Bab 3
 
-Kuis Bab 3 memakai bank 10 soal; setiap percobaan menampilkan 5 soal acak (1 dari indikator 3.1, 1 dari 3.2, 2 dari 3.3, 1 dari 3.4), satu soal per layar. Skor minimal 80 (4 dari 5 benar) memberi stempel Bab 3. Prinsip penyusunan sama dengan Bab 1–2; kunci tersebar (A3, B2, C2, D3).
+Kuis Bab 3 memakai bank 15 soal; setiap percobaan menampilkan 10 soal acak (2 dari indikator 3.1, 2 dari 3.2, 4 dari 3.3, 2 dari 3.4), satu soal per layar. Skor minimal 80 (8 dari 10 benar) memberi stempel Bab 3. Prinsip penyusunan sama dengan Bab 1–2; kunci tersebar (A4, B4, C4, D3).
 
 | No | Indikator | Level kognitif | Kunci | Slide remedial |
 |---|---|---|---|---|
@@ -262,6 +262,11 @@ Kuis Bab 3 memakai bank 10 soal; setiap percobaan menampilkan 5 soal acak (1 dar
 | 8 | 3.3 | C4 Menganalisis | C | B3-09 |
 | 9 | 3.4 | C2 Memahami | A | B3-11 |
 | 10 | 3.4 | C3 Menerapkan | D | B3-11 |
+| 11 | 3.1 | C3 Menerapkan | B | B3-04 |
+| 12 | 3.2 | C3 Menerapkan | A | B3-04, B3-07 |
+| 13 | 3.3 | C3 Menerapkan | B | B3-08, B3-10 |
+| 14 | 3.3 | C4 Menganalisis | C | B3-09 |
+| 15 | 3.4 | C3 Menerapkan | C | B3-11 |
 
 ### Soal 1 · Indikator 3.1 · C2
 
@@ -433,10 +438,95 @@ Di mana sebaiknya kamu meletakkan tas saat duduk di ruang wawancara?
 
 **Umpan balik kurang tepat:** “Kurang tepat. Meja dan kursi lain bukan tempatmu, dan tas di pangkuan mengganggu posisi tangan. Pelajari lagi: B3-11.”
 
+### Soal 11 · Indikator 3.1 · C3
+
+Saat tiba giliranmu, pintu ruang wawancara ternyata sudah terbuka. Apa yang paling tepat kamu lakukan?
+
+- A. Langsung masuk tanpa salam karena pintunya sudah terbuka.
+- B. Tetap mengetuk pelan atau mengucapkan 「失礼します」 (shitsurei shimasu, “permisi”) sebelum masuk.
+- C. Menutup pintu dari luar, lalu mengetuknya dua kali.
+- D. Berdiri diam di depan pintu sampai ada staf yang lewat.
+
+**Kunci: B**
+
+**Penjelasan:** jika pintu sudah terbuka, tetap beri tanda dengan ketukan pelan atau 「失礼します」 sebelum masuk. A masuk tanpa tanda, C mengubah keadaan ruangan dan jumlah ketukannya salah, sedangkan D membuat pewawancara tidak tahu kamu sudah datang.
+
+**Umpan balik tepat:** “Tepat! Walau pintu terbuka, tetap beri tanda dengan ketukan pelan atau 「失礼します」 sebelum masuk.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Pintu yang terbuka bukan berarti boleh masuk tanpa tanda. Pelajari lagi: B3-04 Langkah 1–2.”
+
+### Soal 12 · Indikator 3.2 · C3
+
+Setelah kamu mengetuk pintu tiga kali, terdengar suara dari dalam: 「お入りください。」 (Ohairi kudasai.) *(Arti ungkapan sengaja tidak ditampilkan karena soal ini menguji pemahamannya.)* Apa artinya, dan apa yang kamu lakukan?
+
+- A. “Silakan masuk”, jadi kamu membuka pintu dan masuk.
+- B. “Silakan tunggu”, jadi kamu tetap berdiri di luar.
+- C. “Silakan duduk”, jadi kamu masuk dan langsung duduk.
+- D. “Siapa nama Anda?”, jadi kamu menyebut nama dari balik pintu.
+
+**Kunci: A**
+
+**Penjelasan:** 「お入りください」 (ohairi kudasai) dan 「どうぞ」 (douzo) berarti “silakan masuk”. Setelah itu buka pintu, ucapkan 「失礼します」 (shitsurei shimasu), lalu masuk. “Silakan duduk” memakai ungkapan lain, 「どうぞおかけください」 (douzo okake kudasai), yang baru diucapkan saat kamu sudah berdiri di samping kursi.
+
+**Umpan balik tepat:** “Tepat! 「お入りください」 artinya ‘silakan masuk’. Buka pintu, ucapkan 「失礼します」, lalu masuk.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. 「お入りください」 (ohairi kudasai) dan 「どうぞ」 (douzo) adalah tanda kamu dipersilakan masuk. ‘Silakan duduk’ memakai ungkapan lain. Pelajari lagi: B3-04 dan B3-07.”
+
+### Soal 13 · Indikator 3.3 · C3
+
+Pewawancara mempersilakanmu duduk. Sebelum duduk, kamu mengucapkan salam singkat. Ojigi yang sesuai pada saat itu adalah …
+
+- A. 最敬礼 (saikeirei, ±45°), karena ini salam paling penting dalam wawancara.
+- B. 会釈 (eshaku, ±15°), ojigi ringan sebelum duduk.
+- C. 敬礼 (keirei, ±30°), sama seperti saat memperkenalkan diri di samping kursi.
+- D. Tanpa ojigi, karena kamu sudah membungkuk saat memperkenalkan diri.
+
+**Kunci: B**
+
+**Penjelasan:** setelah dipersilakan duduk, cukup ojigi ringan 会釈 (eshaku, ±15°) sambil mengucapkan salam singkat. 敬礼 (keirei, ±30°) dipakai saat menghadap pewawancara dan memperkenalkan diri, 最敬礼 (saikeirei, ±45°) untuk permintaan maaf atau terima kasih yang mendalam, dan duduk tanpa ojigi terkesan kurang sopan.
+
+**Umpan balik tepat:** “Tepat! Sebelum duduk, ojigi ringan 会釈 (eshaku, ±15°) sudah cukup.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Setiap situasi punya kedalaman ojigi sendiri: 15° salam ringan, 30° hormat, 45° sangat hormat. Pelajari lagi: B3-08 dan B3-10.”
+
+### Soal 14 · Indikator 3.3 · C4
+
+Rekaman latihan menunjukkan Andi memberi salam kepada pewawancara dengan hanya menundukkan kepala secara cepat, lalu langsung tegak lagi. Apa yang perlu ia perbaiki?
+
+- A. Menundukkan kepala lebih lama tanpa menggerakkan punggung.
+- B. Membungkuk lebih dalam sampai sekitar 90° agar terlihat sangat hormat.
+- C. Membungkuk dari pinggang dengan punggung dan leher lurus, berhenti sejenak, lalu tegak perlahan.
+- D. Mengangguk dua kali agar pewawancara yakin ia sudah memberi salam.
+
+**Kunci: C**
+
+**Penjelasan:** ojigi dilakukan dari pinggang dengan punggung dan leher lurus, berhenti sekitar 1 detik di bawah, lalu kembali tegak perlahan. Andi hanya menunduk dengan leher dan membungkuk terlalu cepat, dua kesalahan yang ditunjukkan di video peragaan. A tetap hanya memakai leher, B berlebihan, dan D bukan ojigi.
+
+**Umpan balik tepat:** “Tepat! Ojigi yang benar: dari pinggang, punggung dan leher lurus, berhenti sejenak, lalu tegak perlahan.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Masalah Andi ada pada cara membungkuk: hanya leher yang bergerak, dan gerakannya terlalu cepat. Pelajari lagi: B3-09 Cara Ojigi yang Benar.”
+
+### Soal 15 · Indikator 3.4 · C3
+
+Saat menjawab pertanyaan, Siti gugup dan sulit menatap mata pewawancara. Apa yang sebaiknya ia lakukan?
+
+- A. Menatap meja atau lantai agar rasa gugupnya tidak terlihat.
+- B. Memandang ke luar jendela setiap kali sedang berpikir.
+- C. Memandang sekitar dagu atau simpul dasi pewawancara.
+- D. Memejamkan mata sejenak setiap kali mulai menjawab.
+
+**Kunci: C**
+
+**Penjelasan:** tatap pewawancara dengan natural; jika gugup, pandang sekitar dagu atau simpul dasinya. Menunduk (A), memandang ke arah lain (B), atau memejamkan mata (D) membuatmu terlihat tidak fokus dan kurang percaya diri.
+
+**Umpan balik tepat:** “Tepat! Saat gugup, pandang sekitar dagu atau simpul dasi pewawancara. Kamu tetap terlihat menatapnya dengan natural.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Pandangan yang menjauh dari pewawancara membuatmu terlihat tidak fokus. Ada cara yang lebih nyaman tanpa berpaling. Pelajari lagi: B3-11 Sikap Duduk dan Posisi Barang.”
+
 ### Layar hasil kuis
 
 - **Skor ≥ 80:** “Kamu lulus Bab 3!” Show animasi stempel Bab 3; Hit “Kembali ke Menu” atau “Lanjut ke Bab 4”.
-- **Skor < 80:** “Hampir! Ulangi bagian berikut, lalu coba lagi.” Show daftar slide remedial sesuai soal yang salah (Hit → langsung ke slide itu); Hit “Ulangi Kuis” (5 soal baru dari bank).
+- **Skor < 80:** “Hampir! Ulangi bagian berikut, lalu coba lagi.” Show daftar slide remedial sesuai soal yang salah (Hit → langsung ke slide itu); Hit “Ulangi Kuis” (10 soal acak baru dari bank).
 - Skor tersimpan di progres peserta dan tampil di rapor akhir sebagai nilai formatif (tidak masuk batas lulus 75).
 
 ## Glosarium, Catatan SME, dan Rujukan

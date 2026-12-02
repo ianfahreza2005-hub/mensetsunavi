@@ -2145,7 +2145,7 @@
    {
     "code": "B1-12",
     "title": "Kuis Formatif Bab 1",
-    "treatment": "Kuis formatif 5 soal acak dari bank 10, lalu layar hasil dan remedial.",
+    "treatment": "Kuis formatif 10 soal acak dari bank 15, lalu layar hasil dan remedial.",
     "pelajaran": "Penutup · T18 Kuis + T19 Hasil Kuis · Indikator 1.1–1.3",
     "visual": "Satu soal per layar: teks soal, empat pilihan A–D, penanda soal 1/5. Layar hasil: skor besar, stempel Bab 1 atau daftar slide remedial.",
     "narasi": [
@@ -2157,13 +2157,13 @@
       "k": "p",
       "r": [
        {
-        "t": "bank 10 soal; tampil 5 soal acak (2 dari indikator 1.1, 1 dari 1.2, 2 dari 1.3), satu soal per layar, dengan umpan balik langsung; lulus bila skor ≥ 80 (4 dari 5 benar). Layar hasil (T19): skor ≥ 80 → \"Kamu lulus Bab 1!\" + animasi stempel. Skor < 80 → \"Hampir! Ulangi bagian berikut, lalu coba lagi.\" + daftar slide remedial sesuai soal yang salah."
+        "t": "bank 15 soal; tampil 10 soal acak (4 dari indikator 1.1, 2 dari 1.2, 4 dari 1.3), satu soal per layar, dengan umpan balik langsung; lulus bila skor ≥ 80 (8 dari 10 benar). Layar hasil (T19): skor ≥ 80 → \"Kamu lulus Bab 1!\" + animasi stempel. Skor < 80 → \"Hampir! Ulangi bagian berikut, lalu coba lagi.\" + daftar slide remedial sesuai soal yang salah."
        }
       ]
      },
      {
       "k": "lab",
-      "t": "Kisi-kisi bank soal (10 butir; 5 tampil acak):"
+      "t": "Kisi-kisi bank soal (15 butir; 10 tampil acak):"
      },
      {
       "k": "table",
@@ -2464,6 +2464,141 @@
           "t": "B1-08"
          }
         ]
+       ],
+       [
+        [
+         {
+          "t": "11"
+         }
+        ],
+        [
+         {
+          "t": "1.1"
+         }
+        ],
+        [
+         {
+          "t": "C2 Memahami"
+         }
+        ],
+        [
+         {
+          "t": "B"
+         }
+        ],
+        [
+         {
+          "t": "B1-03"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "12"
+         }
+        ],
+        [
+         {
+          "t": "1.1"
+         }
+        ],
+        [
+         {
+          "t": "C2 Memahami"
+         }
+        ],
+        [
+         {
+          "t": "C"
+         }
+        ],
+        [
+         {
+          "t": "B1-04"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "13"
+         }
+        ],
+        [
+         {
+          "t": "1.3"
+         }
+        ],
+        [
+         {
+          "t": "C3 Menerapkan"
+         }
+        ],
+        [
+         {
+          "t": "B"
+         }
+        ],
+        [
+         {
+          "t": "B1-07"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "14"
+         }
+        ],
+        [
+         {
+          "t": "1.3"
+         }
+        ],
+        [
+         {
+          "t": "C3 Menerapkan"
+         }
+        ],
+        [
+         {
+          "t": "A"
+         }
+        ],
+        [
+         {
+          "t": "B1-09"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "15"
+         }
+        ],
+        [
+         {
+          "t": "1.3"
+         }
+        ],
+        [
+         {
+          "t": "C3 Menerapkan"
+         }
+        ],
+        [
+         {
+          "t": "D"
+         }
+        ],
+        [
+         {
+          "t": "B1-09"
+         }
+        ]
        ]
       ]
      },
@@ -2572,6 +2707,56 @@
       ]
      },
      {
+      "k": "li",
+      "lvl": 0,
+      "num": "11.",
+      "r": [
+       {
+        "t": "Pewawancara bertanya apakah kamu bisa mengikuti aturan perusahaan dan bekerja sama dengan rekan satu tim. Mengapa hal ini penting dalam wawancara di perusahaan Jepang?"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "12.",
+      "r": [
+       {
+        "t": "Kamu sudah menjawab beberapa pertanyaan tentang motivasi dan pengalamanmu. Lalu pewawancara bertanya 「何か質問はありますか。」 (Nanika shitsumon wa arimasu ka. \"Apakah ada pertanyaan?\"). Tahap apa yang sedang berlangsung, dan apa yang sebaiknya kamu lakukan?"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "13.",
+      "r": [
+       {
+        "t": "Malam sebelum wawancara, Sari sudah mencetak 履歴書 (rirekisho, daftar riwayat hidup format Jepang), tetapi belum membaca ulang isinya karena dulu diisi bersama instruktur LPK. Saran yang paling tepat untuk Sari adalah …"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "14.",
+      "r": [
+       {
+        "t": "Wawancaramu berlangsung online pukul 09.00 dari rumah. Persiapan mana yang paling tepat?"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "15.",
+      "r": [
+       {
+        "t": "Dua hari sebelum wawancara, Dimas sangat gugup dan takut lupa jikoshoukai di depan pewawancara. Saran yang paling tepat untuknya adalah …"
+       }
+      ]
+     },
+     {
       "k": "lab",
       "t": "Narasi:"
      },
@@ -2588,7 +2773,7 @@
     "interaksi": [
      [
       "Normal",
-      "satu soal per layar, penanda 1/5; tombol Lanjut aktif setelah menjawab."
+      "satu soal per layar, penanda 1/10; tombol Lanjut aktif setelah menjawab."
      ],
      [
       "Hover",
@@ -2596,7 +2781,7 @@
      ],
      [
       "Hit",
-      "pilihan A–D → Show umpan balik tepat/kurang tepat dan tombol Lanjut; layar hasil: \"Kembali ke Menu\" atau \"Lanjut ke Bab 2\" (lulus); slide remedial → langsung ke slide itu; \"Ulangi Kuis\" → 5 soal baru dari bank (belum lulus)."
+      "pilihan A–D → Show umpan balik tepat/kurang tepat dan tombol Lanjut; layar hasil: \"Kembali ke Menu\" atau \"Lanjut ke Bab 2\" (lulus); slide remedial → langsung ke slide itu; \"Ulangi Kuis\" → 10 soal acak baru dari bank (belum lulus)."
      ],
      [
       "Swipe",
@@ -4855,7 +5040,7 @@
    {
     "code": "B2-13",
     "title": "Kuis Formatif Bab 2",
-    "treatment": "Kuis formatif 5 soal acak dari bank 10, lalu layar hasil dan remedial.",
+    "treatment": "Kuis formatif 10 soal acak dari bank 15, lalu layar hasil dan remedial.",
     "pelajaran": "Penutup · T18 Kuis + T19 Hasil Kuis · Indikator 2.1–2.3",
     "visual": "Satu soal per layar dengan empat pilihan; layar hasil berisi skor, stempel Bab 2 atau daftar slide remedial.",
     "narasi": [
@@ -4867,13 +5052,13 @@
       "k": "p",
       "r": [
        {
-        "t": "bank 10 soal; tampil 5 soal acak, satu soal per layar, dengan umpan balik langsung; lulus bila skor ≥ 80 (4 dari 5 benar). Layar hasil (T19): skor ≥ 80 → \"Kamu lulus Bab 2!\" + animasi stempel. Skor < 80 → \"Hampir! Ulangi bagian berikut, lalu coba lagi.\" + daftar slide remedial sesuai soal yang salah."
+        "t": "bank 15 soal; tampil 10 soal acak, satu soal per layar, dengan umpan balik langsung; lulus bila skor ≥ 80 (8 dari 10 benar). Layar hasil (T19): skor ≥ 80 → \"Kamu lulus Bab 2!\" + animasi stempel. Skor < 80 → \"Hampir! Ulangi bagian berikut, lalu coba lagi.\" + daftar slide remedial sesuai soal yang salah."
        }
       ]
      },
      {
       "k": "lab",
-      "t": "Kisi-kisi bank soal (10 butir; 5 tampil acak):"
+      "t": "Kisi-kisi bank soal (15 butir; 10 tampil acak):"
      },
      {
       "k": "table",
@@ -5174,6 +5359,141 @@
           "t": "B2-10, B2-11"
          }
         ]
+       ],
+       [
+        [
+         {
+          "t": "11"
+         }
+        ],
+        [
+         {
+          "t": "2.1"
+         }
+        ],
+        [
+         {
+          "t": "C2 Memahami"
+         }
+        ],
+        [
+         {
+          "t": "B"
+         }
+        ],
+        [
+         {
+          "t": "B2-04"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "12"
+         }
+        ],
+        [
+         {
+          "t": "2.2"
+         }
+        ],
+        [
+         {
+          "t": "C3 Menerapkan"
+         }
+        ],
+        [
+         {
+          "t": "D"
+         }
+        ],
+        [
+         {
+          "t": "B2-06, B2-07"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "13"
+         }
+        ],
+        [
+         {
+          "t": "2.3"
+         }
+        ],
+        [
+         {
+          "t": "C3 Menerapkan"
+         }
+        ],
+        [
+         {
+          "t": "C"
+         }
+        ],
+        [
+         {
+          "t": "B2-09"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "14"
+         }
+        ],
+        [
+         {
+          "t": "2.3"
+         }
+        ],
+        [
+         {
+          "t": "C3 Menerapkan"
+         }
+        ],
+        [
+         {
+          "t": "A"
+         }
+        ],
+        [
+         {
+          "t": "B2-10"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "15"
+         }
+        ],
+        [
+         {
+          "t": "2.3"
+         }
+        ],
+        [
+         {
+          "t": "C3 Menerapkan"
+         }
+        ],
+        [
+         {
+          "t": "B"
+         }
+        ],
+        [
+         {
+          "t": "B2-09"
+         }
+        ]
        ]
       ]
      },
@@ -5282,6 +5602,56 @@
       ]
      },
      {
+      "k": "li",
+      "lvl": 0,
+      "num": "11.",
+      "r": [
+       {
+        "t": "Atasan bertanya bagaimana hasil pemeriksaan produk hari ini. Cara melapor yang paling tepat adalah …"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "12.",
+      "r": [
+       {
+        "t": "Atasan memberimu dua tugas yang sama-sama harus selesai hari ini, dan kamu tidak yakin mana yang harus didahulukan. Kamu lalu menanyakannya kepada atasan. Tindakan ini termasuk …"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "13.",
+      "r": [
+       {
+        "t": "Pagi hari wawancara, kamu demam tinggi dan tidak mungkin datang. Tindakan yang paling sesuai Hou-Ren-Sou adalah …"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "14.",
+      "r": [
+       {
+        "t": "Pewawancara bertanya 「遅刻しそうなとき、どうしますか。」 (Chikoku shisou na toki, dou shimasu ka. \"Jika kamu akan terlambat, apa yang kamu lakukan?\") Jawaban mana yang paling tepat?"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "15.",
+      "r": [
+       {
+        "t": "Kereta yang kamu naiki terlambat, dan kamu menelepon perusahaan sebelum jadwal wawancara pukul 10.00. Isi telepon yang paling lengkap adalah …"
+       }
+      ]
+     },
+     {
       "k": "lab",
       "t": "Narasi:"
      },
@@ -5298,7 +5668,7 @@
     "interaksi": [
      [
       "Normal",
-      "satu soal per layar, penanda 1/5; tombol Lanjut aktif setelah menjawab."
+      "satu soal per layar, penanda 1/10; tombol Lanjut aktif setelah menjawab."
      ],
      [
       "Hover",
@@ -5306,7 +5676,7 @@
      ],
      [
       "Hit",
-      "pilihan A–D → Show umpan balik dan tombol Lanjut; layar hasil: \"Kembali ke Menu\" atau \"Lanjut ke Bab 3\" (lulus); slide remedial → langsung ke slide itu; \"Ulangi Kuis\" → 5 soal baru dari bank (belum lulus)."
+      "pilihan A–D → Show umpan balik dan tombol Lanjut; layar hasil: \"Kembali ke Menu\" atau \"Lanjut ke Bab 3\" (lulus); slide remedial → langsung ke slide itu; \"Ulangi Kuis\" → 10 soal acak baru dari bank (belum lulus)."
      ],
      [
       "Swipe",
@@ -7063,7 +7433,7 @@
    {
     "code": "B3-14",
     "title": "Kuis Formatif Bab 3",
-    "treatment": "Kuis formatif 5 soal acak dari bank 10, lalu layar hasil dan remedial.",
+    "treatment": "Kuis formatif 10 soal acak dari bank 15, lalu layar hasil dan remedial.",
     "pelajaran": "Penutup · T18 Kuis + T19 Hasil Kuis · Indikator 3.1–3.4",
     "visual": "Satu soal per layar dengan empat pilihan; layar hasil berisi skor, stempel Bab 3 atau daftar slide remedial.",
     "narasi": [
@@ -7075,13 +7445,13 @@
       "k": "p",
       "r": [
        {
-        "t": "bank 10 soal; tampil 5 soal acak (1 dari indikator 3.1, 1 dari 3.2, 2 dari 3.3, 1 dari 3.4), satu soal per layar, dengan umpan balik langsung; lulus bila skor ≥ 80 (4 dari 5 benar). Layar hasil (T19): skor ≥ 80 → \"Kamu lulus Bab 3!\" + animasi stempel. Skor < 80 → \"Hampir! Ulangi bagian berikut, lalu coba lagi.\" + daftar slide remedial sesuai soal yang salah."
+        "t": "bank 15 soal; tampil 10 soal acak (2 dari indikator 3.1, 2 dari 3.2, 4 dari 3.3, 2 dari 3.4), satu soal per layar, dengan umpan balik langsung; lulus bila skor ≥ 80 (8 dari 10 benar). Layar hasil (T19): skor ≥ 80 → \"Kamu lulus Bab 3!\" + animasi stempel. Skor < 80 → \"Hampir! Ulangi bagian berikut, lalu coba lagi.\" + daftar slide remedial sesuai soal yang salah."
        }
       ]
      },
      {
       "k": "lab",
-      "t": "Kisi-kisi bank soal (10 butir; 5 tampil acak):"
+      "t": "Kisi-kisi bank soal (15 butir; 10 tampil acak):"
      },
      {
       "k": "table",
@@ -7382,6 +7752,141 @@
           "t": "B3-11"
          }
         ]
+       ],
+       [
+        [
+         {
+          "t": "11"
+         }
+        ],
+        [
+         {
+          "t": "3.1"
+         }
+        ],
+        [
+         {
+          "t": "C3 Menerapkan"
+         }
+        ],
+        [
+         {
+          "t": "B"
+         }
+        ],
+        [
+         {
+          "t": "B3-04"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "12"
+         }
+        ],
+        [
+         {
+          "t": "3.2"
+         }
+        ],
+        [
+         {
+          "t": "C3 Menerapkan"
+         }
+        ],
+        [
+         {
+          "t": "A"
+         }
+        ],
+        [
+         {
+          "t": "B3-04, B3-07"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "13"
+         }
+        ],
+        [
+         {
+          "t": "3.3"
+         }
+        ],
+        [
+         {
+          "t": "C3 Menerapkan"
+         }
+        ],
+        [
+         {
+          "t": "B"
+         }
+        ],
+        [
+         {
+          "t": "B3-08, B3-10"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "14"
+         }
+        ],
+        [
+         {
+          "t": "3.3"
+         }
+        ],
+        [
+         {
+          "t": "C4 Menganalisis"
+         }
+        ],
+        [
+         {
+          "t": "C"
+         }
+        ],
+        [
+         {
+          "t": "B3-09"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "15"
+         }
+        ],
+        [
+         {
+          "t": "3.4"
+         }
+        ],
+        [
+         {
+          "t": "C3 Menerapkan"
+         }
+        ],
+        [
+         {
+          "t": "C"
+         }
+        ],
+        [
+         {
+          "t": "B3-11"
+         }
+        ]
        ]
       ]
      },
@@ -7490,6 +7995,56 @@
       ]
      },
      {
+      "k": "li",
+      "lvl": 0,
+      "num": "11.",
+      "r": [
+       {
+        "t": "Saat tiba giliranmu, pintu ruang wawancara ternyata sudah terbuka. Apa yang paling tepat kamu lakukan?"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "12.",
+      "r": [
+       {
+        "t": "Setelah kamu mengetuk pintu tiga kali, terdengar suara dari dalam: 「お入りください。」 (Ohairi kudasai.) Apa artinya, dan apa yang kamu lakukan?"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "13.",
+      "r": [
+       {
+        "t": "Pewawancara mempersilakanmu duduk. Sebelum duduk, kamu mengucapkan salam singkat. Ojigi yang sesuai pada saat itu adalah …"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "14.",
+      "r": [
+       {
+        "t": "Rekaman latihan menunjukkan Andi memberi salam kepada pewawancara dengan hanya menundukkan kepala secara cepat, lalu langsung tegak lagi. Apa yang perlu ia perbaiki?"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "15.",
+      "r": [
+       {
+        "t": "Saat menjawab pertanyaan, Siti gugup dan sulit menatap mata pewawancara. Apa yang sebaiknya ia lakukan?"
+       }
+      ]
+     },
+     {
       "k": "lab",
       "t": "Narasi:"
      },
@@ -7506,7 +8061,7 @@
     "interaksi": [
      [
       "Normal",
-      "satu soal per layar, penanda 1/5; tombol Lanjut aktif setelah menjawab."
+      "satu soal per layar, penanda 1/10; tombol Lanjut aktif setelah menjawab."
      ],
      [
       "Hover",
@@ -7514,7 +8069,7 @@
      ],
      [
       "Hit",
-      "pilihan A–D → Show umpan balik dan tombol Lanjut; layar hasil: \"Kembali ke Menu\" atau \"Lanjut ke Bab 4\" (lulus); slide remedial → langsung ke slide itu; \"Ulangi Kuis\" → 5 soal baru dari bank (belum lulus)."
+      "pilihan A–D → Show umpan balik dan tombol Lanjut; layar hasil: \"Kembali ke Menu\" atau \"Lanjut ke Bab 4\" (lulus); slide remedial → langsung ke slide itu; \"Ulangi Kuis\" → 10 soal acak baru dari bank (belum lulus)."
      ],
      [
       "Swipe",
@@ -10407,7 +10962,7 @@
    {
     "code": "B4-17",
     "title": "Kuis Formatif Bab 4",
-    "treatment": "Kuis formatif 5 soal acak dari bank 10, lalu layar hasil dan remedial.",
+    "treatment": "Kuis formatif 10 soal acak dari bank 15, lalu layar hasil dan remedial.",
     "pelajaran": "Penutup · T18 Kuis + T19 Hasil Kuis · Indikator 4.1–4.5",
     "visual": "Satu soal per layar dengan empat pilihan (soal audio memakai tombol putar); layar hasil berisi skor, stempel Bab 4 atau daftar slide remedial.",
     "narasi": [
@@ -10419,13 +10974,13 @@
       "k": "p",
       "r": [
        {
-        "t": "bank 10 soal; tampil 5 soal acak (1 dari setiap indikator 4.1–4.5), satu soal per layar, dengan umpan balik langsung; lulus bila skor ≥ 80 (4 dari 5 benar). Indikator 4.6 diukur lewat penilaian lisan B4-15. Layar hasil (T19): skor ≥ 80 → \"Kamu lulus Bab 4!\" + animasi stempel. Skor < 80 → \"Hampir! Ulangi bagian berikut, lalu coba lagi.\" + daftar slide remedial."
+        "t": "bank 15 soal; tampil 10 soal acak (2 dari setiap indikator 4.1–4.5), satu soal per layar, dengan umpan balik langsung; lulus bila skor ≥ 80 (8 dari 10 benar). Indikator 4.6 diukur lewat penilaian lisan B4-15. Layar hasil (T19): skor ≥ 80 → \"Kamu lulus Bab 4!\" + animasi stempel. Skor < 80 → \"Hampir! Ulangi bagian berikut, lalu coba lagi.\" + daftar slide remedial."
        }
       ]
      },
      {
       "k": "lab",
-      "t": "Kisi-kisi bank soal (10 butir; 5 tampil acak):"
+      "t": "Kisi-kisi bank soal (15 butir; 10 tampil acak):"
      },
      {
       "k": "table",
@@ -10726,6 +11281,141 @@
           "t": "B4-12, B4-13"
          }
         ]
+       ],
+       [
+        [
+         {
+          "t": "11"
+         }
+        ],
+        [
+         {
+          "t": "4.1"
+         }
+        ],
+        [
+         {
+          "t": "C2 Memahami"
+         }
+        ],
+        [
+         {
+          "t": "B"
+         }
+        ],
+        [
+         {
+          "t": "B4-03"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "12"
+         }
+        ],
+        [
+         {
+          "t": "4.3"
+         }
+        ],
+        [
+         {
+          "t": "C3 Menerapkan"
+         }
+        ],
+        [
+         {
+          "t": "A"
+         }
+        ],
+        [
+         {
+          "t": "B4-09"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "13"
+         }
+        ],
+        [
+         {
+          "t": "4.4"
+         }
+        ],
+        [
+         {
+          "t": "C3 Menerapkan"
+         }
+        ],
+        [
+         {
+          "t": "B"
+         }
+        ],
+        [
+         {
+          "t": "B4-07, B4-14"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "14"
+         }
+        ],
+        [
+         {
+          "t": "4.4"
+         }
+        ],
+        [
+         {
+          "t": "C3 Menerapkan"
+         }
+        ],
+        [
+         {
+          "t": "C"
+         }
+        ],
+        [
+         {
+          "t": "B4-08, B4-14"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "15"
+         }
+        ],
+        [
+         {
+          "t": "4.5"
+         }
+        ],
+        [
+         {
+          "t": "C4 Menganalisis"
+         }
+        ],
+        [
+         {
+          "t": "D"
+         }
+        ],
+        [
+         {
+          "t": "B4-09, B4-13"
+         }
+        ]
        ]
       ]
      },
@@ -10838,6 +11528,56 @@
       ]
      },
      {
+      "k": "li",
+      "lvl": 0,
+      "num": "11.",
+      "r": [
+       {
+        "t": "Dalam jikoshoukai-nya, Andi menyebut bahwa ia pernah bekerja di restoran. Setelah itu pewawancara berkata, \"Ceritakan pekerjaanmu di restoran.\" Fungsi jikoshoukai apa yang terlihat dari kejadian ini?"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "12.",
+      "r": [
+       {
+        "t": "Saat menyampaikan motivasi, kamu ingin menyebut \"perusahaan Bapak/Ibu\" secara sopan kepada pewawancara. Kata yang paling tepat adalah …"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "13.",
+      "r": [
+       {
+        "t": "Sinta baru lulus SMK tahun ini dan belum pernah bekerja. Ia sudah belajar bahasa Jepang selama delapan bulan di LPK. Isi blok 3 (latar belakang) yang paling tepat untuk jikoshoukai Sinta adalah …"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "14.",
+      "r": [
+       {
+        "t": "Budi bekerja di sebuah toko selama tiga tahun dan tidak pernah sekali pun terlambat. Isi blok 4 (kelebihan) yang paling sesuai untuk jikoshoukai Budi adalah …"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "15.",
+      "r": [
+       {
+        "t": "Jikoshoukai Dimas sudah lengkap dan lancar, tetapi blok 5-nya berbunyi 「お金がほしいので、日本で働きたいです。」 (Okane ga hoshii node, Nihon de hatarakitai desu. \"Karena saya ingin uang, saya ingin bekerja di Jepang.\") Perbaikan yang paling tepat adalah …"
+       }
+      ]
+     },
+     {
       "k": "lab",
       "t": "Narasi:"
      },
@@ -10854,7 +11594,7 @@
     "interaksi": [
      [
       "Normal",
-      "satu soal per layar, penanda 1/5; tombol Lanjut aktif setelah menjawab."
+      "satu soal per layar, penanda 1/10; tombol Lanjut aktif setelah menjawab."
      ],
      [
       "Hover",
@@ -10862,7 +11602,7 @@
      ],
      [
       "Hit",
-      "pilihan A–D → Show umpan balik dan tombol Lanjut; layar hasil: \"Kembali ke Menu\" atau \"Lanjut ke Bab 5\" (lulus); slide remedial → langsung ke slide itu; \"Ulangi Kuis\" → 5 soal baru dari bank (belum lulus)."
+      "pilihan A–D → Show umpan balik dan tombol Lanjut; layar hasil: \"Kembali ke Menu\" atau \"Lanjut ke Bab 5\" (lulus); slide remedial → langsung ke slide itu; \"Ulangi Kuis\" → 10 soal acak baru dari bank (belum lulus)."
      ],
      [
       "Swipe",
@@ -13160,7 +13900,7 @@
    {
     "code": "B5-15",
     "title": "Kuis Formatif Bab 5",
-    "treatment": "Kuis formatif 5 soal acak dari bank 10, lalu layar hasil dan remedial.",
+    "treatment": "Kuis formatif 10 soal acak dari bank 15, lalu layar hasil dan remedial.",
     "pelajaran": "Penutup · T18 Kuis + T19 Hasil Kuis · Indikator 5.1–5.4",
     "visual": "Satu soal per layar dengan empat pilihan (soal menyimak memakai tombol putar, teks tersembunyi); layar hasil berisi skor, stempel Bab 5 atau daftar slide remedial.",
     "narasi": [
@@ -13172,13 +13912,13 @@
       "k": "p",
       "r": [
        {
-        "t": "bank 10 soal; tampil 5 soal acak (1 dari 5.1, 2 dari 5.2, 1 dari 5.3, 1 dari 5.4), satu soal per layar, dengan umpan balik langsung. Soal 1–2 adalah soal menyimak: teks pertanyaan tidak ditampilkan sebelum peserta menjawab. Lulus bila skor ≥ 80. Layar hasil (T19): skor ≥ 80 → \"Kamu lulus Bab 5!\" + animasi stempel. Skor < 80 → \"Hampir! Ulangi bagian berikut, lalu coba lagi.\" + daftar slide remedial."
+        "t": "bank 15 soal; tampil 10 soal acak (2 dari 5.1, 4 dari 5.2, 2 dari 5.3, 2 dari 5.4), satu soal per layar, dengan umpan balik langsung. Soal 1, 2, dan 11 adalah soal menyimak: teks pertanyaan tidak ditampilkan sebelum peserta menjawab. Lulus bila skor ≥ 80. Layar hasil (T19): skor ≥ 80 → \"Kamu lulus Bab 5!\" + animasi stempel. Skor < 80 → \"Hampir! Ulangi bagian berikut, lalu coba lagi.\" + daftar slide remedial."
        }
       ]
      },
      {
       "k": "lab",
-      "t": "Kisi-kisi bank soal (10 butir; 5 tampil acak):"
+      "t": "Kisi-kisi bank soal (15 butir; 10 tampil acak):"
      },
      {
       "k": "table",
@@ -13479,6 +14219,141 @@
           "t": "B5-11"
          }
         ]
+       ],
+       [
+        [
+         {
+          "t": "11"
+         }
+        ],
+        [
+         {
+          "t": "5.1"
+         }
+        ],
+        [
+         {
+          "t": "C2 Memahami"
+         }
+        ],
+        [
+         {
+          "t": "A"
+         }
+        ],
+        [
+         {
+          "t": "B5-08"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "12"
+         }
+        ],
+        [
+         {
+          "t": "5.2"
+         }
+        ],
+        [
+         {
+          "t": "C3 Menerapkan"
+         }
+        ],
+        [
+         {
+          "t": "B"
+         }
+        ],
+        [
+         {
+          "t": "B5-03, B5-05"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "13"
+         }
+        ],
+        [
+         {
+          "t": "5.2"
+         }
+        ],
+        [
+         {
+          "t": "C3 Menerapkan"
+         }
+        ],
+        [
+         {
+          "t": "C"
+         }
+        ],
+        [
+         {
+          "t": "B5-10"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "14"
+         }
+        ],
+        [
+         {
+          "t": "5.3"
+         }
+        ],
+        [
+         {
+          "t": "C3 Menerapkan"
+         }
+        ],
+        [
+         {
+          "t": "D"
+         }
+        ],
+        [
+         {
+          "t": "B5-09"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "15"
+         }
+        ],
+        [
+         {
+          "t": "5.4"
+         }
+        ],
+        [
+         {
+          "t": "C3 Menerapkan"
+         }
+        ],
+        [
+         {
+          "t": "C"
+         }
+        ],
+        [
+         {
+          "t": "B5-11"
+         }
+        ]
        ]
       ]
      },
@@ -13594,6 +14469,56 @@
       ]
      },
      {
+      "k": "li",
+      "lvl": 0,
+      "num": "11.",
+      "r": [
+       {
+        "t": "Dengarkan pertanyaan pewawancara. Pewawancara menanyakan tentang …"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "12.",
+      "r": [
+       {
+        "t": "Pewawancara bertanya 「体力に自信がありますか。」 (Tairyoku ni jishin ga arimasu ka. \"Apakah kamu yakin dengan stamina fisikmu?\") Andi hanya menjawab 「はい、大丈夫です。」 (Hai, daijoubu desu. \"Ya, tidak masalah.\") Menurut pola Jawab → Alasan → Semangat, apa yang sebaiknya ia tambahkan?"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "13.",
+      "r": [
+       {
+        "t": "Pewawancara bertanya 「フォークリフトの経験はありますか。」 (Fookurifuto no keiken wa arimasu ka. \"Apakah kamu punya pengalaman mengoperasikan forklift?\") Kamu belum pernah mengoperasikannya. Jawaban mana yang paling tepat?"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "14.",
+      "r": [
+       {
+        "t": "Kamu sudah dua kali meminta pewawancara mengulang pertanyaannya, tetapi masih belum paham. Apa yang paling tepat kamu lakukan?"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "15.",
+      "r": [
+       {
+        "t": "Pewawancara bertanya 「何か質問はありますか。」 (Nanika shitsumon wa arimasu ka. \"Apakah ada pertanyaan?\"), padahal semua hal yang ingin kamu tanyakan sudah dijelaskan selama wawancara. Jawaban yang paling tepat adalah …"
+       }
+      ]
+     },
+     {
       "k": "lab",
       "t": "Narasi:"
      },
@@ -13610,7 +14535,7 @@
     "interaksi": [
      [
       "Normal",
-      "satu soal per layar, penanda 1/5; tombol Lanjut aktif setelah menjawab."
+      "satu soal per layar, penanda 1/10; tombol Lanjut aktif setelah menjawab."
      ],
      [
       "Hover",
@@ -13618,7 +14543,7 @@
      ],
      [
       "Hit",
-      "tombol putar (soal menyimak) → audio; pilihan A–D → Show umpan balik dan tombol Lanjut; layar hasil: \"Kembali ke Menu\" atau \"Lanjut ke Bab 6\" (lulus); slide remedial → langsung ke slide itu; \"Ulangi Kuis\" → 5 soal baru dari bank (belum lulus)."
+      "tombol putar (soal menyimak) → audio; pilihan A–D → Show umpan balik dan tombol Lanjut; layar hasil: \"Kembali ke Menu\" atau \"Lanjut ke Bab 6\" (lulus); slide remedial → langsung ke slide itu; \"Ulangi Kuis\" → 10 soal acak baru dari bank (belum lulus)."
      ],
      [
       "Swipe",
@@ -14783,7 +15708,7 @@
    {
     "code": "B6-11",
     "title": "Kuis Formatif Bab 6",
-    "treatment": "Kuis formatif 5 soal acak; lulus membuka Simulasi bila enam stempel lengkap.",
+    "treatment": "Kuis formatif 10 soal acak dari bank 15; lulus membuka Simulasi bila enam stempel lengkap.",
     "pelajaran": "Penutup · T18 Kuis + T19 Hasil Kuis · Indikator 6.1–6.3",
     "visual": "Satu soal per layar; layar hasil berisi skor, stempel Bab 6, dan pesan \"Simulasi Mensetsu terbuka!\" bila stempel lengkap.",
     "narasi": [
@@ -14795,13 +15720,13 @@
       "k": "p",
       "r": [
        {
-        "t": "bank 10 soal; tampil 5 soal acak (2 dari 6.1, 2 dari 6.2, 1 dari 6.3), satu soal per layar, dengan umpan balik langsung; lulus bila skor ≥ 80. Layar hasil (T19): skor ≥ 80 → \"Kamu lulus Bab 6!\" + animasi stempel; bila stempel Bab 1–6 lengkap → \"Simulasi Mensetsu terbuka!\". Skor < 80 → \"Hampir! Ulangi bagian berikut, lalu coba lagi.\" + daftar slide remedial."
+        "t": "bank 15 soal; tampil 10 soal acak (4 dari 6.1, 4 dari 6.2, 2 dari 6.3), satu soal per layar, dengan umpan balik langsung; lulus bila skor ≥ 80. Layar hasil (T19): skor ≥ 80 → \"Kamu lulus Bab 6!\" + animasi stempel; bila stempel Bab 1–6 lengkap → \"Simulasi Mensetsu terbuka!\". Skor < 80 → \"Hampir! Ulangi bagian berikut, lalu coba lagi.\" + daftar slide remedial."
        }
       ]
      },
      {
       "k": "lab",
-      "t": "Kisi-kisi bank soal (10 butir; 5 tampil acak):"
+      "t": "Kisi-kisi bank soal (15 butir; 10 tampil acak):"
      },
      {
       "k": "table",
@@ -15102,6 +16027,141 @@
           "t": "B6-08"
          }
         ]
+       ],
+       [
+        [
+         {
+          "t": "11"
+         }
+        ],
+        [
+         {
+          "t": "6.1"
+         }
+        ],
+        [
+         {
+          "t": "C3 Menerapkan"
+         }
+        ],
+        [
+         {
+          "t": "B"
+         }
+        ],
+        [
+         {
+          "t": "B6-06"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "12"
+         }
+        ],
+        [
+         {
+          "t": "6.2"
+         }
+        ],
+        [
+         {
+          "t": "C3 Menerapkan"
+         }
+        ],
+        [
+         {
+          "t": "C"
+         }
+        ],
+        [
+         {
+          "t": "B6-04"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "13"
+         }
+        ],
+        [
+         {
+          "t": "6.2"
+         }
+        ],
+        [
+         {
+          "t": "C3 Menerapkan"
+         }
+        ],
+        [
+         {
+          "t": "B"
+         }
+        ],
+        [
+         {
+          "t": "B6-05, B6-06"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "14"
+         }
+        ],
+        [
+         {
+          "t": "6.3"
+         }
+        ],
+        [
+         {
+          "t": "C3 Menerapkan"
+         }
+        ],
+        [
+         {
+          "t": "A"
+         }
+        ],
+        [
+         {
+          "t": "B6-06, B6-07"
+         }
+        ]
+       ],
+       [
+        [
+         {
+          "t": "15"
+         }
+        ],
+        [
+         {
+          "t": "6.3"
+         }
+        ],
+        [
+         {
+          "t": "C3 Menerapkan"
+         }
+        ],
+        [
+         {
+          "t": "D"
+         }
+        ],
+        [
+         {
+          "t": "B6-08"
+         }
+        ]
        ]
       ]
      },
@@ -15210,6 +16270,56 @@
       ]
      },
      {
+      "k": "li",
+      "lvl": 0,
+      "num": "11.",
+      "r": [
+       {
+        "t": "Kamu memegang tas di tangan kanan dan hendak membuka pintu untuk keluar dari ruang wawancara. Cara keluar yang paling tepat adalah …"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "12.",
+      "r": [
+       {
+        "t": "Pewawancara berkata 「以上で面接を終わります。」 (Ijou de mensetsu o owarimasu. \"Dengan ini wawancara selesai.\") Sambil masih duduk, ungkapan yang paling tepat adalah …"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "13.",
+      "r": [
+       {
+        "t": "Saat menutup wawancara, kamu melakukan ojigi di samping kursi, lalu di depan pintu sebelum keluar. Jenis ojigi yang tepat secara berurutan adalah …"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "14.",
+      "r": [
+       {
+        "t": "Hari itu hujan dan udaranya dingin. Setelah keluar dari ruang wawancara, kapan sebaiknya kamu mengenakan mantel?"
+       }
+      ]
+     },
+     {
+      "k": "li",
+      "lvl": 0,
+      "num": "15.",
+      "r": [
+       {
+        "t": "Wawancara online sudah selesai dan sambungan sudah terputus. Apa yang sebaiknya kamu lakukan sebelum bersantai?"
+       }
+      ]
+     },
+     {
       "k": "lab",
       "t": "Narasi:"
      },
@@ -15226,7 +16336,7 @@
     "interaksi": [
      [
       "Normal",
-      "satu soal per layar, penanda 1/5; tombol Lanjut aktif setelah menjawab."
+      "satu soal per layar, penanda 1/10; tombol Lanjut aktif setelah menjawab."
      ],
      [
       "Hover",
@@ -15234,7 +16344,7 @@
      ],
      [
       "Hit",
-      "pilihan A–D → Show umpan balik dan tombol Lanjut; layar hasil: \"Mulai Simulasi\" (enam stempel lengkap) atau \"Kembali ke Menu\"; slide remedial → langsung ke slide itu; \"Ulangi Kuis\" → 5 soal baru dari bank (belum lulus)."
+      "pilihan A–D → Show umpan balik dan tombol Lanjut; layar hasil: \"Mulai Simulasi\" (enam stempel lengkap) atau \"Kembali ke Menu\"; slide remedial → langsung ke slide itu; \"Ulangi Kuis\" → 10 soal acak baru dari bank (belum lulus)."
      ],
      [
       "Swipe",

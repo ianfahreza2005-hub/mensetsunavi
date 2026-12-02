@@ -88,12 +88,28 @@
   }
   /* teks umpan balik naskah kadang memuat kode slide ("Pelajari lagi: B2-04 Houkoku", "(B1-05, B1-06)"); peserta tidak boleh melihat
      kode slide, jadi kode diganti judul slide yang bisa diklik. Masukan sudah di-escape. */
+  /* kode slide di teks (mis. "Pelajari lagi: B1-09 Persiapan 3.") diganti tautan berjudul lengkap. Kata-kata sesudah kode
+     yang merupakan bagian judul ikut dibuang (sampai tanda baca), supaya judul tidak tampil dua kali ("… Mental 3."). */
   function tanpaKode(t) {
-    return String(t).replace(/\b(B\d-\d\d)(\s+[A-Z][\w-]*)?/g, function (m, kode, kata) {
-      var l = slideLink(kode); if (!l) return m;
-      var ekor = kata && l.judul.toLowerCase().indexOf(kata.trim().toLowerCase()) >= 0 ? '' : (kata || '');
-      return '<a href="' + l.href + '">' + esc(l.judul) + '</a>' + ekor;
-    });
+    t = String(t);
+    var out = '', last = 0, re = /\bB\d-\d\d\b/g, m;
+    while ((m = re.exec(t))) {
+      var l = slideLink(m[0]); if (!l) continue;
+      var j = re.lastIndex, judul = l.judul.toLowerCase(), w, HURUF = /[A-Za-z0-9À-ɏ぀-ヿ一-鿿]/;
+      var sela = /^\s+/.exec(t.slice(j)), s2 = sela ? t.slice(j + sela[0].length).toLowerCase() : '', n = 0;
+      while (n < s2.length && n < judul.length && s2[n] === judul[n]) n++;   /* awalan judul yang ditulis ulang di teks */
+      if (n < s2.length && HURUF.test(s2[n]) && n && HURUF.test(s2[n - 1])) n = s2.lastIndexOf(' ', n) + 1;   /* jangan memotong kata */
+      if (n >= 3) j += sela[0].length + n;
+      else while ((w = /^\s+(\S+)/.exec(t.slice(j)))) {   /* cadangan: kata demi kata yang ada di judul (mis. "B2-04 Houkoku.") */
+        var inti = w[1].replace(/[.,;:!?”"’)]+$/, ''), tanda = w[1].slice(inti.length);
+        if (!inti || /^(dan|atau|s\.d)$/i.test(inti) || judul.indexOf(inti.toLowerCase()) < 0) break;
+        j += w[0].length - tanda.length;
+        if (tanda) break;
+      }
+      out += t.slice(last, m.index) + '<a href="' + l.href + '">' + esc(l.judul) + '</a>';
+      last = j; re.lastIndex = j;
+    }
+    return out + t.slice(last);
   }
   /* versi teks biasa (untuk isi tombol/pilihan): kode slide diganti judulnya dalam tanda petik */
   function tanpaKodeTeks(t) {
@@ -375,8 +391,8 @@
   /* jalur soal di bawah: kotak per soal. Kuis bab: ✓/✗, skor sementara, meteran menuju 80 dan stempel 済.
      Pre/post-test: hanya status dijawab (tanpa nilai); kotak soal yang sudah dijawab bisa diklik. */
   function jalurKuis(Q, ans, i, b) {
-    var right = ans.filter(Boolean).length, done = ans.filter(function (x) { return x !== undefined; }).length, skor = right * 20;
-    var butuh = Math.max(0, 4 - right), sisa = Q.length - done;
+    var perlu = Math.ceil(Q.length * 0.8), right = ans.filter(Boolean).length, done = ans.filter(function (x) { return x !== undefined; }).length, skor = Math.round(right / Q.length * 100);
+    var butuh = Math.max(0, perlu - right), sisa = Q.length - done;
     var ket = butuh === 0 ? 'Skor 80 tercapai! Stempel ' + b.label + ' menunggu di akhir kuis.'
       : butuh <= sisa ? 'Butuh ' + butuh + ' jawaban tepat lagi untuk stempel ' + b.label + '.'
       : 'Selesaikan dulu, lalu ulangi kuis dengan soal lain untuk mendapat stempel.';
@@ -385,7 +401,7 @@
       return '<span class="jl-t ' + st + '"><b>' + (k + 1) + '</b><i aria-hidden="true">' + (st === 'ok' ? '✓' : st === 'no' ? '✗' : '') + '</i></span>';
     }).join('') + '</div><div class="jl-skor"><small>Skor sementara</small><b>' + skor + '</b><span>/100</span></div>' +
       '<div class="jl-target"><div class="jl-bar"><i style="width:' + skor + '%"></i><em style="left:80%"><span>80</span></em></div><small>' + esc(ket) + '</small></div>' +
-      '<div class="jl-hanko' + (butuh === 0 ? ' on' : '') + '" style="--isi:' + Math.min(1, right / 4) + '"><span class="jp">済</span></div></div>';
+      '<div class="jl-hanko' + (butuh === 0 ? ' on' : '') + '" style="--isi:' + Math.min(1, right / perlu) + '"><span class="jp">済</span></div></div>';
   }
   function jalurTes(N, ans, i, root) {
     var done = ans.filter(Boolean).length;
@@ -645,7 +661,7 @@
       inner = '<div class="body">' + petaBab(b, k) + '<div class="sl-head"><div class="sl-ht"><h2 class="slide-h">Kuis ' + esc(b.label) + '</h2></div></div>' +
         '<div class="duo"><div class="duo-l">' +
         '<div class="card quiz-intro"><div class="hanko' + (st.stamp ? ' got' : ' ghost') + '"><span class="jp">済</span></div><div>' +
-        '<p><b>5 soal</b>, satu per layar, dengan umpan balik langsung. Dapatkan skor <b>80</b> untuk stempel ' + esc(b.label) + '.</p>' +
+        '<p><b>' + Math.min(KUIS_N, b.kuis.length) + ' soal</b>, satu per layar, dengan umpan balik langsung. Dapatkan skor <b>80</b> untuk stempel ' + esc(b.label) + '.</p>' +
         '<p class="mini">' + (!st.best ? 'Kalau belum mencapai 80, kamu bisa mengulang dengan soal yang berbeda.' :
           'Skor terbaikmu: <b>' + st.best + '</b>' + (st.stamp ? ' · stempel sudah didapat.' : '. Ulangi dengan soal yang berbeda sampai mencapai 80.')) + '</p></div></div>' +
         '<a class="btn full" href="#/kuis/' + n + '">' + (st.best ? 'Ulangi kuis' : 'Mulai kuis') + ic('next') + '</a></div>' +
@@ -702,7 +718,15 @@
     5: { bg: 'kuis_b5', sinar: 'senja', hias: [{ bentuk: 'kelopak', warna: ['#F7C9E4', '#EBB8F2', '#FFD9EC', '#D9A6E8'], n: 0.7 }, { bentuk: 'cahaya', warna: ['#FFE2A8', '#FFD08A', '#FFF0C9'], n: 0.3 }] },
     6: { bg: null, sinar: 'senja', hias: [{ bentuk: 'daun', warna: ['#8DB86B', '#A9C96F', '#6FA05A'], n: 0.6 }, { bentuk: 'kelopak', warna: ['#FFD6E0', '#FBE4EB'], n: 0.4 }] }
   };
-  var ANGKA = '一二三四五';
+  var ANGKA = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+  var KUIS_N = 10;   /* kuis bab: 10 soal per percobaan dari bank 15; skor 80 (8 dari 10) memberi stempel */
+  /* ambil soal per indikator sesuai naskah (b.kuisSusun, mis. 1.1: 4 · 1.2: 2 · 1.3: 4), lalu urutannya diacak */
+  function ambilSoal(b) {
+    var su = b.kuisSusun, out = [];
+    if (su) Object.keys(su).forEach(function (ind) { out = out.concat(shuffle(b.kuis.filter(function (q) { return q.ind === ind; })).slice(0, su[ind])); });
+    if (out.length < Math.min(KUIS_N, b.kuis.length)) out = out.concat(shuffle(b.kuis.filter(function (q) { return out.indexOf(q) < 0; })).slice(0, KUIS_N - out.length));
+    return shuffle(out);
+  }
   var kuisBunyi = (function () { try { return localStorage.getItem('mn-kuis-bunyi') !== '0'; } catch (e) { return true; } })(), actx = null;
   /* bunyi pendek dengan Web Audio (tanpa file): lonceng dua nada saat tepat, nada turun lembut saat kurang tepat */
   function bunyiKuis(jenis) {
@@ -723,7 +747,7 @@
   /* AudioContext dibuat saat peramban senggang (membuatnya ±30 ms), bukan di dalam klik jawaban; dilanjutkan saat bunyi pertama */
   function siapBunyi() { if (!actx && kuisBunyi) try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } }
   function acakDari(a) { return a[Math.floor(Math.random() * a.length)]; }
-  function kjSkor() { return quiz.ans.filter(Boolean).length * 20; }
+  function kjSkor() { return Math.round(quiz.ans.filter(Boolean).length / quiz.qs.length * 100); }
   function kjJejak() {
     return quiz.qs.map(function (_, k) {
       var st = quiz.ans[k] === undefined ? (k === quiz.i ? 'now' : '') : quiz.ans[k] ? 'ok' : 'no';
@@ -732,16 +756,18 @@
   }
   /* soal dengar (naskah: "Transkrip (ditampilkan setelah menjawab): 「…」"): tombol putar, transkrip baru tampil setelah menjawab */
   function kjDengar(q, dijawab) {
-    var bg = String(q.stem).split(/\n?Transkrip\s*\([^)]*\):\s*/);
-    if (bg.length < 2) return { tanya: fmtStem(q.stem), dengar: '' };
+    /* catatan naskah "(Arti … tidak ditampilkan …)" hanya untuk tim, tidak ditampilkan ke peserta */
+    var stem = String(q.stem).replace(/\s*\((Arti|Romaji)[^)]*(ditampilkan|menguji)[^)]*\)/g, '');
+    var bg = stem.split(/\n?Transkrip\s*\([^)]*\):\s*/);
+    if (bg.length < 2) return { tanya: fmtStem(stem), dengar: '' };
     var jp = (/「([^」]+)」/.exec(bg[1]) || [0, ''])[1];
     return { tanya: fmtStem(bg[0]), dengar: '<div class="kj-dengar"><button class="kj-putar" data-t="' + esc(jp) + '" aria-label="Putar pertanyaan pewawancara">' + ic('speaker') + '<span>Putar pertanyaan</span></button>' +
       '<p class="kj-transkrip"' + (dijawab ? '' : ' hidden') + '><small>Transkrip</small>' + fmtStem(bg[1]) + '</p></div>' };
   }
   function kjPapan(b, q, i, pick) {
     var dijawab = pick != null, dg = kjDengar(q, dijawab);
-    return '<section class="kj-papan' + (dijawab ? ' statis' : '') + '" aria-label="Soal ' + (i + 1) + ' dari 5">' +
-      '<div class="kj-ema"><span class="kj-tali" aria-hidden="true"></span><span class="kj-mon jp">第' + ANGKA[i] + '問</span><span class="kj-nomor">Soal ' + (i + 1) + ' dari 5</span></div>' +
+    return '<section class="kj-papan' + (dijawab ? ' statis' : '') + '" aria-label="Soal ' + (i + 1) + ' dari ' + quiz.qs.length + '">' +
+      '<div class="kj-ema"><span class="kj-tali" aria-hidden="true"></span><span class="kj-mon jp">第' + ANGKA[i] + '問</span><span class="kj-nomor">Soal ' + (i + 1) + ' dari ' + quiz.qs.length + '</span></div>' +
       '<div class="kj-isi"><p class="kj-tanya">' + dg.tanya + '</p>' + dg.dengar + kosaSoal(q, b) +
       '<div class="kj-opsi" role="group" aria-label="Pilihan jawaban">' + q.opts.map(function (o, k) {
         var L = 'ABCD'[k], cls = dijawab ? (L === q.key ? ' benar' : L === pick ? ' salah' : ' redup') : '';
@@ -757,7 +783,7 @@
   }
   function scrKuis(n) {
     var b = D.bab[n - 1]; if (!b) return go('#/rak');
-    if (!quiz || quiz.n !== n || quiz.done) quiz = { n: n, qs: shuffle(b.kuis).slice(0, 5), i: 0, ans: [], pick: [], runtun: 0, intro: false, done: false };
+    if (!quiz || quiz.n !== n || quiz.done) quiz = { n: n, qs: ambilSoal(b), i: 0, ans: [], pick: [], runtun: 0, intro: false, done: false };
     var T = KUIS_TEMA[n] || KUIS_TEMA[1], last = b.slides.length - 1, i = quiz.i, q = quiz.qs[i], pick = quiz.pick[i];
     var intro = !quiz.intro && !gerakKurang() && !kjLewatiBuka; quiz.intro = true; kjLewatiBuka = false;
     var napas = ((Date.now() / 1000) % 120).toFixed(1);   /* latar "bernapas" bersambung walau layar digambar ulang */
@@ -774,7 +800,7 @@
       '<main class="kj-panggung">' + kjPapan(b, q, i, pick) + '</main><div class="kj-kilat" aria-hidden="true"></div>' +
       (pick != null ? kjLembar(q, i, quiz.ans[i], true) : '') +
       (intro ? '<div class="kj-buka" aria-hidden="true"><div class="kj-bk-isi"><span class="kj-bk-eb">Kuis · ' + esc(b.label) + '</span><span class="kj-bk-kj jp">' + esc(b.kj) + '</span>' +
-        '<span class="kj-bk-garis"></span><span class="kj-bk-t">' + esc(b.title) + '</span><span class="kj-bk-ket">5 soal · skor 80 untuk stempel <span class="jp">済</span></span></div></div>' : '') +
+        '<span class="kj-bk-garis"></span><span class="kj-bk-t">' + esc(b.title) + '</span><span class="kj-bk-ket">' + quiz.qs.length + ' soal · skor 80 untuk stempel <span class="jp">済</span></span></div></div>' : '') +
       '</div>', { imersif: true, kelas: 'kuis-j' });
     var sc = view.querySelector('.screen.kj');
     if (window.MN_HIASAN) MN_HIASAN.mulai(T.hias, sc.querySelector('.kj-latar'));
@@ -890,7 +916,7 @@
     var b = D.bab[n - 1], Q = quiz.qs, sc = view.querySelector('.screen.kj');
     quiz.done = true;
     var adaSebelum = !!ST.bab(n).stamp;
-    var right = quiz.ans.filter(Boolean).length, score = right * 20, stamp = ST.quiz(n, score), baru = stamp && !adaSebelum;
+    var right = quiz.ans.filter(Boolean).length, score = Math.round(right / Q.length * 100), stamp = ST.quiz(n, score), baru = stamp && !adaSebelum;
     var best = ST.bab(n).best, lulus = score >= 80;
     var remed = []; Q.forEach(function (q, k) { if (!quiz.ans[k]) q.remed.forEach(function (c) { if (remed.indexOf(c) < 0) remed.push(c); }); });
     var judulH = lulus ? 'Kamu lulus ' + b.label + '!' : adaSebelum ? 'Skor kali ini ' + score + '.' : 'Hampir! Butuh skor 80 untuk stempel.';

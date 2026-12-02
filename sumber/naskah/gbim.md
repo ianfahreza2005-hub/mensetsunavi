@@ -59,12 +59,12 @@ Komponen berikut tidak membawa TIK sendiri, tetapi mendukung ketercapaian TIK 1�
 | Bagian | Slide/momen | Durasi | Kuis/evaluasi |
 |---|---|---|---|
 | Pre-test | 20 soal | ±15 menit | Skor awal |
-| Bab 1 | 12 | ±8 menit | Kuis 5 soal |
-| Bab 2 | 13 | ±12 menit | Kuis 5 soal |
-| Bab 3 | 14 (termasuk 1 layer) | ±12 menit | Kuis 5 soal |
-| Bab 4 | 17 | ±18 menit | Kuis 5 soal + lisan |
-| Bab 5 | 15 | ±15 menit | Kuis 5 soal + lisan |
-| Bab 6 | 11 (termasuk 1 kartu) | ±8 menit | Kuis 5 soal |
+| Bab 1 | 12 | ±8 menit | Kuis 10 soal |
+| Bab 2 | 13 | ±12 menit | Kuis 10 soal |
+| Bab 3 | 14 (termasuk 1 layer) | ±12 menit | Kuis 10 soal |
+| Bab 4 | 17 | ±18 menit | Kuis 10 soal + lisan |
+| Bab 5 | 15 | ±15 menit | Kuis 10 soal + lisan |
+| Bab 6 | 11 (termasuk 1 kartu) | ±8 menit | Kuis 10 soal |
 | Simulasi | 13 momen | ±15 menit | Skor simulasi |
 | Post-test | 20 soal | ±15 menit | Skor akhir |
 | Rapor | 3 layar | – | Nilai Sumatif |

@@ -26,7 +26,7 @@ Bab 6 berisi 10 slide (B6-08 tampil sebagai kartu di B6-07) (±8 menit) tentang 
 | B6-08 | Menutup Wawancara Online | Materi (kartu di B6-07) | 6.2, 6.3 |
 | B6-09 | Aktivitas: Susun dan Lengkapi Langkah Penutup | Latihan | 6.1, 6.2 |
 | B6-10 | Rangkuman Bab 6 dan Peta Alur Lengkap | Rangkuman | 6.1–6.3 |
-| B6-11 | Kuis Formatif (bank 10 soal) dan Hasil | Evaluasi | 6.1–6.3 |
+| B6-11 | Kuis Formatif (bank 15 soal) dan Hasil | Evaluasi | 6.1–6.3 |
 
 ## Naskah Slide
 
@@ -179,7 +179,7 @@ Peta alur lengkap Mensetsu Navi (visual garis waktu): persiapan (Bab 1) → 入�
 
 ## B6-11 · Kuis Formatif Bab 6
 
-Kuis Bab 6 memakai bank 10 soal; setiap percobaan menampilkan 5 soal acak (2 dari 6.1, 2 dari 6.2, 1 dari 6.3), satu soal per layar. Skor minimal 80 (4 dari 5 benar) memberi stempel Bab 6 dan membuka Simulasi Mensetsu bila Bab 1–5 juga sudah lulus. Kunci tersebar (A3, B2, C3, D2).
+Kuis Bab 6 memakai bank 15 soal; setiap percobaan menampilkan 10 soal acak (4 dari 6.1, 4 dari 6.2, 2 dari 6.3), satu soal per layar. Skor minimal 80 (8 dari 10 benar) memberi stempel Bab 6 dan membuka Simulasi Mensetsu bila Bab 1–5 juga sudah lulus. Kunci tersebar (A4, B4, C4, D3).
 
 | No | Indikator | Level kognitif | Kunci | Slide remedial |
 |---|---|---|---|---|
@@ -193,6 +193,11 @@ Kuis Bab 6 memakai bank 10 soal; setiap percobaan menampilkan 5 soal acak (2 dar
 | 8 | 6.3 | C3 Menerapkan | C | B6-07 |
 | 9 | 6.3 | C3 Menerapkan | B | B6-07 |
 | 10 | 6.3 | C3 Menerapkan | A | B6-08 |
+| 11 | 6.1 | C3 Menerapkan | B | B6-06 |
+| 12 | 6.2 | C3 Menerapkan | C | B6-04 |
+| 13 | 6.2 | C3 Menerapkan | B | B6-05, B6-06 |
+| 14 | 6.3 | C3 Menerapkan | A | B6-06, B6-07 |
+| 15 | 6.3 | C3 Menerapkan | D | B6-08 |
 
 ### Soal 1 · Indikator 6.1 · C2
 
@@ -364,10 +369,95 @@ Pada wawancara online, pewawancara berkata 「本日はありがとうござい�
 
 **Umpan balik kurang tepat:** “Kurang tepat. Etika penutup online mirip tatap muka: jangan pergi lebih dulu. Pelajari lagi: B6-08.”
 
+### Soal 11 · Indikator 6.1 · C3
+
+Kamu memegang tas di tangan kanan dan hendak membuka pintu untuk keluar dari ruang wawancara. Cara keluar yang paling tepat adalah …
+
+- A. Membuka pintu dengan tangan kanan sambil memindahkan tas, lalu keluar tanpa menoleh.
+- B. Membuka pintu dengan tangan kiri agar tidak membelakangi pewawancara sepenuhnya, lalu menutupnya pelan dari luar.
+- C. Membiarkan pintu terbuka setelah keluar agar pewawancara tidak terganggu suara pintu.
+- D. Keluar ruangan, lalu mengenakan jaket di depan pintu sebelum menutupnya.
+
+**Kunci: B**
+
+**Penjelasan:** buka pintu dengan tangan yang tidak memegang tas agar badanmu tidak membelakangi pewawancara sepenuhnya, lalu tutup pintu dengan pelan setelah di luar. A membelakangi pewawancara, C membiarkan pintu terbuka, dan D memakai jaket di dalam kantor, padahal jaket dipakai setelah keluar gedung.
+
+**Umpan balik tepat:** “Tepat! Buka pintu dengan tangan yang bebas agar tidak membelakangi pewawancara, lalu tutup pelan dari luar.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Perhatikan tangan mana yang membuka pintu, arah badanmu, dan cara menutup pintu. Jaket juga baru dipakai setelah keluar gedung. Pelajari lagi: B6-06 Langkah 4–5.”
+
+### Soal 12 · Indikator 6.2 · C3
+
+Pewawancara berkata 「以上で面接を終わります。」 (Ijou de mensetsu o owarimasu. “Dengan ini wawancara selesai.”) Sambil masih duduk, ungkapan yang paling tepat adalah …
+
+- A. 「お疲れさまでした。」 (Otsukaresama deshita. “Terima kasih atas kerja kerasnya.”)
+- B. 「失礼しました。」 (Shitsurei shimashita. “Permisi.”)
+- C. 「本日はお忙しい中、ありがとうございました。」 (Honjitsu wa oisogashii naka, arigatou gozaimashita. “Terima kasih atas waktunya di tengah kesibukan hari ini.”)
+- D. 「じゃあ、また。」 (Jaa, mata. “Dah, sampai jumpa.”)
+
+**Kunci: C**
+
+**Penjelasan:** setelah pewawancara menutup wawancara, berterima kasih sambil duduk dengan 「本日はありがとうございました」 atau versi yang lebih sopan 「本日はお忙しい中、ありがとうございました」. A diucapkan antarrekan kerja, bukan kepada pewawancara; B dipakai saat keluar di depan pintu; dan D terlalu santai.
+
+**Umpan balik tepat:** “Tepat! Berterima kasih atas waktu pewawancara adalah ucapan pertama setelah wawancara ditutup.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Ucapan pertama setelah wawancara ditutup adalah terima kasih yang sopan, diucapkan sambil duduk. Pelajari lagi: B6-04 Langkah 1–2.”
+
+### Soal 13 · Indikator 6.2 · C3
+
+Saat menutup wawancara, kamu melakukan ojigi di samping kursi, lalu di depan pintu sebelum keluar. Jenis ojigi yang tepat secara berurutan adalah …
+
+- A. 会釈 (eshaku, ±15°), lalu 最敬礼 (saikeirei, ±45°)
+- B. 最敬礼 (saikeirei, ±45°), lalu 敬礼 (keirei, ±30°)
+- C. 敬礼 (keirei, ±30°), lalu 会釈 (eshaku, ±15°)
+- D. 最敬礼 (saikeirei, ±45°), lalu 最敬礼 (saikeirei, ±45°)
+
+**Kunci: B**
+
+**Penjelasan:** di samping kursi, ucapan terima kasih yang mendalam diikuti 最敬礼 (saikeirei, ±45°); di depan pintu, salam terakhir diikuti 敬礼 (keirei, ±30°). A dan C terlalu dangkal untuk ucapan terima kasih di samping kursi, sedangkan D terlalu dalam untuk salam di pintu.
+
+**Umpan balik tepat:** “Tepat! 最敬礼 (saikeirei, ±45°) di samping kursi, lalu 敬礼 (keirei, ±30°) di depan pintu.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Terima kasih yang mendalam di samping kursi memakai ojigi terdalam; salam terakhir di pintu memakai ojigi hormat yang biasa. Pelajari lagi: B6-05 dan B6-06.”
+
+### Soal 14 · Indikator 6.3 · C3
+
+Hari itu hujan dan udaranya dingin. Setelah keluar dari ruang wawancara, kapan sebaiknya kamu mengenakan mantel?
+
+- A. Setelah keluar dari gedung perusahaan.
+- B. Di dalam ruang wawancara, sebelum berdiri dari kursi.
+- C. Di lorong, begitu pintu ruang wawancara ditutup.
+- D. Di ruang tunggu, sambil menunggu hujan reda.
+
+**Kunci: A**
+
+**Penjelasan:** jaket atau mantel dipakai setelah keluar gedung, karena penilaian belum selesai sampai kamu keluar gedung. B, C, dan D sama-sama masih di dalam kantor, tempat sikapmu masih terlihat.
+
+**Umpan balik tepat:** “Tepat! Mantel dipakai setelah keluar gedung. Selama masih di dalam kantor, sikapmu masih diperhatikan.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Selama masih di dalam gedung perusahaan, kamu masih dinilai. Pelajari lagi: B6-06 dan B6-07.”
+
+### Soal 15 · Indikator 6.3 · C3
+
+Wawancara online sudah selesai dan sambungan sudah terputus. Apa yang sebaiknya kamu lakukan sebelum bersantai?
+
+- A. Langsung menceritakan jalannya wawancara kepada keluarga di depan laptop.
+- B. Menutup laptop tanpa memeriksa apa pun karena sambungan sudah terputus.
+- C. Masuk lagi ke ruang virtual untuk mengucapkan terima kasih sekali lagi.
+- D. Memastikan kamera dan mikrofon sudah benar-benar mati.
+
+**Kunci: D**
+
+**Penjelasan:** setelah sambungan terputus, pastikan dulu kamera dan mikrofon sudah mati, baru bersantai. A dan B berisiko suara atau gambarmu masih terkirim, sedangkan C tidak perlu karena terima kasih sudah disampaikan sebelum sambungan diputus.
+
+**Umpan balik tepat:** “Tepat! Pastikan kamera dan mikrofon mati sebelum bersantai.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Sambungan yang terlihat terputus belum tentu mematikan kamera dan mikrofonmu. Periksa dulu sebelum bersantai. Pelajari lagi: B6-08 Menutup Wawancara Online.”
+
 ### Layar hasil kuis
 
 - **Skor ≥ 80:** “Kamu lulus Bab 6!” Show animasi stempel Bab 6. Jika stempel Bab 1–6 lengkap, Show “Simulasi Mensetsu terbuka!”; Hit “Mulai Simulasi” atau “Kembali ke Menu”.
-- **Skor < 80:** “Hampir! Ulangi bagian berikut, lalu coba lagi.” Show daftar slide remedial sesuai soal yang salah (Hit → langsung ke slide itu); Hit “Ulangi Kuis” (5 soal baru dari bank).
+- **Skor < 80:** “Hampir! Ulangi bagian berikut, lalu coba lagi.” Show daftar slide remedial sesuai soal yang salah (Hit → langsung ke slide itu); Hit “Ulangi Kuis” (10 soal acak baru dari bank).
 - Skor tersimpan di progres peserta dan tampil di rapor akhir sebagai nilai formatif (tidak masuk batas lulus 75).
 
 ## Glosarium, Catatan SME, dan Rujukan

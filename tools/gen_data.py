@@ -53,7 +53,7 @@ for n in range(1, 7):
     L = flat(x['bab%d' % n])
     st = [i for i, (t, s) in enumerate(L) if t.startswith('h') and 'Kuis' in s][0]
     quiz[n] = parse_quiz(L, st + 1, lambda t, s: True)
-    assert len(quiz[n]) == 10, (n, len(quiz[n]))
+    assert len(quiz[n]) == 15, (n, len(quiz[n]))
 E = flat(x['eval'])
 st = [i for i, (t, s) in enumerate(E) if t.startswith('h') and s.startswith('Soal Pre-test')][0]
 pre = parse_quiz(E, st, lambda t, s: t == 'h2' and not s.startswith('Soal'))
@@ -110,9 +110,16 @@ BAB = [
       lessons=['Langkah Keluar Ruangan', 'Setelah Keluar Ruangan', 'Latihan'],
       blurb='Kesan terakhir sama pentingnya dengan kesan pertama. Di bab ini kamu belajar menutup wawancara dan keluar ruangan dengan baik.'),
 ]
+# kuis bab: bank 15 soal, setiap percobaan 10 soal acak dengan jumlah per indikator sesuai naskah (bagian "Kuis Formatif")
+SUSUN = {1: {'1.1': 4, '1.2': 2, '1.3': 4}, 2: {'2.1': 2, '2.2': 4, '2.3': 4}, 3: {'3.1': 2, '3.2': 2, '3.3': 4, '3.4': 2},
+         4: {'4.1': 2, '4.2': 2, '4.3': 2, '4.4': 2, '4.5': 2}, 5: {'5.1': 2, '5.2': 4, '5.3': 2, '5.4': 2}, 6: {'6.1': 4, '6.2': 4, '6.3': 2}}
 for b in BAB:
     b['slides'] = [c for c in order if c.startswith('B%d-' % b['no'])]
     b['kuis'] = quiz[b['no']]
+    b['kuisSusun'] = SUSUN[b['no']]
+    for ind, k in SUSUN[b['no']].items():
+        assert sum(q['ind'] == ind for q in b['kuis']) >= k, (b['no'], ind)
+    assert sum(SUSUN[b['no']].values()) == 10
 # glosarium tiap bab -> Bank Kosakata (GLB-03). Kategori tidak ada di naskah; ditetapkan di sini
 # (bawaan: istilah wawancara). k = indeks slide di bab yang memuat istilah (-1 bila tidak ada).
 KAT_SOPAN = {'失礼します', '失礼いたします', '失礼しました', '申し訳ありません', 'どうぞ', 'お入りください', 'どうぞおかけください', 'と申します', '本日',

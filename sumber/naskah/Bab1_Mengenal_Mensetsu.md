@@ -64,7 +64,7 @@ Bab 1 berisi 12 slide (±8 menit) yang mengenalkan apa itu mensetsu, apa yang di
 | B1-09 | Persiapan 3: Waktu, HP, Wawancara Online, dan Mental | Materi | 1.3 |
 | B1-10 | Aktivitas: Siap atau Belum Siap? | Latihan | 1.3 |
 | B1-11 | Rangkuman Bab 1 | Rangkuman | 1.1–1.3 |
-| B1-12 | Kuis Formatif (5 soal) dan Hasil | Evaluasi | 1.1–1.3 |
+| B1-12 | Kuis Formatif (10 soal) dan Hasil | Evaluasi | 1.1–1.3 |
 
 ## Naskah Slide
 
@@ -275,11 +275,11 @@ Keterangan: di beberapa perusahaan, staf yang kamu temui juga bisa menyampaikan 
 
 ## B1-12 · Kuis Formatif Bab 1
 
-Kuis Bab 1 memakai bank 10 soal; setiap percobaan menampilkan 5 soal acak (2 dari indikator 1.1, 1 dari 1.2, 2 dari 1.3), satu soal per layar, dengan umpan balik langsung. Skor minimal 80 (4 dari 5 benar) memberi stempel Bab 1. Karena soalnya diambil acak dari bank, percobaan ulang tidak menampilkan soal yang sama persis.
+Kuis Bab 1 memakai bank 15 soal; setiap percobaan menampilkan 10 soal acak (4 dari indikator 1.1, 2 dari 1.2, 4 dari 1.3), satu soal per layar, dengan umpan balik langsung. Skor minimal 80 (8 dari 10 benar) memberi stempel Bab 1. Karena soalnya diambil acak dari bank, percobaan ulang tidak menampilkan soal yang sama persis.
 
 **Sasaran:** peserta pelatihan LPK calon pekerja ke Jepang, 18–25 tahun, lulusan SMA/SMK, bahasa Jepang setara N4.
 
-**Prinsip penyusunan:** soal berbentuk situasi nyata (bukan hafalan definisi), pengecoh diambil dari kesalahan yang memang sering terjadi, panjang pilihan dibuat setara, tanpa kata mutlak yang membocorkan jawaban, tanpa soal bentuk negatif, dan posisi kunci tersebar (A3, B2, C3, D2).
+**Prinsip penyusunan:** soal berbentuk situasi nyata (bukan hafalan definisi), pengecoh diambil dari kesalahan yang memang sering terjadi, panjang pilihan dibuat setara, tanpa kata mutlak yang membocorkan jawaban, tanpa soal bentuk negatif, dan posisi kunci tersebar (A4, B4, C4, D3).
 
 | No | Indikator | Level kognitif | Kunci | Slide remedial |
 |---|---|---|---|---|
@@ -293,6 +293,11 @@ Kuis Bab 1 memakai bank 10 soal; setiap percobaan menampilkan 5 soal acak (2 dar
 | 8 | 1.3 | C3 Menerapkan | C | B1-09 |
 | 9 | 1.3 | C3 Menerapkan | B | B1-09 |
 | 10 | 1.3 | C3 Menerapkan | A | B1-08 |
+| 11 | 1.1 | C2 Memahami | B | B1-03 |
+| 12 | 1.1 | C2 Memahami | C | B1-04 |
+| 13 | 1.3 | C3 Menerapkan | B | B1-07 |
+| 14 | 1.3 | C3 Menerapkan | A | B1-09 |
+| 15 | 1.3 | C3 Menerapkan | D | B1-09 |
 
 ### Soal 1 · Indikator 1.1 · C2
 
@@ -464,10 +469,95 @@ Rina akan mengikuti wawancara di kantor perusahaan. Penampilan yang paling sesua
 
 **Umpan balik kurang tepat:** “Kurang tepat. Penampilan ikut dinilai, dan seluruh unsurnya harus serasi, mulai dari pakaian sampai sepatu dan aksesori. Pelajari lagi: B1-08 Persiapan 2.”
 
+### Soal 11 · Indikator 1.1 · C2
+
+Pewawancara bertanya apakah kamu bisa mengikuti aturan perusahaan dan bekerja sama dengan rekan satu tim. Mengapa hal ini penting dalam wawancara di perusahaan Jepang?
+
+- A. Karena perusahaan Jepang hanya mencari pekerja yang mampu bekerja sendiri tanpa bantuan.
+- B. Karena perusahaan Jepang cenderung memperhatikan kerja sama tim dan kepatuhan pada aturan.
+- C. Karena pewawancara ingin tahu hobi yang biasa kamu lakukan bersama teman.
+- D. Karena pertanyaan itu hanya basa-basi sebelum pewawancara menguji bahasa Jepangmu.
+
+**Kunci: B**
+
+**Penjelasan:** wawancara pada umumnya menekankan kemampuan bekerja sendiri, sedangkan perusahaan Jepang cenderung juga memperhatikan kerja sama tim dan kepatuhan pada aturan. A justru kebalikannya, C salah menangkap maksud pertanyaan, dan D keliru karena setiap jawaban ikut dinilai.
+
+**Umpan balik tepat:** “Tepat! Selain kemampuanmu, perusahaan Jepang cenderung memperhatikan kerja sama tim dan kepatuhan pada aturan.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Ingat perbandingan di slide Apa Itu Mensetsu: perusahaan Jepang tidak hanya melihat kemampuan bekerja sendiri, tetapi juga kerja sama tim dan kepatuhan pada aturan. Pelajari lagi: B1-03 Apa Itu Mensetsu?”
+
+### Soal 12 · Indikator 1.1 · C2
+
+Kamu sudah menjawab beberapa pertanyaan tentang motivasi dan pengalamanmu. Lalu pewawancara bertanya 「何か質問はありますか。」 (Nanika shitsumon wa arimasu ka. “Apakah ada pertanyaan?”). Tahap apa yang sedang berlangsung, dan apa yang sebaiknya kamu lakukan?
+
+- A. 自己紹介 (jikoshoukai, perkenalan diri); memperkenalkan diri sekali lagi dengan singkat.
+- B. 質疑応答 (shitsugi outou, tanya jawab); menceritakan pengalaman kerja lebih panjang.
+- C. 逆質問 (gyaku shitsumon, bertanya balik); mengajukan satu pertanyaan sopan yang sudah disiapkan.
+- D. 退室 (taishitsu, keluar ruangan); langsung berdiri dan mengucapkan terima kasih.
+
+**Kunci: C**
+
+**Penjelasan:** 「何か質問はありますか」 menandai tahap 逆質問 (gyaku shitsumon) di akhir wawancara, setelah tanya jawab dan sebelum keluar ruangan. Di tahap ini kamu mengajukan satu pertanyaan sopan yang sudah disiapkan. A dan B adalah tahap yang sudah lewat, sedangkan D baru dilakukan setelah pewawancara menutup wawancara.
+
+**Umpan balik tepat:** “Tepat! Ini tahap 逆質問 (gyaku shitsumon). Ajukan satu pertanyaan sopan yang sudah kamu siapkan.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Ingat urutannya: 入室 (nyuushitsu) → 自己紹介 (jikoshoukai) → 質疑応答 (shitsugi outou) → 逆質問 (gyaku shitsumon) → 退室 (taishitsu). Pertanyaan ‘apakah ada pertanyaan?’ menandai tahap bertanya balik. Pelajari lagi: B1-04 Alur Mensetsu.”
+
+### Soal 13 · Indikator 1.3 · C3
+
+Malam sebelum wawancara, Sari sudah mencetak 履歴書 (rirekisho, daftar riwayat hidup format Jepang), tetapi belum membaca ulang isinya karena dulu diisi bersama instruktur LPK. Saran yang paling tepat untuk Sari adalah …
+
+- A. Tidak perlu membaca ulang karena pewawancara hanya menyimpan rirekisho sebagai arsip.
+- B. Membaca ulang dan memahami isinya karena pertanyaan pewawancara sering diambil dari sana.
+- C. Meninggalkan salinannya di rumah karena perusahaan sudah menerima rirekisho lewat LPK.
+- D. Menambahkan pengalaman kerja baru di rirekisho agar terlihat lebih berpengalaman.
+
+**Kunci: B**
+
+**Penjelasan:** bawa salinan rirekisho dan pahami isinya, karena pewawancara sering bertanya dari sana. A dan C mengabaikan fungsi rirekisho dalam wawancara, sedangkan D tidak jujur dan mudah ketahuan saat ditanya lebih lanjut.
+
+**Umpan balik tepat:** “Tepat! Pahami isi rirekisho-mu dan bawa salinannya, karena pewawancara sering bertanya dari sana.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Rirekisho bukan sekadar arsip: bawa salinannya, pahami isinya, dan jangan menambahkan hal yang tidak benar. Pelajari lagi: B1-07 Persiapan 1.”
+
+### Soal 14 · Indikator 1.3 · C3
+
+Wawancaramu berlangsung online pukul 09.00 dari rumah. Persiapan mana yang paling tepat?
+
+- A. Mengecek koneksi pukul 08.45, masuk ruang virtual sekitar 08.55, dan berpakaian lengkap seperti tatap muka.
+- B. Masuk ruang virtual tepat pukul 09.00 memakai kemeja rapi dan celana santai karena tidak terlihat kamera.
+- C. Mengecek koneksi begitu wawancara dimulai, lalu duduk membelakangi jendela yang terang.
+- D. Masuk ruang virtual pukul 08.55 dari kafe yang ramai karena internetnya lebih cepat.
+
+**Kunci: A**
+
+**Penjelasan:** untuk wawancara online, cek koneksi dan perangkat 15 menit sebelumnya, masuk ruang virtual sekitar 5 menit sebelum jadwal, dan berpakaian lengkap. B terlalu mepet dan pakaiannya tidak lengkap, C terlambat mengecek dan cahayanya dari belakang sehingga wajah terlihat gelap, sedangkan D memilih tempat yang tidak tenang.
+
+**Umpan balik tepat:** “Tepat! Cek perangkat 15 menit sebelumnya, masuk sekitar 5 menit lebih awal, dan berpakaian lengkap seperti wawancara tatap muka.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Wawancara online butuh persiapan yang sama seriusnya: perangkat dicek lebih awal, tempat tenang, cahaya dari depan, dan pakaian lengkap. Pelajari lagi: B1-09 Persiapan 3.”
+
+### Soal 15 · Indikator 1.3 · C3
+
+Dua hari sebelum wawancara, Dimas sangat gugup dan takut lupa jikoshoukai di depan pewawancara. Saran yang paling tepat untuknya adalah …
+
+- A. Baru menghafal jikoshoukai di ruang tunggu agar ingatannya masih segar.
+- B. Berusaha memakai tata bahasa yang sempurna agar tidak ada kesalahan sedikit pun.
+- C. Berbicara secepat mungkin agar rasa gugupnya tidak sempat terlihat.
+- D. Berlatih jikoshoukai berulang kali sampai lancar, lalu menarik napas pelan sebelum masuk ruangan.
+
+**Kunci: D**
+
+**Penjelasan:** latihan berulang adalah cara terbaik mengurangi gugup, dan menarik napas pelan sebelum masuk ruangan membantu tubuh lebih tenang. A membuatmu terburu-buru, B menambah tekanan padahal yang penting maksudmu tersampaikan dengan jelas, dan C menyulitkan pewawancara memahamimu.
+
+**Umpan balik tepat:** “Tepat! Gugup itu wajar. Latihan berulang dan napas yang tenang adalah cara terbaik menguranginya.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Gugup bisa dikurangi dengan latihan jauh hari dan napas yang tenang, bukan dengan menghafal mendadak, mengejar tata bahasa sempurna, atau berbicara cepat. Pelajari lagi: B1-09 Persiapan 3.”
+
 ### Layar hasil kuis
 
 - **Skor ≥ 80:** “Kamu lulus Bab 1!” Show animasi stempel Bab 1; Hit “Kembali ke Menu” atau “Lanjut ke Bab 2”.
-- **Skor < 80:** “Hampir! Ulangi bagian berikut, lalu coba lagi.” Show daftar slide remedial sesuai soal yang salah (Hit → langsung ke slide itu); Hit “Ulangi Kuis” (5 soal baru dari bank).
+- **Skor < 80:** “Hampir! Ulangi bagian berikut, lalu coba lagi.” Show daftar slide remedial sesuai soal yang salah (Hit → langsung ke slide itu); Hit “Ulangi Kuis” (10 soal acak baru dari bank).
 - Skor tersimpan di progres peserta dan tampil di rapor akhir sebagai nilai formatif (tidak masuk batas lulus 75).
 
 ## Glosarium, Catatan SME, dan Rujukan

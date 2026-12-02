@@ -28,7 +28,7 @@ Bab 2 berisi 13 slide (±12 menit) tentang Hou-Ren-Sou (報連相): prinsip komu
 | B2-10 | Pertanyaan Situasional di Wawancara | Materi | 2.3 |
 | B2-11 | Komik Kasus: Apa yang Kamu Lakukan? | Latihan | 2.3 |
 | B2-12 | Rangkuman Bab 2 | Rangkuman | 2.1–2.3 |
-| B2-13 | Kuis Formatif (bank 10 soal) dan Hasil | Evaluasi | 2.1–2.3 |
+| B2-13 | Kuis Formatif (bank 15 soal) dan Hasil | Evaluasi | 2.1–2.3 |
 
 ## Naskah Slide
 
@@ -279,7 +279,7 @@ Panel penutup: indikator Kepercayaan akhir dan pesan “Di Jepang, kepercayaan d
 
 ## B2-13 · Kuis Formatif Bab 2
 
-Kuis Bab 2 memakai bank 10 soal; setiap percobaan menampilkan 5 soal acak (1 dari indikator 2.1, 2 dari 2.2, 2 dari 2.3), satu soal per layar. Skor minimal 80 (4 dari 5 benar) memberi stempel Bab 2. Prinsip penyusunan sama dengan Bab 1: soal berbentuk situasi, pengecoh dari kesalahan umum, panjang pilihan setara, tanpa soal bentuk negatif, kunci tersebar (A3, B2, C3, D2).
+Kuis Bab 2 memakai bank 15 soal; setiap percobaan menampilkan 10 soal acak (2 dari indikator 2.1, 4 dari 2.2, 4 dari 2.3), satu soal per layar. Skor minimal 80 (8 dari 10 benar) memberi stempel Bab 2. Prinsip penyusunan sama dengan Bab 1: soal berbentuk situasi, pengecoh dari kesalahan umum, panjang pilihan setara, tanpa soal bentuk negatif, kunci tersebar (A4, B4, C4, D3).
 
 | No | Indikator | Level kognitif | Kunci | Slide remedial |
 |---|---|---|---|---|
@@ -293,6 +293,11 @@ Kuis Bab 2 memakai bank 10 soal; setiap percobaan menampilkan 5 soal acak (1 dar
 | 8 | 2.3 | C3 Menerapkan | B | B2-10 |
 | 9 | 2.3 | C3 Menerapkan | A | B2-09 |
 | 10 | 2.3 | C4 Menganalisis | C | B2-10, B2-11 |
+| 11 | 2.1 | C2 Memahami | B | B2-04 |
+| 12 | 2.2 | C3 Menerapkan | D | B2-06, B2-07 |
+| 13 | 2.3 | C3 Menerapkan | C | B2-09 |
+| 14 | 2.3 | C3 Menerapkan | A | B2-10 |
+| 15 | 2.3 | C3 Menerapkan | B | B2-09 |
 
 ### Soal 1 · Indikator 2.1 · C2
 
@@ -464,10 +469,95 @@ Pewawancara bertanya 「分からないことがあったら、どうします�
 
 **Umpan balik kurang tepat:** “Kurang tepat. Masalahnya bukan pada inisiatif atau panjang jawaban, tetapi pada risiko salah karena tidak bertanya. Pelajari lagi: B2-10 dan B2-11.”
 
+### Soal 11 · Indikator 2.1 · C2
+
+Atasan bertanya bagaimana hasil pemeriksaan produk hari ini. Cara melapor yang paling tepat adalah …
+
+- A. Menceritakan seluruh proses kerja sejak pagi, lalu menyebut hasilnya di bagian akhir.
+- B. Menyampaikan kesimpulan dulu, misalnya “200 produk selesai, 3 cacat”, baru rinciannya.
+- C. Menunggu semua rincian lengkap, lalu menyampaikan laporan keesokan harinya.
+- D. Menyampaikan hasil yang baik saja agar atasan tidak khawatir.
+
+**Kunci: B**
+
+**Penjelasan:** 報告 (houkoku) memakai prinsip 結論から (ketsuron kara): kesimpulan dulu, baru rinciannya. A membuat inti laporan baru terdengar di akhir, C menunda laporan, dan D menyembunyikan kabar buruk, padahal kabar buruk justru harus disampaikan lebih cepat.
+
+**Umpan balik tepat:** “Tepat! Dalam houkoku, sampaikan kesimpulan dulu (結論から, ketsuron kara), baru rinciannya.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Laporan yang baik dimulai dari kesimpulan, disampaikan tepat waktu, dan jujur, termasuk kabar buruk. Pelajari lagi: B2-04 Houkoku.”
+
+### Soal 12 · Indikator 2.2 · C3
+
+Atasan memberimu dua tugas yang sama-sama harus selesai hari ini, dan kamu tidak yakin mana yang harus didahulukan. Kamu lalu menanyakannya kepada atasan. Tindakan ini termasuk …
+
+- A. 報告 (houkoku), karena kamu menyampaikan hasil pekerjaan kepada atasan.
+- B. 連絡 (renraku), karena kamu memberi tahu atasan tentang jadwal kerjamu.
+- C. 報告 (houkoku), karena kedua tugas itu diberikan oleh atasan.
+- D. 相談 (soudan), karena kamu meminta saran sebelum memutuskan.
+
+**Kunci: D**
+
+**Penjelasan:** meminta pendapat atasan sebelum memutuskan termasuk soudan. Belum ada hasil kerja yang dilaporkan (A dan C), dan kamu tidak sedang meneruskan kabar atau fakta (B).
+
+**Umpan balik tepat:** “Tepat! Meminta pendapat atasan saat harus memilih adalah soudan.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Kamu belum punya hasil untuk dilaporkan dan tidak sedang meneruskan kabar. Kamu meminta saran sebelum memutuskan. Pelajari lagi: B2-06 dan B2-07.”
+
+### Soal 13 · Indikator 2.3 · C3
+
+Pagi hari wawancara, kamu demam tinggi dan tidak mungkin datang. Tindakan yang paling sesuai Hou-Ren-Sou adalah …
+
+- A. Tidak datang, lalu menunggu perusahaan menghubungimu untuk menanyakan alasannya.
+- B. Datang terlambat setelah minum obat tanpa mengabari, lalu menjelaskan alasannya di sana.
+- C. Mengabari perusahaan sebelum jadwal, meminta maaf, dan menanyakan apakah jadwal bisa diatur ulang.
+- D. Mengirim pesan permintaan maaf keesokan harinya setelah demammu turun.
+
+**Kunci: C**
+
+**Penjelasan:** berhalangan hadir termasuk 連絡 (renraku): kabari perusahaan secepatnya, sebelum jadwal, dan tanyakan apakah jadwal bisa diatur ulang. A pasif, B datang tanpa kabar, dan D kabarnya terlambat.
+
+**Umpan balik tepat:** “Tepat! Kabar sebelum jadwal disertai permintaan jadwal ulang menunjukkan tanggung jawab. Ini renraku.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Saat berhalangan, perusahaan perlu tahu darimu sendiri, sebelum jadwal wawancara. Pelajari lagi: B2-09 Hou-Ren-Sou Sebelum Wawancara.”
+
+### Soal 14 · Indikator 2.3 · C3
+
+Pewawancara bertanya 「遅刻しそうなとき、どうしますか。」 (Chikoku shisou na toki, dou shimasu ka. “Jika kamu akan terlambat, apa yang kamu lakukan?”) Jawaban mana yang paling tepat?
+
+- A. 「仕事が始まる前に、すぐ会社に連絡します。」 (Shigoto ga hajimaru mae ni, sugu kaisha ni renraku shimasu. “Saya segera mengabari perusahaan sebelum jam kerja dimulai.”)
+- B. 「遅刻はしません。」 (Chikoku wa shimasen. “Saya tidak akan terlambat.”)
+- C. 「会社に着いてから、上司に謝ります。」 (Kaisha ni tsuite kara, joushi ni ayamarimasu. “Setelah tiba di kantor, saya meminta maaf kepada atasan.”)
+- D. 「遅れた理由は、あとで説明します。」 (Okureta riyuu wa, ato de setsumei shimasu. “Alasan keterlambatan saya jelaskan nanti.”)
+
+**Kunci: A**
+
+**Penjelasan:** A menunjukkan 連絡 (renraku): kabar disampaikan sendiri, secepatnya, sebelum kejadian. B tidak menjawab pertanyaan karena hanya berjanji tidak terlambat, sedangkan C dan D baru memberi kabar sesudah kejadian.
+
+**Umpan balik tepat:** “Tepat! Kamu menunjukkan renraku: mengabari secepatnya, sebelum jam kerja dimulai.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Pewawancara ingin tahu tindakanmu, bukan janji tidak akan terlambat, dan kabar harus disampaikan sebelum kejadian. Pelajari lagi: B2-10 Pertanyaan Situasional.”
+
+### Soal 15 · Indikator 2.3 · C3
+
+Kereta yang kamu naiki terlambat, dan kamu menelepon perusahaan sebelum jadwal wawancara pukul 10.00. Isi telepon yang paling lengkap adalah …
+
+- A. Permintaan maaf saja, lalu segera menutup telepon agar tidak mengganggu.
+- B. Nama, jadwal wawancara, alasan singkat, perkiraan waktu tiba, dan permintaan maaf.
+- C. Cerita lengkap tentang perjalananmu sejak berangkat dari rumah sampai kereta berhenti.
+- D. Nama dan permintaan maaf, lalu berjanji menjelaskan alasannya setelah tiba.
+
+**Kunci: B**
+
+**Penjelasan:** contoh telepon saat terlambat memuat nama, jadwal wawancara, alasan singkat, perkiraan waktu tiba, dan permintaan maaf, sehingga perusahaan bisa mengatur jadwal. A dan D tidak menyebut kapan kamu tiba, sedangkan C terlalu panjang untuk telepon singkat.
+
+**Umpan balik tepat:** “Tepat! Dengan nama, jadwal, alasan singkat, perkiraan tiba, dan permintaan maaf, perusahaan bisa langsung mengatur jadwal.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Perusahaan perlu tahu siapa kamu, jadwal yang mana, alasannya secara singkat, dan kapan kamu tiba. Pelajari lagi: B2-09 Hou-Ren-Sou Sebelum Wawancara.”
+
 ### Layar hasil kuis
 
 - **Skor ≥ 80:** “Kamu lulus Bab 2!” Show animasi stempel Bab 2; Hit “Kembali ke Menu” atau “Lanjut ke Bab 3”.
-- **Skor < 80:** “Hampir! Ulangi bagian berikut, lalu coba lagi.” Show daftar slide remedial sesuai soal yang salah (Hit → langsung ke slide itu); Hit “Ulangi Kuis” (5 soal baru dari bank).
+- **Skor < 80:** “Hampir! Ulangi bagian berikut, lalu coba lagi.” Show daftar slide remedial sesuai soal yang salah (Hit → langsung ke slide itu); Hit “Ulangi Kuis” (10 soal acak baru dari bank).
 - Skor tersimpan di progres peserta dan tampil di rapor akhir sebagai nilai formatif (tidak masuk batas lulus 75).
 
 ## Glosarium, Catatan SME, dan Rujukan
@@ -495,6 +585,7 @@ Glosarium Bab 2 berisi 12 istilah, semuanya dengan audio penutur asli.
 - Contoh jawaban pertanyaan situasional (B2-10, Soal 8): kewajaran 「すぐに上司に報告して、謝ります」 dan 「仕事が始まる前に、すぐ会社に連絡します」.
 - Ungkapan izin sakit 「休ませてください」 (B2-05, Soal 7): sudah cukup sopan, atau perlu 「休ませていただけませんか」.
 - Kalimat kunci di B2-03 (“diam saat ada masalah dianggap lebih buruk daripada mengaku salah”): pastikan tidak terlalu menyamaratakan.
+- Pengecoh baru di kuis Soal 14: kewajaran 「会社に着いてから、上司に謝ります」 dan 「遅れた理由は、あとで説明します」.
 
 **Rujukan bab:**
 

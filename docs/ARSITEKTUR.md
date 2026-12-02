@@ -126,7 +126,8 @@ Isian dan hasil disimpan di `MN_STORE.get().jiko` (`f` = isian, `hasil` = teks a
 
 `scrKuis(n)` di `js/app.js` menggambar layar penuh `.screen.kj` lewat `show(html, { imersif: true, kelas: 'kuis-j' })` (tanpa kerangka
 sidebar; body berkelas `kuis-j`). Tema per bab di `KUIS_TEMA` (latar `assets/bg/kuis_bN.webp`, jenis sinar, lapisan hiasan).
-Status kuis di variabel `quiz` (`qs`, `i`, `ans[]`, `pick[]`, `runtun`, `intro`, `done`). Alur tanpa menggambar ulang layar:
+Status kuis di variabel `quiz` (`qs`, `i`, `ans[]`, `pick[]`, `runtun`, `intro`, `done`). Soal diambil `ambilSoal(b)`: bank 15 soal per bab (`b.kuis`), 10 soal per percobaan dengan jumlah per indikator dari `b.kuisSusun`
+(ditetapkan di `tools/gen_data.py`, `SUSUN`, sesuai naskah), lalu urutannya diacak. Skor = tepat ÷ jumlah soal × 100; stempel ≥ 80. Alur tanpa menggambar ulang layar:
 `kjJawab` (kelas + cap; tepat: `MN_HIASAN.ledak` + `hujan`, salah: `svg.kj-coret` + `.kj-papan.goyah`; `.kj-kilat` untuk keduanya; lembar `.kj-lembar` di frame berikutnya), `kjLanjut` (papan `.keluar`, lalu `outerHTML` papan baru),
 `kjHasil` (papan diganti papan hasil; memanggil `ST.quiz`). `show()` hanya dipanggil saat masuk / Ulangi. Pintasan: A–D, Enter/→,
 tombol apa pun melewati pembuka. Perpindahan ke/dari kuis memakai transisi `silang`.

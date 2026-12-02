@@ -31,7 +31,7 @@ Bab 5 berisi 15 slide (±15 menit) tentang tahap 質疑応答 (shitsugi outou, t
 | B5-12 | Aktivitas: Pilih Jawaban Terbaik | Latihan | 5.2, 5.4 |
 | B5-13 | Latihan Lisan: Jawab Tiga Pertanyaan | Latihan | 5.2 |
 | B5-14 | Rangkuman Bab 5 | Rangkuman | 5.1–5.4 |
-| B5-15 | Kuis Formatif (bank 10 soal) dan Hasil | Evaluasi | 5.1–5.4 |
+| B5-15 | Kuis Formatif (bank 15 soal) dan Hasil | Evaluasi | 5.1–5.4 |
 
 ## Naskah Slide
 
@@ -303,7 +303,7 @@ Jika semua sudah terjawab: 「詳しく説明していただいたので、今�
 
 ## B5-15 · Kuis Formatif Bab 5
 
-Kuis Bab 5 memakai bank 10 soal; setiap percobaan menampilkan 5 soal acak (1 dari 5.1, 2 dari 5.2, 1 dari 5.3, 1 dari 5.4), satu soal per layar. Soal 1–2 adalah soal menyimak: teks pertanyaan tidak ditampilkan sebelum peserta menjawab. Skor minimal 80 (4 dari 5 benar) memberi stempel Bab 5. Kunci tersebar (A3, B3, C2, D2).
+Kuis Bab 5 memakai bank 15 soal; setiap percobaan menampilkan 10 soal acak (2 dari 5.1, 4 dari 5.2, 2 dari 5.3, 2 dari 5.4), satu soal per layar. Soal 1, 2, dan 11 adalah soal menyimak: teks pertanyaan tidak ditampilkan sebelum peserta menjawab. Skor minimal 80 (8 dari 10 benar) memberi stempel Bab 5. Kunci tersebar (A4, B4, C4, D3).
 
 | No | Indikator | Level kognitif | Kunci | Slide remedial |
 |---|---|---|---|---|
@@ -317,6 +317,11 @@ Kuis Bab 5 memakai bank 10 soal; setiap percobaan menampilkan 5 soal acak (1 dar
 | 8 | 5.3 | C3 Menerapkan | D | B5-09 |
 | 9 | 5.4 | C3 Menerapkan | B | B5-11 |
 | 10 | 5.4 | C4 Menganalisis | A | B5-11 |
+| 11 | 5.1 | C2 Memahami | A | B5-08 |
+| 12 | 5.2 | C3 Menerapkan | B | B5-03, B5-05 |
+| 13 | 5.2 | C3 Menerapkan | C | B5-10 |
+| 14 | 5.3 | C3 Menerapkan | D | B5-09 |
+| 15 | 5.4 | C3 Menerapkan | C | B5-11 |
 
 ### Soal 1 · Indikator 5.1 · C2 (menyimak)
 
@@ -492,10 +497,97 @@ Saat 逆質問 (gyaku shitsumon), Andi bertanya 「この会社は何をして�
 
 **Umpan balik kurang tepat:** “Kurang tepat. Pikirkan kesan apa yang muncul jika kandidat tidak tahu bidang usaha perusahaan yang ia lamar. Pelajari lagi: B5-11.”
 
+### Soal 11 · Indikator 5.1 · C2 (menyimak)
+
+Dengarkan pertanyaan pewawancara. Pewawancara menanyakan tentang …
+
+Transkrip (ditampilkan setelah menjawab): 「休みの日は何をしていますか。」 (Yasumi no hi wa nani o shite imasu ka. “Apa yang kamu lakukan di hari libur?”)
+
+- A. Kegiatanmu di hari libur
+- B. Jadwal kerjamu di hari libur
+- C. Rencana liburanmu ke Jepang
+- D. Jumlah hari libur yang kamu inginkan
+
+**Kunci: A**
+
+**Penjelasan:** 休みの日 (yasumi no hi) berarti “hari libur”, dan 何をしていますか (nani o shite imasu ka) menanyakan apa yang biasa kamu lakukan. Ini pertanyaan tak terduga tentang kehidupan sehari-hari: jawab singkat 1–2 kalimat dengan satu detail.
+
+**Umpan balik tepat:** “Tepat! Pewawancara menanyakan kegiatanmu di hari libur. Jawab singkat dengan satu detail.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Kata 休みの日 (yasumi no hi) memang tentang hari libur, tetapi dengarkan kata kerjanya: 何をしていますか (nani o shite imasu ka). Pelajari lagi: B5-08 Pertanyaan Tak Terduga.”
+
+### Soal 12 · Indikator 5.2 · C3
+
+Pewawancara bertanya 「体力に自信がありますか。」 (Tairyoku ni jishin ga arimasu ka. “Apakah kamu yakin dengan stamina fisikmu?”) Andi hanya menjawab 「はい、大丈夫です。」 (Hai, daijoubu desu. “Ya, tidak masalah.”) Menurut pola Jawab → Alasan → Semangat, apa yang sebaiknya ia tambahkan?
+
+- A. Cerita tentang seluruh riwayat sekolahnya selama lebih dari satu menit.
+- B. Satu bukti singkat, misalnya kebiasaan olahraganya, lalu kesiapannya untuk bekerja.
+- C. Pertanyaan tentang jam kerja agar percakapan dengan pewawancara terus berlanjut.
+- D. Ucapan 「はい」 (hai, “ya”) sekali lagi dengan suara lebih keras agar terdengar yakin.
+
+**Kunci: B**
+
+**Penjelasan:** jawaban Andi baru berisi bagian Jawab. Tambahkan satu alasan atau bukti singkat, misalnya 「毎日、五キロ走っています。」 (Mainichi, go-kiro hashitte imasu. “Saya berlari lima kilometer setiap hari.”), lalu kesiapan atau semangat, misalnya 「立ち仕事も大丈夫です。」 (Tachi shigoto mo daijoubu desu. “Pekerjaan sambil berdiri juga tidak masalah.”). A terlalu panjang, C keluar dari pertanyaan, dan D tidak menambah isi.
+
+**Umpan balik tepat:** “Tepat! ‘Ya’ saja belum cukup. Beri satu bukti, lalu tunjukkan kesiapanmu, cukup 2–3 kalimat.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Jawaban Andi baru berisi bagian Jawab. Ingat polanya: Jawab → Alasan → Semangat, 2–3 kalimat. Pelajari lagi: B5-03 dan B5-05.”
+
+### Soal 13 · Indikator 5.2 · C3
+
+Pewawancara bertanya 「フォークリフトの経験はありますか。」 (Fookurifuto no keiken wa arimasu ka. “Apakah kamu punya pengalaman mengoperasikan forklift?”) Kamu belum pernah mengoperasikannya. Jawaban mana yang paling tepat?
+
+- A. 「はい、あります。」 (Hai, arimasu. “Ya, ada.”)
+- B. 「たぶん、できると思います。」 (Tabun, dekiru to omoimasu. “Mungkin saya bisa.”)
+- C. 「経験はありませんが、一生懸命覚えます。」 (Keiken wa arimasen ga, isshoukenmei oboemasu. “Saya belum punya pengalaman, tetapi saya akan mempelajarinya dengan sungguh-sungguh.”)
+- D. 「フォークリフトの仕事はしたくないです。」 (Fookurifuto no shigoto wa shitaku nai desu. “Saya tidak mau pekerjaan forklift.”)
+
+**Kunci: C**
+
+**Penjelasan:** mengaku bisa padahal belum pernah dapat membahayakan keselamatan kerja. Jawaban jujur disertai kemauan belajar paling dihargai. A tidak jujur, B menebak-nebak kemampuan yang belum pernah dicoba, dan D terkesan menolak pekerjaan.
+
+**Umpan balik tepat:** “Tepat! Belum bisa tidak apa-apa, asal jujur dan mau belajar.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Mengaku bisa atau menebak-nebak berbahaya bagi keselamatan kerja, dan menolak pekerjaan memberi kesan buruk. Pelajari lagi: B5-10 Jujur Itu Nilai Plus.”
+
+### Soal 14 · Indikator 5.3 · C3
+
+Kamu sudah dua kali meminta pewawancara mengulang pertanyaannya, tetapi masih belum paham. Apa yang paling tepat kamu lakukan?
+
+- A. Mengatakan 「はい、分かりました。」 (Hai, wakarimashita. “Ya, saya mengerti.”), lalu menjawab sebisanya.
+- B. Diam dan menunggu sampai pewawancara mengganti pertanyaannya.
+- C. Terus meminta pewawancara mengulang sampai kamu benar-benar paham.
+- D. Jujur dengan sopan: 「申し訳ありません。まだ分からないところがあります。」 (Moushiwake arimasen. Mada wakaranai tokoro ga arimasu. “Mohon maaf, masih ada bagian yang belum saya pahami.”)
+
+**Kunci: D**
+
+**Penjelasan:** bila setelah dua kali bertanya kamu tetap belum paham, sampaikan dengan jujur dan sopan. A berpura-pura paham, B membuat suasana diam terlalu lama, dan C membuat wawancara berputar-putar tanpa kemajuan.
+
+**Umpan balik tepat:** “Tepat! Setelah dua kali bertanya, jujur dengan sopan lebih baik daripada pura-pura paham.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Pura-pura paham, diam, atau terus meminta diulang sama-sama tidak membantu. Ada ungkapan jujur yang sopan untuk situasi ini. Pelajari lagi: B5-09 Saat Tidak Paham, Jangan Diam.”
+
+### Soal 15 · Indikator 5.4 · C3
+
+Pewawancara bertanya 「何か質問はありますか。」 (Nanika shitsumon wa arimasu ka. “Apakah ada pertanyaan?”), padahal semua hal yang ingin kamu tanyakan sudah dijelaskan selama wawancara. Jawaban yang paling tepat adalah …
+
+- A. 「ありません。」 (Arimasen. “Tidak ada.”)
+- B. 「給料はいくらですか。」 (Kyuuryou wa ikura desu ka. “Berapa gajinya?”)
+- C. 「詳しく説明していただいたので、今は大丈夫です。ありがとうございます。」 (Kuwashiku setsumei shite itadaita node, ima wa daijoubu desu. Arigatou gozaimasu. “Karena sudah dijelaskan dengan rinci, untuk saat ini sudah cukup. Terima kasih.”)
+- D. 「何の会社ですか。」 (Nan no kaisha desu ka. “Ini perusahaan apa?”)
+
+**Kunci: C**
+
+**Penjelasan:** jika semua sudah terjawab, sampaikan dengan sopan bahwa penjelasannya sudah cukup, lalu berterima kasih. A terlalu singkat dan terkesan tidak berminat, B langsung menanyakan gaji, dan D menunjukkan kamu tidak mencari tahu tentang perusahaan.
+
+**Umpan balik tepat:** “Tepat! Kalau semua sudah dijelaskan, katakan dengan sopan dan berterima kasih, jangan hanya 「ありません」.”
+
+**Umpan balik kurang tepat:** “Kurang tepat. Saat tidak ada lagi yang ingin ditanyakan, tetap tunjukkan minat dan terima kasih dengan kalimat yang sopan. Pelajari lagi: B5-11 逆質問.”
+
 ### Layar hasil kuis
 
 - **Skor ≥ 80:** “Kamu lulus Bab 5!” Show animasi stempel Bab 5; Hit “Kembali ke Menu” atau “Lanjut ke Bab 6”.
-- **Skor < 80:** “Hampir! Ulangi bagian berikut, lalu coba lagi.” Show daftar slide remedial sesuai soal yang salah (Hit → langsung ke slide itu); Hit “Ulangi Kuis” (5 soal baru dari bank).
+- **Skor < 80:** “Hampir! Ulangi bagian berikut, lalu coba lagi.” Show daftar slide remedial sesuai soal yang salah (Hit → langsung ke slide itu); Hit “Ulangi Kuis” (10 soal acak baru dari bank).
 - Skor tersimpan di progres peserta dan tampil di rapor akhir sebagai nilai formatif (tidak masuk batas lulus 75).
 
 ## Glosarium, Catatan SME, dan Rujukan
@@ -528,6 +620,7 @@ Glosarium Bab 5 berisi 16 istilah, semuanya dengan audio penutur asli.
 - Kotak “Tahukah kamu?” tentang pertanyaan pribadi (B5-07): bagaimana LPK sasaran mengarahkan peserta.
 - Masa kontrak tiga tahun (B5-07, Soal 6): sesuaikan dengan program peserta.
 - Contoh 逆質問 (B5-11): kewajaran ketiga pertanyaan dan kalimat alternatif bila semua sudah terjawab.
+- Pengecoh baru di kuis Soal 13: kewajaran 「たぶん、できると思います」 dan 「フォークリフトの仕事はしたくないです」.
 
 **Rujukan bab:**
 

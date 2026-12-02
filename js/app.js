@@ -23,6 +23,9 @@
   function go(h) { location.hash = h; }
   function navi(name) { return 'assets/navi/' + name + '.webp'; }
   var IC = {
+    jam: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', soal: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+    perisai: '<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>', klik: '<path d="M9 4v8.5M9 12.5l-1.6-1.6a1.6 1.6 0 0 0-2.3 2.3l4.4 4.6A5 5 0 0 0 13 19.5h1a5 5 0 0 0 5-5V12a1.5 1.5 0 0 0-3 0v-.5a1.5 1.5 0 0 0-3 0V11a1.5 1.5 0 0 0-3 0V4a1.5 1.5 0 0 0-3 0"/>',
+    ulang: '<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/>', peta: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', back: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>',
     speaker: '<path d="M5 9v6h4l5 4V5L9 9H5z"/><path d="M17 9a4 4 0 0 1 0 6"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
     home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
@@ -453,19 +456,34 @@
     if (i === 0) {
       testAns[kind] = [];
       var intro = isPre ? D.slides['PRE-00'] : D.slides['POST-00'];
-      /* petunjuk tes: kolom kiri = kartu ringkas (tiga angka utama + penjelasan), cara mengerjakan, Navi + Dengarkan, tombol Mulai;
-         kolom kanan = "Yang diukur". Kedua kolom setinggi, tanpa ruang kosong. */
-      var tile = function (b, t, k) { return '<div class="tp-tile"><b>' + b + '</b><span>' + t + '</span>' + (k ? '<small>' + k + '</small>' : '') + '</div>'; };
+      /* petunjuk tes (dirombak 3 Des): panggung pembuka yang mengajak (judul besar + kalimat hook + tombol Mulai + posisi di
+         perjalanan belajar), lalu "Yang diukur" ringkas, cara mengerjakan dalam tiga kartu, dan Navi dalam kotak dialog. */
+      var pil = function (ikon, t) { return '<span class="tp-pil">' + ic(ikon) + t + '</span>'; };
+      var jalan = [['Pre-test', 'cek kemampuan awalmu'], ['Belajar Bab 1–6', 'kumpulkan enam stempel 済'], ['Simulasi Mensetsu', '13 momen wawancara'], ['Post-test & Rapor', 'lihat seberapa jauh kamu berkembang']];
+      var kini = isPre ? 0 : 3;
+      var langkah = [
+        ['klik', 'Pilih satu jawaban', 'Klik pilihan, atau tekan <span class="kbd">A</span>–<span class="kbd">D</span>.'],
+        ['ulang', 'Boleh ganti jawaban', 'Klik nomor soal di bawah untuk kembali.'],
+        isPre ? ['peta', 'Dapat peta belajar', 'Bab yang perlu dipelajari dulu tampil di akhir.'] : ['trophy', 'Lihat hasilnya', 'Nilai dan pembahasan tampil di akhir.']];
       return show('<div class="screen wide tes-petunjuk" style="--c:' + (isPre ? 'var(--ai)' : '#7E3420') + ';--cl:' + (isPre ? 'var(--priL)' : '#F4E7E2') + '">' + topbar(base, 'Petunjuk', 0) + '<div class="body">' +
-        '<section class="card tp-hero"><div class="tp-kiri"><div class="tp-eb">' + esc(base) + (isPre ? ' · kemampuan awal' : ' · evaluasi akhir') + '</div><h2 class="slide-h">' + esc(intro.title) + '</h2>' +
-          '<div class="tp-teks">' + blocks(intro.screen, intro.code) + '</div></div><div class="tp-tiles">' + tile(N, 'soal', 'pilihan ganda') + tile(isPre ? '±8' : '±15', 'menit', 'satu soal per layar') + (isPre ? tile('0%', 'nilai akhir', 'tidak menentukan lulus') : tile('50%', 'nilai akhir', 'nilai sumatif')) + '</div></section>' +
-        '<div class="duo"><div class="duo-l">' + cakupan(Q, base) + '</div><div class="duo-r">' +
-        '<section class="card tp-cara"><h3 class="sec-h">Cara mengerjakan</h3><ol class="tp-langkah">' +
-          '<li><b>Baca soal, pilih satu jawaban.</b><span>Klik pilihan atau tekan <span class="kbd">A</span>–<span class="kbd">D</span>.</span></li>' +
-          '<li><b>Boleh mengganti jawaban.</b><span>Kembali ke soal yang sudah dijawab lewat nomor soal di bawah.</span></li>' +
-          '<li><b>' + (isPre ? 'Hasil tampil di akhir.' : 'Nilai dan pembahasan tampil di akhir.') + '</b><span>' + (isPre ? 'Dipakai untuk menyarankan bab yang perlu kamu pelajari lebih dulu.' : 'Skormu masuk ke Rapor Kesiapan.') + '</span></li>' +
-        '</ol></section>' +
-        '<div class="tp-bawah">' + naviSay(intro.code, intro.narasi, 'pose_menunjuk') + '<a class="btn tp-mulai" href="' + root + '1">Mulai ' + esc(base) + ic('next') + '</a></div>' +
+        '<section class="card tp-hero"><span class="tp-watermark jp" aria-hidden="true">' + (isPre ? '腕試し' : '総仕上げ') + '</span><div class="tp-kiri">' +
+          '<div class="tp-eb"><span class="tp-langkah-ke">' + (isPre ? 'Langkah 1' : 'Langkah terakhir') + '</span>' + (isPre ? 'Sebelum mulai belajar' : 'Evaluasi akhir') + '</div>' +
+          '<h2 class="tp-judul"><span>' + esc(base) + '</span></h2>' +
+          '<p class="tp-hook">' + (isPre ? 'Seberapa siap kamu menghadapi mensetsu?' : 'Saatnya menunjukkan hasil belajarmu!') + '</p>' +
+          '<p class="tp-sub">' + (isPre ? 'Jawab ' + N + ' soal singkat ini dulu. Hasilnya jadi peta belajarmu: kamu langsung tahu bab mana yang perlu dipelajari lebih dulu.'
+            : N + ' soal tentang semua bab. Kerjakan dengan tenang; skormu masuk 50% Nilai Sumatif dan dibandingkan dengan pre-test.') + '</p>' +
+          '<div class="tp-aksi"><a class="tp-cta" href="' + root + '1"><span>Mulai ' + esc(base) + '</span>' + ic('next') + '</a>' +
+            '<div class="tp-pils">' + pil('soal', N + ' soal') + pil('jam', isPre ? '±8 menit' : '±15 menit') + pil('perisai', isPre ? 'Tidak menentukan lulus' : '50% nilai sumatif') + '</div></div></div>' +
+          '<ol class="tp-jalan" aria-label="Perjalanan belajarmu">' + jalan.map(function (j, k) {
+            return '<li class="' + (k < kini ? 'lewat' : k === kini ? 'kini' : '') + '"><i aria-hidden="true">' + (k < kini ? ic('check') : k + 1) + '</i><span><b>' + j[0] + '</b><small>' + (k === kini ? 'Kamu di sini' : j[1]) + '</small></span></li>';
+          }).join('') + '</ol></section>' +
+        '<div class="tp-bawah2">' + cakupan(Q, base) + '<div class="tp-kanan">' +
+          '<section class="card tp-cara"><h3 class="tp-h3">Cara mengerjakan</h3><ol class="tp-kartu">' + langkah.map(function (l, k) {
+            return '<li style="--i:' + k + '"><span class="tp-no" aria-hidden="true">' + (k + 1) + '</span><span class="tp-ik">' + ic(l[0]) + '</span><b>' + l[1] + '</b><span class="tp-ket">' + l[2] + '</span></li>';
+          }).join('') + '</ol></section>' +
+          '<div class="tp-dialog"><img class="tp-navi" src="' + navi('exp_senang') + '" alt="Navi"><div class="tp-kotak"><span class="tp-nama">Navi<span class="jp">ナビ</span></span>' +
+            '<p>' + esc(intro.narasi) + '</p><div class="tp-dlg-aksi"><button class="btn soft tp-dengar" data-speak="' + esc(intro.code) + '">' + ic('speaker') + 'Dengarkan</button>' +
+            '<a class="btn tp-mulai" href="' + root + '1">Mulai ' + esc(base) + ic('next') + '</a></div></div></div>' +
         '</div></div></div></div>');
     }
     if (i > N) {

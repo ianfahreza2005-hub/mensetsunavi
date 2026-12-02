@@ -113,6 +113,7 @@ Permintaan pemilik repo: setiap kuis bab ditambah 5 soal baru yang sesuai materi
 - Soal dan umpan baliknya ditulis di naskah (doc Bab 1–6 → `tools/xml.json`, `sumber/naskah/`), storyboard (`tools/sb.json`: kisi-kisi
   dan pokok soal), GBIM ("Kuis 10 soal"), Evaluasi Sumatif ("bank 15"), dan paket Word. Ungkapan Jepang baru yang bukan dari slide
   masuk daftar "Perlu dicek ke SME" di Bab 2, 4, dan 5.
+- Layar hasil: jejak 10 ema dipindah dari kolom skor (230 px, tidak muat) ke satu baris "Jejak jawabanmu" selebar papan di bawah.
 
 ## Kuis bab bernuansa Jepang (1 Des)
 Permintaan pemilik repo: kuis terasa seperti masuk ke halaman lain bernuansa Jepang-anime, berbeda tiap bab, dengan gerak yang

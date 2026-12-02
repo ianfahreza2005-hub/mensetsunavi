@@ -15,6 +15,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 - Pengaturan "Kurangi gerak" (mengikuti setelan perangkat bila tidak diaktifkan).
 
 ### Diubah
+- Layar hasil kuis bab: jejak 10 ema tidak lagi meluap menutupi daftar "Pelajari lagi". Jejak jawaban kini satu tali ema selebar papan di bagian bawah (label "Jejak jawabanmu"), ema tersebar rata dan muncul berurutan; ringkasan skor di bawah lingkaran skor.
 - Layar petunjuk pre-test dan post-test dirombak jadi ajakan yang jelas: judul "Pre-test" besar berstabilo kuning, kalimat hook, tombol Mulai yang berdenyut, chip info, dan "Perjalanan belajarmu" dengan penanda "Kamu di sini". Cara mengerjakan tampil sebagai tiga kartu ikon, dan pesan Navi tampil di kotak dialog bergaya visual novel (teks dan tombol Mulai sebaris, tanpa tombol Dengarkan karena teksnya sudah tertulis). Tetap muat satu layar laptop.
 - Kuis bab kini 10 soal per percobaan (sebelumnya 5). Setiap bab mendapat 5 soal baru (Soal 11–15) yang disusun dari materi tim, sehingga bank soal menjadi 15 per bab; soal diambil per indikator sesuai naskah, dan stempel tetap untuk skor 80 (8 dari 10). Soal baru, kisi-kisi, dan pokok soal ditambahkan ke naskah Bab 1–6, storyboard, GBIM, Evaluasi Sumatif, dan paket Word.
 - Tautan "Pelajari lagi" di umpan balik kuis tidak lagi menampilkan sisa judul slide dua kali (misalnya "… dan Mental 3."), dan catatan tim "(Arti … tidak ditampilkan …)" tidak lagi muncul di soal kuis.

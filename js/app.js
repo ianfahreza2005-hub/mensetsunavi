@@ -943,12 +943,12 @@
       : 'Belum lulus, tidak apa-apa. Baca lagi materi di bawah, lalu coba kuis dengan soal yang berbeda. Kamu pasti bisa!';
     var semua = baru && ST.stamps() === 6;
     var berikut = n < 6 ? { href: '#/bab/' + (n + 1) + '/0', t: 'Lanjut ke Bab ' + (n + 1) } : { href: '#/sim/0', t: 'Ke Simulasi' };
-    var kotak = Q.map(function (_, k) { return '<li class="' + (quiz.ans[k] ? 'ok' : 'no') + '"><span class="jp">' + ANGKA[k] + '</span><i class="kj-tanda" aria-hidden="true"></i></li>'; }).join('');
+    var kotak = Q.map(function (_, k) { return '<li class="' + (quiz.ans[k] ? 'ok' : 'no') + '" style="--i:' + k + '" aria-label="Soal ' + (k + 1) + (quiz.ans[k] ? ', tepat' : ', kurang tepat') + '"><span class="jp">' + ANGKA[k] + '</span><i class="kj-tanda" aria-hidden="true"></i></li>'; }).join('');
     var html = '<section class="kj-papan kj-hasil' + (lulus ? ' lulus' : '') + '" aria-label="Hasil kuis">' +
       '<div class="kj-ema"><span class="kj-tali" aria-hidden="true"></span><span class="kj-mon jp">結果</span><span class="kj-nomor">Hasil kuis ' + esc(b.label) + '</span></div>' +
       '<div class="kj-isi kj-hs"><div class="kj-hs-skor"><div class="score-ring" style="--p:' + score + '%"><span>0</span></div>' +
         (lulus ? '<div class="hanko kj-hs-hanko"><span><span class="jp">済</span>' + esc(b.label.toUpperCase()) + '</span></div>' : '') +
-        '<ol class="kj-jejak kj-hs-jejak">' + kotak + '</ol><p class="kj-hs-ket">' + right + ' dari ' + Q.length + ' soal tepat · skor terbaik ' + best + '</p></div>' +
+        '<p class="kj-hs-ket"><b>' + right + ' dari ' + Q.length + '</b> soal tepat<br>skor terbaik ' + best + '</p></div>' +
       '<div class="kj-hs-kanan"><h2 class="kj-hs-judul">' + esc(judulH) + '</h2><p class="kj-hs-pesan">' + esc(pesan) + '</p>' +
         (remed.length ? '<h3 class="kj-hs-sub">Pelajari lagi</h3><div class="kj-hs-remed">' + remed.map(function (c) {
           var j = b.slides.indexOf(c), sl = D.slides[c];
@@ -957,7 +957,9 @@
         (semua ? '<a class="kj-hs-semua" href="#/sim/0"><span class="jp">済</span><span><b>Enam stempel lengkap!</b> Simulasi Mensetsu sudah terbuka.</span></a>' : '') +
         '<div class="kj-hs-aksi"><button class="btn ghost" id="ulang">Ulangi kuis</button>' +
           (lulus || adaSebelum ? '<a class="btn" href="' + berikut.href + '">' + esc(berikut.t) + ic('next') + '</a>' : '<a class="btn" href="#/bab/' + n + '/0">Buka sampul ' + esc(b.label) + ic('next') + '</a>') +
-        '</div></div></div></section>';
+        '</div></div>' +
+      /* jejak jawaban: satu tali ema selebar papan di bawah (10 ema tidak muat di kolom skor) */
+      '<div class="kj-hs-rak"><span class="kj-hs-rak-l">Jejak<br>jawabanmu</span><ol class="kj-jejak kj-hs-jejak" aria-label="Jejak jawaban">' + kotak + '</ol></div></div></section>';
     var papan = sc.querySelector('.kj-papan'); papan.outerHTML = html;
     var ring = sc.querySelector('.kj-hasil .score-ring span'); setTimeout(function () { kjHitung(ring, 0, score); }, gerakKurang() ? 0 : 350);
     kjHud();

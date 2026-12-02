@@ -88,7 +88,8 @@ Catatan keputusan yang sudah dikunci. Semua dokumen T1/T2 harus mengikuti ini.
   (post-test: "Langkah terakhir"), judul besar berstabilo kuning, kalimat hook ("Seberapa siap kamu menghadapi mensetsu?" /
   "Saatnya menunjukkan hasil belajarmu!"), tombol Mulai putih berdenyut, chip info (jumlah soal, menit, pengaruh ke nilai), dan
   "Perjalanan belajarmu" empat langkah dengan penanda "Kamu di sini". Di bawahnya "Yang diukur" dua kolom, cara mengerjakan dalam
-  tiga kartu ikon, dan Navi dalam kotak dialog bergaya visual novel (papan nama Navi ナビ, Dengarkan, tombol Mulai kedua).
+  tiga kartu ikon, dan Navi dalam kotak dialog bergaya visual novel (papan nama Navi ナビ, teks dan tombol Mulai kedua sebaris;
+  tombol Dengarkan dihapus atas permintaan pemilik repo karena teksnya sudah tertulis).
   Muat satu layar di 1276×675 (sidebar terbuka maupun tertutup). Teks naskah PRE-00/POST-00 diganti kalimat hook; faktanya sama.
 
 ## Layar muat rak (2 Des, revisi atas contoh video pemilik)

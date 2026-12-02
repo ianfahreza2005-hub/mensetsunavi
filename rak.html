@@ -238,10 +238,47 @@
   .loader{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
     background:var(--bg);transition:opacity .6s linear;pointer-events:none}
   .loader.gone{opacity:0}
-  .ld-logo{width:auto;height:86px}
-  .bar{width:92px;height:2px;background:rgba(22,33,62,.2);position:relative;overflow:hidden}
-  .bar i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:var(--ink);
-    transition:transform .3s linear}
+  /* layar muat (2 Des): emblem melayang + dua cincin orbit + gelombang cahaya, kelopak sakura berguguran, pola ombak bergeser,
+     bilah progres berkilau + persen + kalimat status. Hanya transform/opacity: tetap halus walau utas utama sibuk membangun buku. */
+  .loader{overflow:hidden;background:radial-gradient(60% 55% at 50% 46%,#FFF4E2 0%,#F6E3C4 55%,#EBCFA6 100%)}
+  .ld-pola{position:absolute;inset:-60px;opacity:.16;pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20'%3E%3Cg fill='none' stroke='%230E2A47' stroke-width='1'%3E%3Cpath d='M0 20a20 20 0 0 1 40 0M6 20a14 14 0 0 1 28 0M12 20a8 8 0 0 1 16 0M-20 10a20 20 0 0 1 40 0M-14 10a14 14 0 0 1 28 0M20 10a20 20 0 0 1 40 0M26 10a14 14 0 0 1 28 0'/%3E%3C/g%3E%3C/svg%3E") 0 0/60px 30px;
+    -webkit-mask-image:radial-gradient(closest-side,transparent 35%,#000 100%);mask-image:radial-gradient(closest-side,transparent 35%,#000 100%);animation:ldPola 18s linear infinite}
+  @keyframes ldPola{to{transform:translate3d(60px,30px,0)}}
+  .ld-pusat{position:relative;width:220px;height:220px;display:grid;place-items:center}
+  .ld-orbit{position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(14,42,71,.22);animation:ldPutar 14s linear infinite}
+  .ld-orbit.b{inset:22px;border:1.5px solid rgba(179,40,47,.18);animation-duration:9s;animation-direction:reverse}
+  .ld-orbit i{position:absolute;left:50%;top:-6px;width:12px;height:12px;margin-left:-6px;border-radius:12px 0 12px 0;background:linear-gradient(135deg,#FFD3DE,#F49AB4);box-shadow:0 2px 6px rgba(179,40,47,.25)}
+  .ld-orbit.b i{top:auto;bottom:-5px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#0E2A47;box-shadow:0 0 0 3px rgba(14,42,71,.12)}
+  @keyframes ldPutar{to{transform:rotate(360deg)}}
+  .ld-gel{position:absolute;inset:48px;border-radius:50%;border:2px solid rgba(14,42,71,.35);animation:ldGel 2.6s cubic-bezier(.2,.6,.3,1) infinite;opacity:0}
+  .ld-gel+.ld-gel{animation-delay:1.3s}
+  @keyframes ldGel{0%{transform:scale(.9);opacity:.55}100%{transform:scale(1.9);opacity:0}}
+  .ld-logo{position:relative;width:auto;height:112px;filter:drop-shadow(0 14px 18px rgba(14,42,71,.28));animation:ldApung 3.2s ease-in-out infinite;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .5s}
+  @keyframes ldApung{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+  .ld-kilau{position:absolute;width:112px;height:112px;border-radius:50%;overflow:hidden;pointer-events:none;animation:ldApung 3.2s ease-in-out infinite}
+  .ld-kilau::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:ldKilau 2.8s ease-in-out .6s infinite}
+  @keyframes ldKilau{0%,55%{transform:translateX(0) skewX(-18deg)}100%{transform:translateX(420%) skewX(-18deg)}}
+  .ld-bawah{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .ld-judul{font:800 15px/1 var(--sans);letter-spacing:.32em;color:var(--ink);text-indent:.32em}
+  .ld-judul span{font-family:"Noto Sans JP",var(--sans);font-weight:700;letter-spacing:.2em;color:#B3282F;margin-left:4px}
+  .ld-baris{display:flex;align-items:center;gap:10px}
+  .bar{width:180px;height:6px;border-radius:999px;background:rgba(14,42,71,.12);position:relative;overflow:hidden}
+  .bar i{position:absolute;inset:0;border-radius:inherit;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#0E2A47,#0F4C81 60%,#B3282F);
+    transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+  .bar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);transform:translateX(-100%);animation:ldBar 1.4s ease-in-out infinite}
+  @keyframes ldBar{to{transform:translateX(100%)}}
+  .ld-pct{min-width:38px;font:800 13px/1 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
+  .ld-status{height:18px;font:600 13px/18px var(--sans);color:rgba(22,33,62,.7)}
+  .ld-status span{display:inline-block;animation:ldTeks .45s ease both}
+  @keyframes ldTeks{from{opacity:0;transform:translateY(6px)}}
+  .ld-kelopak{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .ld-kelopak b{position:absolute;top:-24px;left:var(--x);animation:ldJatuh var(--d) linear var(--t) infinite}
+  .ld-kelopak b i{display:block;width:var(--s);height:var(--s);border-radius:12px 0 12px 0;background:linear-gradient(135deg,#FFE4EB,#F6A9BF);opacity:.9;animation:ldGoyang calc(var(--d) / 3) ease-in-out infinite alternate}
+  @keyframes ldJatuh{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--dx),110vh,0)}}
+  @keyframes ldGoyang{from{transform:translateX(-14px) rotate(-30deg) scaleX(1)}to{transform:translateX(14px) rotate(200deg) scaleX(.5)}}
+  .loader.gone .ld-logo{transform:scale(1.25);opacity:0}
+  @media (prefers-reduced-motion:reduce){.ld-pola,.ld-orbit,.ld-gel,.ld-logo,.ld-kilau,.ld-kilau::after,.bar::after,.ld-kelopak{animation:none!important}.ld-kelopak{display:none}}
   .nogl{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:24px;background:var(--bg);text-align:center;font-size:16px;line-height:1.6}
 </style>
 </head>
@@ -295,7 +332,13 @@
 
 
 <div class="nogl" id="nogl"><div style="max-width:420px;width:100%"><b>Perangkat ini belum mendukung tampilan 3D.</b><br>Pilih bab dari daftar:<div id="nogl-list" style="display:flex;flex-direction:column;gap:8px;margin-top:14px"></div></div></div>
-<div class="loader" id="loader"><img class="ld-logo" src="assets/logo/logo-emblem-navy.svg" width="587" height="631" alt=""><div class="bar"><i id="barfill"></i></div></div>
+<div class="loader" id="loader" role="status" aria-label="Memuat rak bab"><div class="ld-pola"></div>
+  <div class="ld-kelopak" aria-hidden="true"><b style="--x:8%;--d:9s;--t:-1s;--dx:60px;--s:12px"><i></i></b><b style="--x:22%;--d:11s;--t:-6s;--dx:-40px;--s:9px"><i></i></b><b style="--x:37%;--d:8.5s;--t:-3s;--dx:80px;--s:13px"><i></i></b><b style="--x:55%;--d:10s;--t:-8s;--dx:50px;--s:10px"><i></i></b><b style="--x:68%;--d:9.5s;--t:-2s;--dx:-60px;--s:12px"><i></i></b><b style="--x:81%;--d:12s;--t:-5s;--dx:40px;--s:8px"><i></i></b><b style="--x:93%;--d:8s;--t:-4s;--dx:-30px;--s:11px"><i></i></b><b style="--x:46%;--d:13s;--t:-10s;--dx:-70px;--s:7px"><i></i></b></div>
+  <div class="ld-pusat"><span class="ld-orbit"><i></i></span><span class="ld-orbit b"><i></i></span><span class="ld-gel"></span><span class="ld-gel"></span>
+    <img class="ld-logo" src="assets/logo/logo-emblem-navy.svg" width="587" height="631" alt=""><span class="ld-kilau"></span></div>
+  <div class="ld-bawah"><div class="ld-judul">MENSETSU NAVI<span>面接ナビ</span></div>
+    <div class="ld-baris"><div class="bar"><i id="barfill"></i></div><span class="ld-pct" id="ldpct">0%</span></div>
+    <div class="ld-status" id="ldstatus"><span>Menyiapkan ruanganmu…</span></div></div></div>
 
 
 <script type="importmap">
@@ -1860,7 +1903,12 @@ function tick(now){
 
 /* ---- boot ---- */
 const loader=document.getElementById('loader'), barfill=document.getElementById('barfill');
-const setProgress=p=>barfill.style.transform=`scaleX(${p})`;
+const ldPct=document.getElementById('ldpct'), ldStatus=document.getElementById('ldstatus');
+const STATUS=[[0,'Menyiapkan ruanganmu…'],[0.15,'Menata buku di rak…'],[0.6,'Menempel stempel 済…'],[0.97,'Siap! いらっしゃいませ']];
+let statusKini='';
+const setProgress=p=>{ barfill.style.transform=`scaleX(${p})`; ldPct.textContent=Math.round(p*100)+'%';
+  const t=STATUS.filter(x=>p>=x[0]).pop()[1];
+  if(t!==statusKini){ statusKini=t; ldStatus.innerHTML='<span>'+t+'</span>'; } };
 setProgress(0.06);
 const frame=()=>new Promise(r=>{let done=false;const go=()=>{if(!done){done=true;r();}};
   requestAnimationFrame(go);setTimeout(go,34);});

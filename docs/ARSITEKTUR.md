@@ -233,7 +233,7 @@ Acuan: canvas interface v2 (`sumber/desain-canvas/`: D_* laptop, L_* HP landscap
 ## Kerangka laptop (≥1024px)
 
 Semua layar isi (slide bab, kuis, Pre/Post-test, Rapor, halaman fitur, Pengaturan) dibungkus `div.with-side` oleh `show()` di `app.js`; pembuka, rak, dan simulasi (layar imersif) tidak.
-`.with-side` adalah grid: baris 1 = `header.appbar` (penuh lebar), baris 2 = `aside.side` (lebar `--sbw`, 272px) + `.screen` (maks. 1040px). Layar pendek (tinggi ≤ 820px) memakai sidebar lebih rapat. Ukuran acuan: laptop Windows 1920×1080 dengan skala 150% ≈ 1280×720 px CSS.
+`.with-side` adalah grid: baris 1 = `header.appbar` (penuh lebar), baris 2 = `aside.side` (lebar `--sbw`, 272px; 76px saat ditutup) + `.screen` (lebar `--kol`, lihat "Layar lebar"). Layar pendek (tinggi ≤ 820px) memakai sidebar lebih rapat. Ukuran acuan: laptop Windows 1920×1080 dengan skala 150% ≈ 1280×720 px CSS.
 Di bawah 1024px `appbar` dan `side` disembunyikan CSS, jadi tampilan HP tidak berubah; `.topbar` kolom dipakai di HP, disembunyikan di laptop.
 
 - **`appbar(ws)`**: brand, breadcrumb (diambil dari `.topbar .sub/.title`), progres kursus "n/10 bagian" (`bagianSelesai()`: pre-test + 6 stempel + Simulasi + Post-test + Rapor dilihat → `S.raporLihat`), tombol Romaji/Arti, tombol audio (memutar `[data-speak]` pertama), chip nama.
@@ -241,9 +241,27 @@ Di bawah 1024px `appbar` dan `side` disembunyikan CSS, jadi tampilan HP tidak be
 - Tombol `.gt` (Romaji/Arti) diikat sekali di `show()` (header laptop dan baris di slide HP); jangan mengikatnya lagi di tempat lain agar tidak berubah dua kali.
 - Menu ☰ (HP) ikut tertutup saat halaman berganti (`route()`); ikon menu kini berukuran 22px.
 
+### Layar lebar: skala kerangka dan kolom adaptif (3 Des, revisi ahli media butir 4)
+
+- Acuan rancangan = layar **1440×900**. `aturSkala()` di `js/app.js` (saat muat, `resize`, dan buka/tutup sidebar) menulis tiga variabel di `<html>`:
+  - `--z` = `min(lebar/1440, tinggi/900)`, dibatasi 1–1,4, dibulatkan ke bawah 0,01. `.with-side` memakai `zoom: var(--z)`, jadi appbar,
+    sidebar, dan isi membesar seragam seperti zoom browser (1920×1080 → 1,2). Dibatasi tinggi: slide yang muat di 1440×900 tetap muat.
+  - `--kol` (px sebelum zoom) = area isi − 128 (tepi 64 px seperti di 1440×900), minimal `min(area, 1040)`, maksimal 1480.
+    Area = lebar/`--z` − sidebar (272 terbuka, 76 tertutup), jadi menutup sidebar melebarkan kolom tanpa mengubah ukuran huruf.
+  - `--kol-lebar` untuk layar `.wide`, `.fitur`, `.layar-soal` = `--kol` + 120 (minimal 1160, maksimal 1600, tidak melebihi area).
+- Layar ≤ 1440×900 tetap `--z` 1 dan kolom 1040 (sama dengan sebelumnya).
+- Di dalam elemen ber-zoom satuan `vh` ikut dikali zoom, jadi setiap tinggi berbasis layar dibagi `--z`:
+  tinggi `.with-side`, sidebar, `.screen`, `.soal`, video/adegan 16:9, figur ojigi.
+- Posisi kursor dan `getBoundingClientRect()` dalam px layar; nilai px yang ditulis ke elemen ber-zoom dibagi zoom efektif
+  (`el.currentCSSZoom`, cadangan `rect.width / offsetWidth`): sorot dan riak di `js/gerak.js`, FLIP `terbang()` di `js/interaktif.js`.
+  Nilai rasio (paralaks `--px/--py`) dan `--vt-dx/dy` (di `<html>`, tidak ber-zoom) tidak perlu dikoreksi.
+- Kuis bab, simulasi, pembuka, dan rak tidak ber-zoom (layar imersif yang sudah memakai vw/vh sendiri).
+- B3-08 ojigi: tinggi figur `max(320px, 100vh/--z − 545px)` supaya figur + penggeser selalu terlihat di atas bilah bawah (1276×675) dan
+  kosakata ikut muat di 1440×900 ke atas. Jalur post-test: nomor soal dalam grid `repeat(min(N,10), 34px)` (20 soal = 2 baris).
+
 ### Kerangka slide materi (Des, `scrBab` di `js/app.js`)
 
-- Tanpa panel kanan: kolom isi selebar layar (maks. 1040px). Urutan: **pita progres bab** (`petaBab`: aksara bab · "Pelajaran n dari m" + nama
+- Tanpa panel kanan: kolom isi selebar layar (`--kol`, 1040px di 1440×900). Urutan: **pita progres bab** (`petaBab`: aksara bab · "Pelajaran n dari m" + nama
   pelajaran · jalur titik per slide · persen dipelajari; satu baris di semua tinggi layar) → **judul** (`.sl-head`; label Aktivitas di atasnya,
   tombol **Dengarkan** `[data-speak]` di kanan bila slide punya narasi) → **kartu materi** (`.card[data-tpl]`) → Petunjuk Navi (aktivitas T08/T10/T11/T12)
   → **Kosakata di slide ini** (`.kosa-sl`, dari `D.bab[].glos` dengan `k` = indeks slide; ikut tombol Romaji/Arti) → catatan Mode uji.
@@ -252,7 +270,7 @@ Di bawah 1024px `appbar` dan `side` disembunyikan CSS, jadi tampilan HP tidak be
 - **Pembuka kuis bab**: tanpa gelembung Navi; aturan mengulang ditulis di kartu ("Kalau belum mencapai 80, …").
 - Kotak catatan naskah (`para()` di `js/interaktif.js`) tampil dalam tiga jenis: catatan/tips/Tahukah kamu (`.callout.tip/.info`, emas, ikon
   lampu), Hindari (`.callout.warn`, merah, ikon silang), kalimat kunci (`.kunci`, warna bab); "Keterangan/Catatan:" = teks kecil `.note`.
-- Video dan adegan 16:9 dibatasi lebarnya oleh tinggi layar (`max(540px, (100vh − 360px) × 16/9)`) supaya muat bersama judulnya.
+- Video dan adegan 16:9 dibatasi lebarnya oleh tinggi layar (`max(540px, (100vh/--z − 360px) × 16/9)`) supaya muat bersama judulnya.
 
 - **T02 tabel 3 kolom berkolom pertama kosong** (sekarang hanya B1-02) dirender `W.versus`: dua panel berdampingan (layar terbelah), kalimat "Pertanyaan: …" dipindah ke atas panel, pilihan di dalam panel membuka kunci Lanjut.
 - **T02 dua kandidat ber-durasi** (`**Kandidat X (±N detik):** …` + paragraf "Pertanyaan 1 … Pertanyaan 2 … — opsi · opsi"; sekarang hanya B4-02) dirender `W.vsDengar`: layar terbelah yang sama (`ikatSisi`), tiap panel berisi bar durasi, teks yang diucapkan (kandidat yang merujuk slide lain, mis. B4-10, mengambil kolom Bahasa Jepang/Romaji/Arti dari tabel slide itu), dan tombol Dengarkan (suara perangkat per blok, blok yang sedang diucapkan disorot; berhenti bila suara dipotong pihak lain atau slide ditinggalkan). Pertanyaan 2 (pilih lebih dari satu) muncul setelah kandidat dipilih; kunci Lanjut terbuka setelah kandidat + minimal satu alasan.

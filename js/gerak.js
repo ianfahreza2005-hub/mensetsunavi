@@ -71,23 +71,27 @@
       if (aktif && aktif !== el) aktif.classList.remove('sorot');
       aktif = el;
       if (!el) return;
-      var r = el.getBoundingClientRect();
-      el.style.setProperty('--mx', (ev.clientX - r.left) + 'px');
-      el.style.setProperty('--my', (ev.clientY - r.top) + 'px');
+      var r = el.getBoundingClientRect(), z = skala(el, r);
+      el.style.setProperty('--mx', (ev.clientX - r.left) / z + 'px');
+      el.style.setProperty('--my', (ev.clientY - r.top) / z + 'px');
       el.classList.add('sorot');
     });
   }, { passive: true });
   document.addEventListener('pointerleave', function () { if (aktif) aktif.classList.remove('sorot'); aktif = null; });
+
+  /* zoom efektif elemen: kolom isi di layar lebar memakai CSS zoom (--z), sedangkan posisi kursor dan getBoundingClientRect
+     dalam px layar; nilai px yang ditulis ke dalam elemen ber-zoom harus dibagi zoom supaya tepat di bawah kursor */
+  function skala(el, r) { return el.currentCSSZoom || (el.offsetWidth ? r.width / el.offsetWidth : 1) || 1; }
 
   /* ---------- riak di titik sentuh ---------- */
   document.addEventListener('pointerdown', function (e) {
     if (diam()) return;
     var el = e.target.closest ? e.target.closest('.btn, .opt, .kj-o') : null;
     if (!el || el.disabled) return;
-    var r = el.getBoundingClientRect(), s = document.createElement('span');
+    var r = el.getBoundingClientRect(), z = skala(el, r), s = document.createElement('span');
     s.className = 'rip';
-    s.style.left = (e.clientX - r.left) + 'px'; s.style.top = (e.clientY - r.top) + 'px';
-    s.style.setProperty('--rs', Math.ceil(Math.hypot(r.width, r.height) / 5));
+    s.style.left = (e.clientX - r.left) / z + 'px'; s.style.top = (e.clientY - r.top) / z + 'px';
+    s.style.setProperty('--rs', Math.ceil(Math.hypot(r.width, r.height) / z / 5));
     el.appendChild(s);
     setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 650);
   }, { passive: true });

@@ -355,11 +355,11 @@
       }).join('') + '</div></div>';
   }
   /* Layar soal (kuis bab, pre/post-test) di laptop: panel soal berwarna di kiri, pilihan + umpan balik di kanan.
-     Bagian Jepang 「…」 memakai huruf Jepang; keterangan dalam kurung (romaji/arti) ditulis lebih ringan. */
-  function fmtStem(t) {
-    return esc(t).replace(/「[^」]*」/g, function (m) { return '<span class="q-jp jp">' + m + '</span>'; })
-      .replace(/\(([^()]{3,})\)/g, '<span class="q-ro">($1)</span>');
-  }
+     Teks Jepang + romaji + arti (js/teksjp.js): di soal, ungkapan tampil sebagai kutipan bertumpuk (Jepang / romaji / arti);
+     di pilihan jawaban ditumpuk tiga baris; di umpan balik sebaris. Soal dan tes tidak ikut tombol Romaji/Arti (tetap). */
+  function fmtStem(t) { return window.MN_JP ? MN_JP.kutipan(esc(t), { tetap: true }) : esc(t); }
+  function fmtOpsi(t) { return window.MN_JP ? MN_JP.tumpuk(esc(t), { tetap: true }) : esc(t); }
+  function fmtTeks(h) { return window.MN_JP ? MN_JP.sebaris(h, { tetap: true }) : h; }   /* h sudah di-escape */
   function layarSoal(o) {   /* o = { meta, dots, stem, pose, kanan, kosa, jalur } */
     return '<div class="soal"><div class="soal-kol"><section class="soal-kiri"><div class="soal-meta">' + o.meta + '</div>' + (o.dots || '') +
       '<p class="q-stem">' + fmtStem(o.stem) + '</p><img class="soal-navi" src="' + navi(o.pose || 'exp_berpikir') + '" alt=""></section>' + (o.kosa || '') + '</div>' +
@@ -511,7 +511,7 @@
         meta: '<span class="soal-no">Soal <b>' + i + '</b> dari ' + N + '</span><span class="soal-bab">' + esc(base + ' · materi ' + qb.label + ' ' + qb.title) + '</span>',
         dots: titikSoal(N, i - 1), stem: cleanStem(q.stem), pose: sel ? 'exp_senang' : 'exp_berpikir',
         kanan: '<p class="soal-arah">' + (sel ? 'Jawabanmu: <b>' + sel + '</b>. Kamu masih bisa menggantinya.' : 'Pilih satu jawaban <span class="kbd">A</span>–<span class="kbd">D</span>') + '</p><div class="opts">' +
-          q.opts.map(function (o, k) { var L = 'ABCD'[k]; return '<button class="opt' + (sel === L ? ' sel' : '') + '" data-l="' + L + '"><span class="L">' + L + '</span><span>' + esc(o) + '</span></button>'; }).join('') + '</div>',
+          q.opts.map(function (o, k) { var L = 'ABCD'[k]; return '<button class="opt' + (sel === L ? ' sel' : '') + '" data-l="' + L + '"><span class="L">' + L + '</span><span class="opt-t">' + fmtOpsi(o) + '</span></button>'; }).join('') + '</div>',
         jalur: jalurTes(N, testAns[kind], i, root)
       }) + '</div>' + bottombar(i > 1 ? root + (i - 1) : root + '0', i + ' / ' + N, root + (i + 1), i === N ? 'Selesai' : 'Lanjut', !sel) + '</div>');
     bindSayJa(view);
@@ -789,14 +789,14 @@
       '<div class="kj-isi"><p class="kj-tanya">' + dg.tanya + '</p>' + dg.dengar + kosaSoal(q, b) +
       '<div class="kj-opsi" role="group" aria-label="Pilihan jawaban">' + q.opts.map(function (o, k) {
         var L = 'ABCD'[k], cls = dijawab ? (L === q.key ? ' benar' : L === pick ? ' salah' : ' redup') : '';
-        return '<button class="kj-o' + cls + '" data-l="' + L + '" style="--i:' + k + '"' + (dijawab ? ' disabled' : '') + '><span class="kj-L">' + L + '</span><span class="kj-ot">' + esc(o) + '</span>' +
+        return '<button class="kj-o' + cls + '" data-l="' + L + '" style="--i:' + k + '"' + (dijawab ? ' disabled' : '') + '><span class="kj-L">' + L + '</span><span class="kj-ot">' + fmtOpsi(o) + '</span>' +
           '<span class="kj-cap jp" aria-hidden="true">' + (L === q.key ? '正解' : '惜') + '</span></button>';
       }).join('') + '</div><p class="kj-petunjuk">Pilih satu jawaban · tekan <span class="kbd">A</span>–<span class="kbd">D</span></p></div></section>';
   }
   function kjLembar(q, i, benar, statis) {
     return '<div class="kj-lembar ' + (benar ? 'ok' : 'no') + (statis ? ' statis' : '') + '" role="status"><div class="kj-lb-ikon jp" aria-hidden="true">' + (benar ? '正' : '惜') + '</div>' +
-      '<div class="kj-lb-isi"><b>' + (benar ? '正解! Jawabanmu tepat' : '惜しい! Kurang tepat') + '</b><p>' + tanpaKode(esc(String(benar ? (q.ok || '') : (q.no || '')).replace(/^(Tepat|Benar|Kurang tepat|Salah)( sekali)?[.!,]\s*/i, ''))) + '</p>' +
-      (q.exp ? '<p class="kj-lb-exp">' + tanpaKode(esc(q.exp.charAt(0).toUpperCase() + q.exp.slice(1))) + '</p>' : '') + '</div>' +
+      '<div class="kj-lb-isi"><b>' + (benar ? '正解! Jawabanmu tepat' : '惜しい! Kurang tepat') + '</b><p>' + fmtTeks(tanpaKode(esc(String(benar ? (q.ok || '') : (q.no || '')).replace(/^(Tepat|Benar|Kurang tepat|Salah)( sekali)?[.!,]\s*/i, '')))) + '</p>' +
+      (q.exp ? '<p class="kj-lb-exp">' + fmtTeks(tanpaKode(esc(q.exp.charAt(0).toUpperCase() + q.exp.slice(1)))) + '</p>' : '') + '</div>' +
       '<button class="btn kj-lanjut">' + (i === quiz.qs.length - 1 ? 'Lihat hasil' : 'Soal berikutnya') + ic('next') + '</button></div>';
   }
   function scrKuis(n) {
@@ -856,9 +856,17 @@
     var papan = view.querySelector('.kj-papan'), lb = view.querySelector('.kj-lembar'), hud = view.querySelector('.kj-hud'); if (!papan || !lb) return;
     requestAnimationFrame(function () {
       var rp = papan.getBoundingClientRect(), rl = lb.getBoundingClientRect(), rh = hud.getBoundingClientRect();
-      var lewat = rp.bottom - (innerHeight - rl.height - 18) + 14, ruang = rp.top - rh.bottom - 10;
-      papan.style.setProperty('--naik', Math.max(0, Math.min(lewat, ruang)) + 'px');
+      var lewat = rp.bottom - (innerHeight - rl.height - 18) + 14, ruang = rp.top - rh.bottom - 10, naik = Math.max(0, Math.min(lewat, ruang));
+      papan.style.setProperty('--naik', naik + 'px');
       papan.classList.add('naik');
+      /* layar pendek (mis. 1276×675): papan tidak bisa naik lagi, jadi sisa yang tertutup lembar digulir. Ruang gulir
+         tambahan dibuat dengan penanda absolut di ujung panggung supaya tata letak papan tidak bergeser. */
+      var sisa = Math.ceil(lewat - naik), pg = papan.parentNode;
+      if (sisa > 0 && pg && !pg.querySelector('.kj-ruang')) {
+        var r = document.createElement('i'); r.className = 'kj-ruang'; r.setAttribute('aria-hidden', 'true');
+        r.style.top = pg.scrollHeight + 'px'; r.style.height = Math.ceil(rl.height + 32) + 'px'; pg.appendChild(r);
+        pg.scrollBy({ top: sisa, behavior: gerakKurang() ? 'auto' : 'smooth' });
+      }
     });
   }
   /* mengulang animasi CSS tanpa memaksa tata letak (void offsetWidth memakan ±13 ms di dalam klik): kelas dipasang lagi dua frame kemudian */
@@ -1011,11 +1019,11 @@
       (jpLine ? '<div class="speech"><span>' + esc(jpLine) + '</span><button class="ix-sp sim-say" aria-label="Dengarkan ucapan Tanaka-san">' + ic('speaker') + '</button></div>' : '') + '</div>' +
       '<div class="body"><div class="sim-jalur" aria-label="Momen ' + i + ' dari ' + M.length + '"><span class="sj-label">' + (lat ? 'Latihan · ' : '') + 'Momen <b>' + i + '</b> dari ' + M.length + '</span><span class="sj-titik">' +
         M.map(function (_, k) { return '<i class="' + (k < i - 1 ? 'isi' : k === i - 1 ? 'kini' : '') + '"></i>'; }).join('') + '</span></div>' +
-      '<span class="sim-sit-l">Situasi</span><p class="q-stem">' + esc(tanpaKodeTeks(m.sit)) + '</p>' +
+      '<span class="sim-sit-l">Situasi</span><p class="q-stem">' + fmtStem(tanpaKodeTeks(m.sit)) + '</p>' +
       (lat ? '<button class="btn soft" id="hint" style="align-self:flex-start">Petunjuk Navi</button><div id="hintbox"></div>' : '') + '<div class="opts">' +
       sim.order[i - 1].map(function (o, k) {
         var L = 'ABC'[k], cls = picked !== undefined ? (picked === o ? ' sel' : '') : '';
-        return '<button class="opt' + cls + '" data-o="' + o + '" data-l="' + L + '"' + (picked !== undefined ? ' disabled' : '') + '><span class="L">' + L + '</span><span>' + esc(tanpaKodeTeks(m.opts[o][0])) + '</span></button>';
+        return '<button class="opt' + cls + '" data-o="' + o + '" data-l="' + L + '"' + (picked !== undefined ? ' disabled' : '') + '><span class="L">' + L + '</span><span class="opt-t">' + fmtOpsi(tanpaKodeTeks(m.opts[o][0])) + '</span></button>';
       }).join('') + '</div>' + (picked === undefined ? '<p class="sim-kbd">Pilih dengan <span class="kbd">A</span>–<span class="kbd">C</span> atau klik</p>' : '') + '<div id="react"></div></div></div>', { dark: true });
     function lanjut() { go('#/sim/' + (i + 1)); }
     function reaksi(o, pts) {   /* gelembung reaksi Tanaka-san; warna tepi mengikuti kualitas tindakan */
@@ -1025,7 +1033,7 @@
     }
     function umpanLatihan(pts) {
       var cls = pts === 10 ? 'ok' : pts === 5 ? 'mid' : 'no';
-      return reaksi(0, pts) + '<div class="card" style="color:var(--ink);margin-top:10px"><span class="tag ' + cls + '">' + pts + ' poin (tidak dicatat)</span> <b>Tindakan terbaik:</b> ' + esc(tanpaKodeTeks(m.opts[0][0])) +
+      return reaksi(0, pts) + '<div class="card" style="color:var(--ink);margin-top:10px"><span class="tag ' + cls + '">' + pts + ' poin (tidak dicatat)</span> <b>Tindakan terbaik:</b> ' + fmtTeks(esc(tanpaKodeTeks(m.opts[0][0]))) +
         '<p class="mini">Pelajari: ' + (acuanLinks(m.acuan) || esc(m.acuan)) + '</p><a class="btn full" href="#/sim/' + (i + 1) + '">' + (i >= M.length ? 'Selesai latihan' : 'Lanjut') + '</a></div>';
     }
     function choose(o) {
@@ -1069,8 +1077,8 @@
   /* satu baris pembahasan momen simulasi (tanpa kode slide): nomor momen, situasi, tindakan terbaik, tautan slide acuan */
   function barisMomen(m, k, p, tag) {
     var l = tautanAcuan(m.acuan);
-    return '<div class="sm-baris sm-r-' + (p === 10 ? 'ok' : p === 5 ? 'mid' : 'no') + '"><span class="sm-no">' + (k + 1) + '</span><span class="sm-isi"><span class="sm-sit">' + esc(tanpaKodeTeks(m.sit)) + ' ' + tag + '</span>' +
-      '<span class="mini">Tindakan terbaik: ' + esc(tanpaKodeTeks(m.opts[0][0])) + '</span>' + (l ? '<span class="mini sm-acuan">Pelajari: ' + l + '</span>' : '') + '</span></div>';
+    return '<div class="sm-baris sm-r-' + (p === 10 ? 'ok' : p === 5 ? 'mid' : 'no') + '"><span class="sm-no">' + (k + 1) + '</span><span class="sm-isi"><span class="sm-sit">' + fmtTeks(esc(tanpaKodeTeks(m.sit))) + ' ' + tag + '</span>' +
+      '<span class="mini">Tindakan terbaik: ' + fmtTeks(esc(tanpaKodeTeks(m.opts[0][0]))) + '</span>' + (l ? '<span class="mini sm-acuan">Pelajari: ' + l + '</span>' : '') + '</span></div>';
   }
   /* Mode Latihan: tidak ada nilai, tidak menulis S.sim, tidak membuka Post-test */
   function scrSimLatEnd() {

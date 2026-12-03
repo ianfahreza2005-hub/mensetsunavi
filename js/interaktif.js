@@ -9,24 +9,16 @@
   var CJK = /[぀-ヿ一-鿿]/;
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  /* GLB-02: pola 「日本語」 (romaji, "arti") dibungkus agar tombol Romaji/Arti bisa menyembunyikan bagiannya.
-     Bentuk: (romaji, "arti"[, catatan]) · (romaji. Arti tanpa kutip, dikenali dari kata awal bahasa Indonesia) · (romaji saja).
-     Saat keduanya menyala, teks identik dengan aslinya. */
-  var ARTI_AWAL = /^([\s\S]*?[.?!])\s+((?:Saya|Jika|Tidak|Kalau|Apa|Bolehkah|Nama|Mohon|Silakan|Terima|Maaf|Selamat|Boleh|Kamu|Permisi)\b[\s\S]*)$/;
-  function roWrap(h) {
-    return h.replace(/(」)(\s*)\(([A-Za-z…][^()]*)\)/g, function (m, k, sp, inner) {
-      var q = /^([\s\S]*?)([,.]?\s+)(?:&quot;|“)([\s\S]+?)(?:&quot;|”)([\s\S]*)$/.exec(inner);
-      if (q) return k + sp + '<span class="gro">(<span class="r">' + q[1] + '</span><span class="s">' + q[2] + '</span><span class="a">“' + q[3] + '”</span>' + q[4] + ')</span>';
-      var u = ARTI_AWAL.exec(inner);
-      if (u) return k + sp + '<span class="gro">(<span class="r">' + u[1] + '</span><span class="s"> </span><span class="a">' + u[2] + '</span>)</span>';
-      return k + sp + '<span class="gro ro-only">(<span class="r">' + inner + '</span>)</span>';
-    });
-  }
+  /* GLB-02 + revisi ahli media (3 Des): teks Jepang, romaji, dan arti diwarnai dan diberi jarak oleh js/teksjp.js (MN_JP).
+     md(): di dalam kalimat (sebaris). mu(): satuan mandiri seperti sel tabel, judul kartu, dan pilihan; ungkapan ditumpuk tiga baris.
+     Tombol Romaji/Arti menyembunyikan bagian .tr/.ta. */
+  function roWrap(h) { return window.MN_JP ? MN_JP.sebaris(h) : h; }
   /* kode slide di naskah ("pakai ungkapan di B5-09") diganti judul slidenya dalam tanda petik: peserta tidak melihat kode slide */
   function judulKode(h) {
     return h.replace(/\b(B\d-\d\d)\b/g, function (m, kode) { var sl = D.slides[kode]; return sl ? '“' + esc(sl.title.replace(/^Aktivitas:\s*/, '')) + '”' : m; });
   }
   function md(s) { return roWrap(judulKode(esc(s)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')); }
+  function mu(s) { var h = judulKode(esc(s)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); return window.MN_JP ? MN_JP.tumpuk(h) : h; }
   function plain(s) { return String(s || '').replace(/\*\*/g, ''); }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function hdr(t, re) { for (var i = 0; i < t[0].length; i++) if (re.test(t[0][i])) return i; return -1; }
@@ -92,7 +84,7 @@
   }
   function staticTable(t) {
     return '<div class="tbl"><table>' + t.map(function (r, i) {
-      return '<tr>' + r.map(function (c) { return i === 0 ? '<th>' + md(c) + '</th>' : '<td>' + md(c) + '</td>'; }).join('') + '</tr>';
+      return '<tr>' + r.map(function (c) { return i === 0 ? '<th>' + md(c) + '</th>' : '<td>' + mu(c) + '</td>'; }).join('') + '</tr>';
     }).join('') + '</table></div>';
   }
   function staticBlock(g) { return g.li ? staticLi(g.li) : g.table ? staticTable(g.table) : '<p>' + md(g.p) + '</p>'; }
@@ -124,7 +116,7 @@
     return {
       html: '<div class="ix-open' + kolomKartu(cards) + '" role="list">' + cards.map(function (c, i) {
         var lab = String(c.label).replace(new RegExp('^' + (i + 1) + '[.)]\\s+'), '');   /* "1. Masuk ruangan" di kartu bernomor 1: nomor tidak diulang */
-        return '<div class="ix-card" role="listitem"><button class="ix-head" aria-expanded="false" data-i="' + i + '"><span class="ix-n">' + (i + 1) + '</span><span class="ix-l">' + md(lab) + '</span><span class="ix-ck" aria-hidden="true"></span></button><div class="ix-lipat"><div class="ix-body">' + c.body + '</div></div></div>';
+        return '<div class="ix-card" role="listitem"><button class="ix-head" aria-expanded="false" data-i="' + i + '"><span class="ix-n">' + (i + 1) + '</span><span class="ix-l">' + mu(lab) + '</span><span class="ix-ck" aria-hidden="true"></span></button><div class="ix-lipat"><div class="ix-body">' + c.body + '</div></div></div>';
       }).join('') + '</div><p class="ix-hint">' + esc(hint || 'Ketuk setiap kartu untuk membukanya.') + ' <span class="ix-count"></span></p>',
       bind: function (el, done) {
         var seen = {}, n = cards.length, cnt = el.querySelector('.ix-count');
@@ -147,7 +139,7 @@
       var lab = labelCols.map(function (c) { return r[c]; }).filter(Boolean).join(' · ');
       var body = r.map(function (c, i) {
         if (labelCols.indexOf(i) >= 0 || !c) return '';
-        return '<p>' + (head[i] && !/pop-?up|isi/i.test(head[i]) ? '<b class="ix-k">' + md(head[i]) + '</b> ' : '') + md(c) + '</p>';
+        return '<p>' + (head[i] && !/pop-?up|isi/i.test(head[i]) ? '<b class="ix-k">' + md(head[i]) + '</b> ' : '') + mu(c) + '</p>';
       }).join('');
       return { label: lab, body: body };
     });
@@ -204,7 +196,7 @@
     return {
       html: '<div class="ix-sort' + (tiga ? ' ix-sort3' : '') + '">' + order.map(function (i) {
         var r = rows[i], opts = many ? shuffle([r[ja]].concat(shuffle(cats.filter(function (c) { return c !== r[ja]; })).slice(0, 2))) : cats;
-        return '<div class="ix-sc" data-i="' + i + '"><p class="ix-q">' + md(r[0]) + '</p><div class="ix-opts">' + opts.map(function (c) { return '<button class="ix-o" data-v="' + esc(c) + '">' + md(c) + '</button>'; }).join('') + '</div><p class="ix-fb" hidden></p></div>';
+        return '<div class="ix-sc" data-i="' + i + '"><p class="ix-q">' + mu(r[0]) + '</p><div class="ix-opts">' + opts.map(function (c) { return '<button class="ix-o" data-v="' + esc(c) + '">' + mu(c) + '</button>'; }).join('') + '</div><p class="ix-fb" hidden></p></div>';
       }).join('') + '<p class="ix-hint">Pilih jawaban untuk setiap kartu. <span class="ix-count"></span></p></div>',
       bind: function (el, done) {
         var ok = {}, cnt = el.querySelector('.ix-count');
@@ -232,7 +224,7 @@
   W.cases = function (t) {
     var rows = t.slice(1), ord = shuffle(rows.map(function (_, i) { return i; }));
     return {
-      html: '<div class="ix-case"><div class="ix-opts col">' + ord.map(function (i) { return '<button class="ix-o" data-i="' + i + '">' + md(rows[i][0]) + '</button>'; }).join('') + '</div><p class="ix-fb" hidden></p></div>',
+      html: '<div class="ix-case"><div class="ix-opts col">' + ord.map(function (i) { return '<button class="ix-o" data-i="' + i + '">' + mu(rows[i][0]) + '</button>'; }).join('') + '</div><p class="ix-fb" hidden></p></div>',
       bind: function (el, done) {
         var f = el.querySelector('.ix-fb');
         el.querySelectorAll('.ix-o').forEach(function (b) {
@@ -421,7 +413,7 @@
   W.reveal = function (t) {
     return {
       html: '<div class="ix-rev"><div class="tbl"><table><tr>' + t[0].map(function (c) { return '<th>' + md(c) + '</th>'; }).join('') + '</tr>' +
-        t.slice(1).map(function (r, i) { return '<tr' + (i ? ' hidden' : '') + '>' + r.map(function (c) { return '<td>' + md(c) + '</td>'; }).join('') + '</tr>'; }).join('') +
+        t.slice(1).map(function (r, i) { return '<tr' + (i ? ' hidden' : '') + '>' + r.map(function (c) { return '<td>' + mu(c) + '</td>'; }).join('') + '</tr>'; }).join('') +
         '</table></div><button class="btn soft ix-more">Tampilkan berikutnya</button></div>',
       bind: function (el, done) {
         var b = el.querySelector('.ix-more');
@@ -457,7 +449,7 @@
   /* T02: pemantik, pilih dulu lalu penjelasan terbuka */
   W.choice = function (opts) {
     return {
-      html: '<div class="ix-opts col ix-ch">' + opts.map(function (o, i) { return '<button class="ix-o" data-i="' + i + '">' + md(o) + '</button>'; }).join('') + '</div>',
+      html: '<div class="ix-opts col ix-ch">' + opts.map(function (o, i) { return '<button class="ix-o" data-i="' + i + '">' + mu(o) + '</button>'; }).join('') + '</div>',
       bind: function (el, done) {
         el.querySelectorAll('.ix-o').forEach(function (b) {
           b.addEventListener('click', function () {
@@ -557,12 +549,12 @@
   var EQ = '<span class="vd-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
   W.vsDengar = function (cfg) {
     var C = cfg.cands, maks = Math.max.apply(null, C.map(function (c) { return c.detik; }));
-    function gro(b) { return b.ro || b.ar ? '<span class="gro">(<span class="r">' + esc(b.ro) + '</span><span class="s"> </span><span class="a">“' + esc(b.ar) + '”</span>)</span>' : ''; }
+    function gro(b) { return b.ro || b.ar ? '<span class="tri"><span class="tg"><span class="tk">(</span><span class="tr">' + esc(b.ro) + '</span><span class="ts"> </span><span class="ta">“' + esc(b.ar) + '”</span><span class="tk">)</span></span></span>' : ''; }
     function pilihTeks(j) { return 'Pilih <span class="vs-pl">Kandidat </span>' + esc(C[j].huruf); }
     function panel(c, j) {
       var teks = '<span class="vd-jp" lang="ja">' + c.blok.map(function (b, i) { return '<span class="vd-k" data-k="' + i + '">' + esc(b.jp) + '</span>'; }).join('') + '</span>';
       if (c.blok.length === 1) teks += '<span class="vd-gro">' + gro(c.blok[0]) + '</span>';
-      else teks += '<details class="vd-teks"><summary>Romaji dan arti</summary>' + c.blok.map(function (b) { return '<p><span lang="ja">' + esc(b.jp) + '</span> ' + gro(b) + '</p>'; }).join('') + '</details>';
+      else teks += '<details class="vd-teks"><summary>Romaji dan arti</summary>' + c.blok.map(function (b) { return '<p><span class="tj" lang="ja">' + esc(b.jp) + '</span> ' + gro(b) + '</p>'; }).join('') + '</details>';
       var rows = [
         ['Durasi', '<b class="vd-dt">±' + c.detik + ' detik</b><span class="vd-bar" aria-hidden="true"><i style="--w:' + (c.detik / maks).toFixed(3) + '"></i></span>'],
         ['Yang diucapkan', teks],
@@ -950,7 +942,7 @@
         '<div class="adg-pop" role="status"><span class="adg-pop-l">Kesalahan ' + (i + 1) + '</span><b>' + md(b.judul) + '</b>' + (b.isi ? '<p>' + md(b.isi) + '</p>' : '') + '</div></div>';
     }).join('');
     return {
-      html: (cfg.tanya ? '<div class="adg-tanya"><p class="adg-q">' + md(cfg.tanya.teks) + '</p><div class="adg-opsi">' + cfg.tanya.opsi.map(function (o, i) { return '<button class="ix-o" data-i="' + i + '">' + md(o) + '</button>'; }).join('') +
+      html: (cfg.tanya ? '<div class="adg-tanya"><p class="adg-q">' + md(cfg.tanya.teks) + '</p><div class="adg-opsi">' + cfg.tanya.opsi.map(function (o, i) { return '<button class="ix-o" data-i="' + i + '">' + mu(o) + '</button>'; }).join('') +
           '</div><p class="ix-hint adg-catat" hidden>' + md(cfg.tanya.catat) + '</p></div>' : '') +
         '<div class="adg' + (cfg.tanya ? ' kunci' : '') + '"><div class="adg-layar">' + babak +
         '<span class="adg-hitung" aria-live="polite">Ditemukan <b>0</b>/' + n + '</span>' +
@@ -1038,7 +1030,7 @@
           (jp ? '<button class="rk-putar" data-t="' + esc(jp) + '" aria-label="Putar rekaman ' + (i + 1) + '">' + PUTAR + '</button>' : '<span class="rk-putar rk-teks" aria-hidden="true">' + (i + 1) + '</span>') +
           '<b>Rekaman ' + esc(r[0]) + '</b><span class="rk-gel" aria-hidden="true">' + gel + '</span></div>' +
           '<p class="rk-isi">' + md(r[iI]) + '</p><p class="rk-tanya">Kesalahan utamanya?</p><div class="rk-opsi">' +
-          shuffle(opsi.map(function (_, k) { return k; })).map(function (k) { return '<button class="ix-o" data-k="' + k + '">' + md(opsi[k]) + '</button>'; }).join('') + '</div>' +
+          shuffle(opsi.map(function (_, k) { return k; })).map(function (k) { return '<button class="ix-o" data-k="' + k + '">' + mu(opsi[k]) + '</button>'; }).join('') + '</div>' +
           '<div class="rk-umpan"><div><p><b>Tepat.</b> ' + md(r[iU]) + '</p></div></div></div>';
       }).join('') + '</div><p class="ix-hint">Pilih kesalahan utama setiap rekaman. <span class="ix-count"></span></p>',
       bind: function (el, done) {

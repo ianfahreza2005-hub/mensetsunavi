@@ -12,6 +12,7 @@ Keputusan desain yang sudah dikunci ada di **`docs/KEPUTUSAN.md`**. Baca itu seb
 |---|---|
 | `index.html`, `js/app.js` | Aplikasi utama: router hash + semua layar (pembuka, pre/post-test, slide bab, kuis, simulasi, rapor, menu, pengaturan) |
 | `js/interaktif.js` | Template interaktif slide (T02–T16); widget dipilih dari kode template + judul kolom tabel naskah. Lihat `docs/ARSITEKTUR.md` |
+| `js/teksjp.js` | `MN_JP`: mengurai `「日本語」 (romaji, "arti")` lalu memberi warna & jarak seragam (Jepang tinta, romaji warna bab, arti abu) di materi, kuis, tes, simulasi |
 | `js/store.js` | Progres di localStorage, kunci `mensetsu-navi-v2`; aturan status buku (kunci/selesai) |
 | `js/data/kursus.js` | **Dibuat otomatis** oleh `tools/gen_data.py`. Jangan diedit tangan |
 | `js/data/tampilan.js` | Penyesuaian teks layar untuk peserta (sembunyikan/tulis ulang arahan storyboard). Boleh diedit tangan |
@@ -60,7 +61,7 @@ Kalau deploy gagal dengan "No artifacts named github-pages", itu gangguan GitHub
   (https://claude.ai/artifact/KN3BvfafLor1JHkSz8iR5y), supaya pemilik bisa mengecek di panel kanan tanpa membuka browser lain.
   Caranya: `python3 tools/pratinjau.py <folder-scratchpad>/pratinjau`, lalu publish `index.html` hasilnya dengan `files` dari
   `files.json` ke URL itu (dari sesi lain: baca dulu artifact-nya, lalu publish dengan `url`). Tidak perlu persetujuan.
-- **Sebelum commit:** jalankan `tools/build_sw.py`, cek sintaks, lalu uji di browser ukuran laptop 1276×675 dan 1440×900.
+- **Sebelum commit:** jalankan `tools/build_sw.py`, cek sintaks, lalu uji di browser ukuran laptop 1276×675, 1440×900, dan 1920×1080 (layar pemilik, zoom 100%).
   Sementara ini **khusus laptop & Mac**: tampilan HP/tablet dihapus (lihat `docs/KEPUTUSAN.md`), jangan menambah aturan HP dulu.
   Pastikan semua aktivitas slide tetap bisa diselesaikan dan tidak ada error di Console.
 - **Materi** hanya berubah dari masukan SME/dosen. Ubah naskahnya dulu (doc sumber → `tools/xml.json`), lalu `gen_data.py`.

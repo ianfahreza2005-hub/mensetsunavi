@@ -103,6 +103,28 @@ Catatan keputusan yang sudah dikunci. Semua dokumen T1/T2 harus mengikuti ini.
 - Kartu saran Navi di beranda ditahan sampai rak memanggil `MN_APP.rakSiap()` (cadangan 9 dtk), supaya tidak menutupi layar muat.
 - Kurangi gerak: awan, kelopak, garis angin, dan goyangan mati; bilah dan Navi tetap, perpindahan progres 0,2 dtk.
 
+## Revisi ahli media (3 Des)
+Masukan ahli media (4 butir) dikerjakan berurutan 3 → 4 → 2 → 1; setiap butir diterbitkan lalu dicek pemilik sebelum lanjut.
+Jawaban pemilik: tangkapan layarnya diambil pada zoom 100% (±1920×1080, jadi ukuran ini ikut diuji); tur panduan tampil otomatis
+sekali; animasi bawaan **Sedang** dengan tiga pilihan (Rendah/Sedang/Tinggi); arti memakai abu tinta asal kontrasnya pas. Semua
+harus rapi, menarik, nyaman, dan tidak membebani kognitif peserta.
+
+1. **Teks Jepang, romaji, arti (butir 3, selesai).** Satu aturan di semua layar (materi, kuis bab, pre/post-test, simulasi),
+   dibuat oleh `js/teksjp.js`:
+   - Jepang = tinta gelap tebal (Zen Kaku Gothic New 700); romaji = warna bab, tebal 600; arti = abu tinta `--arti` #5A6072,
+     tebal 500; kurung dan pemisah samar. Kontras romaji minimal 4,6:1 (Bab 4 di atas warna muda bab), arti minimal 5,0:1.
+   - Di dalam kalimat, ungkapan tetap sebaris. Di satuan mandiri (pilihan jawaban, sel tabel, judul kartu buka) ungkapan ditumpuk
+     tiga baris tanpa 「」 dan tanpa kutip. Di batang soal, ungkapan menjadi kartu kutipan di antara kalimat soal.
+   - Permukaan gelap: simulasi (romaji biru langit #9CC8F2, arti #C3C6D0), panel soal pre/post-test (kartu kutipan putih; romaji
+     di luar kartu memakai warna bab yang dimudakan), panel video VS.
+   - Soal, tes, dan simulasi selalu tampil utuh (tidak ikut tombol Romaji/Arti) karena ungkapannya bagian dari soal.
+   - Kosakata soal dan kartu kosakata ikut aturan yang sama (sebelumnya Jepang berwarna bab dan romaji hitam).
+   - Layar pendek: setelah menjawab kuis, papan digulir sehingga semua pilihan terlihat di atas lembar penjelasan.
+2. Tata letak layar lebar, sidebar adaptif, figur ojigi B3-08 terpotong (butir 4): berikutnya.
+3. Pengaturan animasi Rendah/Sedang/Tinggi di semua layar, termasuk kamera rak (butir 2).
+4. Panduan navigasi dan materi: tur otomatis sekali, halaman Panduan bergambar, petunjuk per aktivitas yang bergetar bila Lanjut
+   ditekan sebelum aktivitas selesai (butir 1).
+
 ## Kuis bab 10 soal (2 Des)
 Permintaan pemilik repo: setiap kuis bab ditambah 5 soal baru yang sesuai materi tim, jadi kuis berisi 10 soal.
 - Bank soal tiap bab 15 butir (Soal 1–10 lama + Soal 11–15 baru); setiap percobaan menampilkan 10 soal acak dengan jumlah per indikator

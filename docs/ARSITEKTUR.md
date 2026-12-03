@@ -187,9 +187,22 @@ Kolom `Alasan` opsional: bila ditambahkan ke tabel naskah, `gen_data.py` memuatn
 ## Pengaturan global (GLB-02, GLB-06)
 
 `MN_STORE.set()` = `{ ro, ar, kec }` (Romaji dan Arti menyala bawaan; kecepatan `normal` | `pelan`). Kelas `no-ro` / `no-ar` dipasang di `<body>` oleh `show()` dan berlaku di semua layar.
-Di slide materi, pola `「日本語」 (romaji, "arti")` dibungkus `MN_IX.roWrap` (di `md()` interaktif.js) menjadi `<span class="gro"><span class="r">…</span><span class="s">…</span><span class="a">…</span></span>`;
-tiga bentuk: romaji + "arti" berkutip, romaji + arti tanpa kutip (dikenali dari kata awal bahasa Indonesia: Saya, Jika, Tidak, …), dan romaji saja (`ro-only`). Saat keduanya menyala teks identik dengan aslinya (diuji pada seluruh teks slide).
-Widget kartu (`.ix-ro`, `.ix-ar`) ikut kelas yang sama. Tombol Romaji/Arti ada di setiap slide materi dan di Pengaturan, bersama kecepatan suara. `MN_STORE.ok()` false bila penyimpanan ditolak peramban; beranda menampilkan pesan.
+Teks Jepang + romaji + arti diurai satu modul, `js/teksjp.js` (`window.MN_JP`, juga `module.exports` untuk uji di Node), dan dipakai di
+materi, kuis bab, pre/post-test, dan simulasi (revisi ahli media 3 Des, lihat `docs/KEPUTUSAN.md`). Masukan = HTML yang sudah di-escape
+(boleh berisi `<b>` dari `**tebal**`). Bentuk yang dikenali:
+- A `「日本語」 (romaji, "arti")`, `「…」 (romaji. Arti)`, `「…」 (romaji)`; B kalimat/kata Jepang tanpa 「」 + kurung (`日本語。 (Romaji. Arti)`,
+  `敬礼 (keirei, ojigi 30°)`); C `(マナー, manaa)` / `(先輩 senpai)`; D Jepang saja.
+- Romaji dan arti dipisah dengan kutip; tanpa kutip, dengan jumlah kalimat (。！？) atau koma (、) di teks Jepang, lalu dicek pola suku kata
+  romaji (`skorRomaji` ≥ 0,75) supaya keterangan berbahasa Indonesia seperti "(lalu duduk)" atau "(30°)" tidak ikut diwarnai.
+- Keluaran: `sebaris` (paragraf, butir, umpan balik; kurung samar), `tumpuk` (satuan mandiri: sel tabel, judul kartu buka, pilihan
+  jawaban; tiap ungkapan tiga baris Jepang/romaji/arti, potongan teks pendek jadi `.tl` label / `.tsep` "atau" / `.tn` catatan, prosa
+  > 48 huruf tetap sebaris), `kutipan` (batang soal: ungkapan jadi kartu kutipan `.tri.kutip` di antara kalimat soal).
+- Kelas: `.tj` Jepang, `.tri` pembungkus, `.tg` kurung (`.ro-saja`/`.ar-saja`), `.tk` kurung, `.tr` romaji, `.ts` pemisah, `.ta` arti,
+  `.tc` catatan dalam kurung, `.tri-unit` satuan bertumpuk. Warna: Jepang mewarisi tinta, romaji `var(--tr, var(--c))`, arti
+  `var(--ta, var(--arti))`; permukaan gelap (simulasi, panel soal berwarna, panel video) mengisi `--tr/--ta/--tk`.
+- `interaktif.js`: `md()` = sebaris, `mu()` = tumpuk (sel tabel, judul kartu buka, pilihan aktivitas). `app.js`: `fmtStem` (kutipan),
+  `fmtOpsi` (tumpuk), `fmtTeks` (sebaris), semuanya `{ tetap: true }`: soal, tes, dan simulasi tidak ikut tombol Romaji/Arti.
+Tombol Romaji/Arti menyembunyikan `.tr`/`.ta` di `.tri:not(.tetap)`. Kartu ungkapan dan kosakata (`.ix-ro`, `.ix-ar`) memakai warna yang sama. Tombol Romaji/Arti ada di setiap slide materi dan di Pengaturan, bersama kecepatan suara. `MN_STORE.ok()` false bila penyimpanan ditolak peramban; beranda menampilkan pesan.
 
 ## Pemandu Navi dan Kata Mutiara (GLB-07)
 

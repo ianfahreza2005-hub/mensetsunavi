@@ -920,9 +920,9 @@
   /* FLIP: elemen tampak berangkat dari posisi lama (r0) lalu meluncur ke posisi barunya — hanya transform, halus 60 fps */
   function terbang(el, r0) {
     if (!el.animate || gerakDikurangi()) return;
-    var r1 = el.getBoundingClientRect();
+    var r1 = el.getBoundingClientRect(), z = el.currentCSSZoom || (el.offsetWidth ? r1.width / el.offsetWidth : 1) || 1;   /* kolom ber-zoom di layar lebar: geser dalam px sebelum zoom */
     el.animate([
-      { transformOrigin: 'top left', transform: 'translate(' + (r0.left - r1.left) + 'px,' + (r0.top - r1.top) + 'px) scale(' + (r0.width / r1.width) + ',' + (r0.height / r1.height) + ')' },
+      { transformOrigin: 'top left', transform: 'translate(' + (r0.left - r1.left) / z + 'px,' + (r0.top - r1.top) / z + 'px) scale(' + (r0.width / r1.width) + ',' + (r0.height / r1.height) + ')' },
       { transformOrigin: 'top left', transform: 'none' }
     ], { duration: 380, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
   }

@@ -120,7 +120,16 @@ harus rapi, menarik, nyaman, dan tidak membebani kognitif peserta.
    - Soal, tes, dan simulasi selalu tampil utuh (tidak ikut tombol Romaji/Arti) karena ungkapannya bagian dari soal.
    - Kosakata soal dan kartu kosakata ikut aturan yang sama (sebelumnya Jepang berwarna bab dan romaji hitam).
    - Layar pendek: setelah menjawab kuis, papan digulir sehingga semua pilihan terlihat di atas lembar penjelasan.
-2. Tata letak layar lebar, sidebar adaptif, figur ojigi B3-08 terpotong (butir 4): berikutnya.
+2. **Tata letak layar lebar dan sidebar adaptif (butir 4, selesai).**
+   - Acuan tampilan = 1440×900 (yang sudah disetujui). Di layar lebih besar seluruh kerangka belajar (bilah atas, sidebar, isi)
+     diperbesar seragam seperti zoom browser, dibatasi tinggi layar supaya slide yang muat di 1440×900 tetap muat:
+     1920×1080 = 1,2×. Huruf, kartu, dan aktivitas ikut membesar; tidak ada lagi isi kecil yang mengambang.
+   - Kolom isi mengisi lebar dengan tepi 64 px seperti di 1440×900 (1920×1080: kolom ±1440 px layar, sebelumnya 1040).
+     Saat sidebar ditutup kolom melebar (1920×1080: ±1675 px), ukuran huruf tetap supaya membaca tidak terganggu.
+   - Layar ≤ 1440×900 tidak berubah. Kuis bab, simulasi, pembuka, dan rak tidak ikut (layar imersif yang sudah memenuhi layar).
+   - B3-08: figur ojigi dibatasi tinggi layar sehingga figur dan penggesernya selalu terlihat di atas bilah bawah (1276×675);
+     di 1440×900 ke atas kosakata slide ikut muat tanpa gulir.
+   - Jalur post-test: 20 nomor soal disusun dua baris berisi 10 sehingga catatan di kanan tidak terjepit.
 3. Pengaturan animasi Rendah/Sedang/Tinggi di semua layar, termasuk kamera rak (butir 2).
 4. Panduan navigasi dan materi: tur otomatis sekali, halaman Panduan bergambar, petunjuk per aktivitas yang bergetar bila Lanjut
    ditekan sebelum aktivitas selesai (butir 1).

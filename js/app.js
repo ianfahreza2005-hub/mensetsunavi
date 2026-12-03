@@ -408,7 +408,7 @@
   }
   function jalurTes(N, ans, i, root) {
     var done = ans.filter(Boolean).length;
-    return '<div class="jalur jalur-tes"><div class="jl-soal">' + Array.apply(null, Array(N)).map(function (_, k) {
+    return '<div class="jalur jalur-tes"><div class="jl-soal" style="--n:' + Math.min(N, 10) + '">' + Array.apply(null, Array(N)).map(function (_, k) {
       var st = k + 1 === i ? 'now' : ans[k] ? 'isi' : '';
       return (ans[k] || k + 1 === i ? '<a class="jl-t ' + st + '" href="' + root + (k + 1) + '" aria-label="Soal ' + (k + 1) + '">' : '<span class="jl-t">') + '<b>' + (k + 1) + '</b>' + (ans[k] || k + 1 === i ? '</a>' : '</span>');
     }).join('') + '</div><div class="jl-skor"><small>Sudah dijawab</small><b>' + done + '</b><span>/' + N + '</span></div>' +
@@ -591,7 +591,7 @@
   function aturSisi(tutup) {
     var h = document.documentElement;
     function terap() {
-      h.classList.toggle('side-tutup', tutup);
+      h.classList.toggle('side-tutup', tutup); aturSkala();
       var b = view.querySelector('.sd-togel');
       if (b) { b.setAttribute('aria-expanded', !tutup); b.setAttribute('aria-label', (tutup ? 'Buka' : 'Tutup') + ' menu navigasi'); b.querySelector('b').textContent = tutup ? 'Buka menu' : 'Tutup menu'; b.classList.remove('kenal'); }
     }
@@ -603,6 +603,26 @@
     if (vt.ready) vt.ready.catch(function () {});
   }
   try { if (localStorage.getItem('mn-sisi') === 'tutup') document.documentElement.classList.add('side-tutup'); } catch (e) { /* diblokir */ }
+  /* Layar lebar (revisi ahli media butir 4, 3 Des). Kerangka belajar (appbar, sidebar, isi) dirancang di layar 1440×900. Di layar
+     yang lebih besar seluruh kerangka diperbesar seragam lewat CSS zoom (--z), seperti zoom browser, dibatasi tinggi layar
+     supaya slide yang muat di 1440×900 tetap muat tanpa gulir. Sisa lebar dipakai kolom isi (--kol, --kol-lebar dalam px
+     sebelum zoom) dengan tepi 64 px seperti di 1440×900; sidebar ditutup → kolom melebar, ukuran huruf tetap.
+     Layar ≤ 1440×900 tidak berubah (zoom 1). */
+  function aturSkala() {
+    var h = document.documentElement, w = window.innerWidth, t = window.innerHeight;
+    var z = Math.floor(Math.min(1.4, Math.max(1, Math.min(w / 1440, t / 900))) * 100) / 100;
+    var area = w / z - (h.classList.contains('side-tutup') ? 76 : 272);
+    var kol = Math.round(Math.min(1480, Math.max(Math.min(area, 1040), area - 128)));
+    h.style.setProperty('--z', z);
+    h.style.setProperty('--kol', kol + 'px');
+    h.style.setProperty('--kol-lebar', Math.round(Math.min(1600, area, Math.max(1160, kol + 120))) + 'px');
+  }
+  aturSkala();
+  var skalaAntri = false;
+  window.addEventListener('resize', function () {
+    if (skalaAntri) return; skalaAntri = true;
+    requestAnimationFrame(function () { skalaAntri = false; aturSkala(); });
+  });
   /* sampul buku mini (sama dengan "Yang diukur" di petunjuk tes dan buku di rak 3D): warna bab, seigaiha, cincin, aksara */
   function sampulMini(kj, col, colL) {
     var k = kj.length, isi = k === 4 ? esc(kj.slice(0, 2)) + '<br>' + esc(kj.slice(2)) : esc(kj);

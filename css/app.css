@@ -1646,6 +1646,7 @@ a.jl-t:hover { transform: translateY(-2px); background: var(--cl); color: var(--
 .oj { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; align-items: center; }
 .oj-panggung { position: relative; padding: 8px; border-radius: 20px; background: linear-gradient(180deg, #F8F7FB, #ECEAF1); }
 .oj-fig { display: block; width: 100%; height: auto; max-height: max(320px, calc(100vh / var(--z, 1) - 545px)); }   /* figur + penggeser selalu terlihat di atas bilah bawah */
+@media (max-height: 700px) { .oj-fig { max-height: max(220px, calc(100vh / var(--z, 1) - 440px)); } }   /* 1276×675: kotak "Supaya bisa lanjut" menambah tinggi, figur diperkecil supaya kakinya tidak tertutup bilah bawah */
 .oj-jalur { fill: none; stroke: #DCD9E2; stroke-width: 6; stroke-linecap: round; }
 .oj-busur { fill: none; stroke: var(--c); stroke-width: 6; stroke-linecap: round; }
 .oj-tik { stroke: #B9B6C3; stroke-width: 3; stroke-linecap: round; transition: stroke .2s; }
@@ -2648,13 +2649,22 @@ html.vt-side::view-transition-old(isi), html.vt-side::view-transition-new(isi) {
    LAYAR LEBAR (revisi ahli media butir 4, 3 Des)
    - Kerangka belajar (appbar, sidebar, isi) diperbesar seragam dengan CSS zoom --z (dihitung di app.js aturSkala): tampilan
      1920×1080 = tampilan 1440×900 yang diperbesar 1,2×, jadi huruf, kartu, dan aktivitas ikut membesar tanpa celah kosong besar.
-   - Lebar kolom --kol / --kol-lebar (px sebelum zoom) mengisi area dengan tepi 64 px; sidebar ditutup → kolom melebar.
+   - Kolom isi mengisi seluruh area di samping sidebar, baik sidebar terbuka maupun rel (4 Des, permintaan pemilik: celah
+     kiri-kanan sekecil mungkin). Celah isi ke tepi sidebar dan ke tepi kanan layar = --celah (16 px sebelum zoom); bilah
+     bawah selebar kolom dengan tombol sejajar tepi isi. Tombol bulat buka/tutup sidebar diperkecil dan hanya menonjol 8 px
+     dari tepi sidebar supaya tidak menempel ke pita/kartu.
    - Satuan vh di dalam elemen ber-zoom ikut dikali zoom, jadi dibagi --z (tinggi kerangka, sidebar, layar, .soal, video).
    ===================================================================================================== */
+:root { --celah: 16px; }
 .with-side { zoom: var(--z, 1); min-height: calc(100vh / var(--z, 1)); }
 .with-side > .side { height: calc(100vh / var(--z, 1) - 64px); }
-.with-side > .screen { max-width: var(--kol, 1040px); min-height: calc(100vh / var(--z, 1) - 64px); }
-.with-side > .screen.wide, .with-side > .screen.fitur, .with-side > .screen.layar-soal { max-width: var(--kol-lebar, 1160px); }
+.with-side > .screen, .with-side > .screen.wide, .with-side > .screen.fitur, .with-side > .screen.layar-soal { max-width: none; min-height: calc(100vh / var(--z, 1) - 64px); }
+.with-side > .screen > .body { padding-left: var(--celah); padding-right: var(--celah); }
+.with-side > .screen > .bottombar { padding-left: var(--celah); padding-right: var(--celah); }
+.sd-togel { left: calc(var(--sbw) - 20px); }
+.sd-tg-ik { width: 28px; height: 28px; }
+.sd-tg-ik svg { width: 16px; height: 16px; }
+html.side-tutup .sd-togel { left: 56px; }
 
 /* =====================================================================================================
    LEVEL ANIMASI (revisi ahli media butir 2, 4 Des). Kelas di <html> dari terapkanGerak() di app.js:

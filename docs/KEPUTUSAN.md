@@ -124,10 +124,14 @@ harus rapi, menarik, nyaman, dan tidak membebani kognitif peserta.
    - Acuan tampilan = 1440×900 (yang sudah disetujui). Di layar lebih besar seluruh kerangka belajar (bilah atas, sidebar, isi)
      diperbesar seragam seperti zoom browser, dibatasi tinggi layar supaya slide yang muat di 1440×900 tetap muat:
      1920×1080 = 1,2×. Huruf, kartu, dan aktivitas ikut membesar; tidak ada lagi isi kecil yang mengambang.
-   - Kolom isi mengisi lebar dengan tepi 64 px seperti di 1440×900 (1920×1080: kolom ±1440 px layar, sebelumnya 1040).
-     Saat sidebar ditutup kolom melebar (1920×1080: ±1675 px), ukuran huruf tetap supaya membaca tidak terganggu.
-   - Layar ≤ 1440×900 tidak berubah. Kuis bab, simulasi, pembuka, dan rak tidak ikut (layar imersif yang sudah memenuhi layar).
-   - B3-08: figur ojigi dibatasi tinggi layar sehingga figur dan penggesernya selalu terlihat di atas bilah bawah (1276×675);
+   - **Revisi lanjutan (4 Des, permintaan pemilik):** kolom isi selalu mengisi seluruh area di samping sidebar, baik sidebar
+     terbuka maupun rel, di semua ukuran laptop. Celah isi ke tepi sidebar dan ke tepi kanan layar hanya 16 px (1920×1080: ±19 px
+     layar; sebelumnya 98–118 px). Bilah bawah selebar kolom, tombol Kembali/Lanjut sejajar tepi isi. Tombol bulat buka/tutup
+     sidebar diperkecil (28 px) dan hanya menonjol 8 px supaya tidak menempel ke pita atau kartu. Ukuran huruf tidak berubah;
+     paragraf panjang tetap dibatasi 80 karakter per baris supaya nyaman dibaca.
+   - Kuis bab, simulasi, pembuka, dan rak tidak ikut (layar imersif yang sudah memenuhi layar).
+   - B3-08: figur ojigi dibatasi tinggi layar sehingga figur dan penggesernya selalu terlihat di atas bilah bawah (1276×675;
+     sejak kotak "Supaya bisa lanjut" figur di layar setinggi ≤ 700 px diperkecil lagi supaya kakinya tidak tertutup);
      di 1440×900 ke atas kosakata slide ikut muat tanpa gulir.
    - Jalur post-test: 20 nomor soal disusun dua baris berisi 10 sehingga catatan di kanan tidak terjepit.
 3. **Pengaturan animasi Rendah/Sedang/Tinggi (butir 2, selesai).**

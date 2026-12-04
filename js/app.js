@@ -628,17 +628,13 @@
   try { if (localStorage.getItem('mn-sisi') === 'tutup') document.documentElement.classList.add('side-tutup'); } catch (e) { /* diblokir */ }
   /* Layar lebar (revisi ahli media butir 4, 3 Des). Kerangka belajar (appbar, sidebar, isi) dirancang di layar 1440×900. Di layar
      yang lebih besar seluruh kerangka diperbesar seragam lewat CSS zoom (--z), seperti zoom browser, dibatasi tinggi layar
-     supaya slide yang muat di 1440×900 tetap muat tanpa gulir. Sisa lebar dipakai kolom isi (--kol, --kol-lebar dalam px
-     sebelum zoom) dengan tepi 64 px seperti di 1440×900; sidebar ditutup → kolom melebar, ukuran huruf tetap.
-     Layar ≤ 1440×900 tidak berubah (zoom 1). */
+     supaya slide yang muat di 1440×900 tetap muat tanpa gulir. Layar ≤ 1440×900 tidak diperbesar (zoom 1).
+     Sejak 4 Des kolom isi selalu mengisi seluruh area di samping sidebar (buka atau rel) dengan celah tipis --celah
+     (lihat css/app.css), jadi tidak ada lagi lebar kolom yang dihitung di sini. */
   function aturSkala() {
-    var h = document.documentElement, w = window.innerWidth, t = window.innerHeight;
+    var w = window.innerWidth, t = window.innerHeight;
     var z = Math.floor(Math.min(1.4, Math.max(1, Math.min(w / 1440, t / 900))) * 100) / 100;
-    var area = w / z - (h.classList.contains('side-tutup') ? 76 : 272);
-    var kol = Math.round(Math.min(1480, Math.max(Math.min(area, 1040), area - 128)));
-    h.style.setProperty('--z', z);
-    h.style.setProperty('--kol', kol + 'px');
-    h.style.setProperty('--kol-lebar', Math.round(Math.min(1600, area, Math.max(1160, kol + 120))) + 'px');
+    document.documentElement.style.setProperty('--z', z);
   }
   aturSkala();
   var skalaAntri = false;

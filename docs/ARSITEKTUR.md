@@ -277,7 +277,7 @@ Acuan: canvas interface v2 (`sumber/desain-canvas/`: D_* laptop, L_* HP landscap
 ## Kerangka laptop (≥1024px)
 
 Semua layar isi (slide bab, kuis, Pre/Post-test, Rapor, halaman fitur, Pengaturan) dibungkus `div.with-side` oleh `show()` di `app.js`; pembuka, rak, dan simulasi (layar imersif) tidak.
-`.with-side` adalah grid: baris 1 = `header.appbar` (penuh lebar), baris 2 = `aside.side` (lebar `--sbw`, 272px; 76px saat ditutup) + `.screen` (lebar `--kol`, lihat "Layar lebar"). Layar pendek (tinggi ≤ 820px) memakai sidebar lebih rapat. Ukuran acuan: laptop Windows 1920×1080 dengan skala 150% ≈ 1280×720 px CSS.
+`.with-side` adalah grid: baris 1 = `header.appbar` (penuh lebar), baris 2 = `aside.side` (lebar `--sbw`, 272px; 76px saat ditutup) + `.screen` (mengisi sisa lebar dengan celah `--celah`, lihat "Layar lebar"). Layar pendek (tinggi ≤ 820px) memakai sidebar lebih rapat. Ukuran acuan: laptop Windows 1920×1080 dengan skala 150% ≈ 1280×720 px CSS.
 Di bawah 1024px `appbar` dan `side` disembunyikan CSS, jadi tampilan HP tidak berubah; `.topbar` kolom dipakai di HP, disembunyikan di laptop.
 
 - **`appbar(ws)`**: brand, breadcrumb (diambil dari `.topbar .sub/.title`), progres kursus "n/10 bagian" (`bagianSelesai()`: pre-test + 6 stempel + Simulasi + Post-test + Rapor dilihat → `S.raporLihat`), tombol Romaji/Arti, tombol audio (memutar `[data-speak]` pertama), chip nama.
@@ -287,13 +287,13 @@ Di bawah 1024px `appbar` dan `side` disembunyikan CSS, jadi tampilan HP tidak be
 
 ### Layar lebar: skala kerangka dan kolom adaptif (3 Des, revisi ahli media butir 4)
 
-- Acuan rancangan = layar **1440×900**. `aturSkala()` di `js/app.js` (saat muat, `resize`, dan buka/tutup sidebar) menulis tiga variabel di `<html>`:
-  - `--z` = `min(lebar/1440, tinggi/900)`, dibatasi 1–1,4, dibulatkan ke bawah 0,01. `.with-side` memakai `zoom: var(--z)`, jadi appbar,
-    sidebar, dan isi membesar seragam seperti zoom browser (1920×1080 → 1,2). Dibatasi tinggi: slide yang muat di 1440×900 tetap muat.
-  - `--kol` (px sebelum zoom) = area isi − 128 (tepi 64 px seperti di 1440×900), minimal `min(area, 1040)`, maksimal 1480.
-    Area = lebar/`--z` − sidebar (272 terbuka, 76 tertutup), jadi menutup sidebar melebarkan kolom tanpa mengubah ukuran huruf.
-  - `--kol-lebar` untuk layar `.wide`, `.fitur`, `.layar-soal` = `--kol` + 120 (minimal 1160, maksimal 1600, tidak melebihi area).
-- Layar ≤ 1440×900 tetap `--z` 1 dan kolom 1040 (sama dengan sebelumnya).
+- Acuan rancangan = layar **1440×900**. `aturSkala()` di `js/app.js` (saat muat dan `resize`) menulis `--z` di `<html>`:
+  `min(lebar/1440, tinggi/900)`, dibatasi 1–1,4, dibulatkan ke bawah 0,01. `.with-side` memakai `zoom: var(--z)`, jadi appbar,
+  sidebar, dan isi membesar seragam seperti zoom browser (1920×1080 → 1,2). Dibatasi tinggi: slide yang muat di 1440×900 tetap muat.
+  Layar ≤ 1440×900 tetap `--z` 1.
+- Lebar kolom (sejak 4 Des): `.screen` di dalam `.with-side` tanpa `max-width`, jadi selalu mengisi kolom grid di samping sidebar
+  (272 px terbuka, 76 px rel). Celah isi `--celah` (16 px sebelum zoom) dipasang sebagai padding kiri-kanan `.body` dan
+  `.bottombar`. Variabel lama `--kol`/`--kol-lebar` dihapus. Tombol `.sd-togel` 28 px, menonjol 8 px dari tepi sidebar.
 - Di dalam elemen ber-zoom satuan `vh` ikut dikali zoom, jadi setiap tinggi berbasis layar dibagi `--z`:
   tinggi `.with-side`, sidebar, `.screen`, `.soal`, video/adegan 16:9, figur ojigi.
 - Posisi kursor dan `getBoundingClientRect()` dalam px layar; nilai px yang ditulis ke elemen ber-zoom dibagi zoom efektif
@@ -305,7 +305,7 @@ Di bawah 1024px `appbar` dan `side` disembunyikan CSS, jadi tampilan HP tidak be
 
 ### Kerangka slide materi (Des, `scrBab` di `js/app.js`)
 
-- Tanpa panel kanan: kolom isi selebar layar (`--kol`, 1040px di 1440×900). Urutan: **pita progres bab** (`petaBab`: aksara bab · "Pelajaran n dari m" + nama
+- Tanpa panel kanan: kolom isi selebar area di samping sidebar (celah 16 px). Urutan: **pita progres bab** (`petaBab`: aksara bab · "Pelajaran n dari m" + nama
   pelajaran · jalur titik per slide · persen dipelajari; satu baris di semua tinggi layar) → **judul** (`.sl-head`; label Aktivitas di atasnya,
   tombol **Dengarkan** `[data-speak]` di kanan bila slide punya narasi) → **kartu materi** (`.card[data-tpl]`) → Petunjuk Navi (aktivitas T08/T10/T11/T12)
   → **Kosakata di slide ini** (`.kosa-sl`, dari `D.bab[].glos` dengan `k` = indeks slide; ikut tombol Romaji/Arti) → catatan Mode uji.

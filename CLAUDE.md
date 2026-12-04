@@ -22,6 +22,8 @@ Keputusan desain yang sudah dikunci ada di **`docs/KEPUTUSAN.md`**. Baca itu seb
 | `js/panggung.js` | Layar pembuka hidup: logo berlapis (`assets/logo/logo-hidup.svg`) dengan intro, loop, dan reaksi kursor |
 | `js/hiasan.js` | Hiasan jatuh layar kuis bab (sakura, momiji, daun, cahaya; kanvas 60 fps). API `MN_HIASAN.mulai/ledak/hembus/berhenti` |
 | `js/awan.js` | Transisi awan masuk/keluar buku (kanvas `#awan`, WebGL; cadangan gradasi CSS). API `MN_AWAN.tutup/buka` |
+| `js/tur.js` | Tur sorot otomatis sekali di rak dan slide materi pertama (`MN_TUR.cobaRak/cobaBab/ulang`); tanda di progres `tur` |
+| `js/panduan.js` | Halaman Panduan `#/panduan` (tab alur, tombol, aktivitas; ulangi tur). Kotak "Supaya bisa lanjut" ada di `js/interaktif.js`. Kelas `.kunci` khusus kutipan Kata Mutiara |
 | `sw.js`, `manifest.webmanifest` | PWA offline. `tools/build_sw.py` memperbarui daftar precache + VERSION |
 | `assets/` | Maskot Navi (`assets/navi/*.webp`), latar (`assets/bg/`), ikon, nanti `assets/audio/` dan video |
 | `tools/pratinjau.py` | Membangun pratinjau untuk Artifact claude.ai (panel kanan aplikasi Claude) |

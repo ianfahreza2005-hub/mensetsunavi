@@ -7,7 +7,7 @@
    Naskah: B4-15 target 30–60 dtk, berhenti otomatis di 90 dtk, daftar periksa 7 butir (isinya tidak ada di naskah; DRAF di bawah,
    diturunkan dari lima blok dan daftar "Hindari" Bab 4, perlu dicek SME). B5-13 target 10–30 dtk, 4 butir sesuai naskah, tiga pertanyaan acak dari B5-04..07.
 
-   API: MN_LISAN.widget(kode, { sayJa, spk, esc }) -> { html, bind(el, onDone) } atau null.                              */
+   API: MN_LISAN.widget(kode, { sayJa, spk, esc }) -> { html, tugas, bind(el, onDone) } atau null.                              */
 (function () {
   var D = window.MN_DATA, ST = window.MN_STORE, SU = window.MN_SUARA;
   var BLOK = ['Siapa', 'Dari mana', 'Pernah apa', 'Bisa apa', 'Mau apa'];
@@ -40,6 +40,7 @@
 
     return {
       html: '<div class="ix-ls"></div>',
+      tugas: { ik: 'rekam', teks: 'Rekam jawabanmu minimal sekali: tekan Rekam, bicara, lalu tekan Berhenti. Tanpa mikrofon: berlatih bersama contoh, lalu tekan Selesai berlatih.' },
       bind: function (el, onDone) {
         var root = el.querySelector('.ix-ls'), S = ST.get(), selesai = false, rec = null, urls = [];
         var st = { mode: 'teks', i: 0, akhir: false, h: soal.map(function () { return { fase: 'siap', rek: null, cek: K.cek.map(function () { return false; }), ok: false }; }) };

@@ -143,8 +143,28 @@ harus rapi, menarik, nyaman, dan tidak membebani kognitif peserta.
      intro + emblem melayang + cahaya dan ombak.
    - **Tinggi**: semua efek seperti sebelum 4 Des (Navi melayang, poster dan kilau video, latar adegan bergerak pelan, paralaks
      kursor, kamera rak penuh, kelopak penuh yang menghindar kursor, pembuka dengan semua loop, kursor, dan riak).
-4. Panduan navigasi dan materi: tur otomatis sekali, halaman Panduan bergambar, petunjuk per aktivitas yang bergetar bila Lanjut
-   ditekan sebelum aktivitas selesai (butir 1).
+4. **Panduan navigasi dan materi (butir 1, selesai).** Tiga lapis, dari yang paling dekat dengan peserta:
+   - **Kotak "Supaya bisa lanjut"** di setiap slide beraktivitas (menggantikan baris arahan kecil): ikon jenis aktivitas
+     (ketuk, dengar, pilih, buka, urutkan, geser, cocokkan, rekam, isi, cari) + langkah yang harus dikerjakan. Slide dengan
+     beberapa aktivitas memberi nomor per langkah; menekan langkah menggulir dan menyorot bagiannya. Hitungan berjalan
+     (misalnya 2/4) diisi dari widget lewat `prog(k, n)`. Selesai: kotak berubah hijau, cap centang, "Selesai! Tombol Lanjut
+     sudah terbuka." Slide yang pernah diselesaikan menampilkan "sudah kamu selesaikan, boleh dicoba lagi".
+   - **Tombol Lanjut terkunci** bergembok dan tetap bisa ditekan: bila ditekan (atau panah kanan) sebelum aktivitas selesai,
+     tombol bergoyang, gelembung "Belum bisa lanjut. Selesaikan dulu bagian yang disorot" + sisa hitungan muncul 3,6 dtk, kotak
+     tugas bergetar, dan langkah pertama yang belum selesai disorot. Di pre/post-test: "Pilih satu jawaban dulu." Saat aktivitas
+     selesai, gembok lepas dan tombol berdenyut sekali.
+   - **Tur otomatis sekali** (`js/tur.js`): rak (6 langkah: sapaan Navi, buku Bab 1, daftar bab, stempel, saran Navi, menu)
+     saat rak pertama kali siap, dan bab (6 langkah: daftar isi, pita progres, Romaji/Arti/suara/Panduan, kotak tugas, Kembali
+     dan Lanjut, kuis dan stempel 済) saat pertama kali membuka slide materi. Layar digelapkan kecuali bagian yang dijelaskan;
+     kartu tur berpanah ke bagian itu, ilustrasi kecil di langkah kotak tugas dan kuis. Bisa dilewati (Esc atau "Lewati"),
+     dikendalikan panah/Enter, fokus tidak keluar kartu. Tanda sudah dilihat disimpan di progres (`tur.rak`, `tur.bab`).
+   - **Halaman Panduan** (`#/panduan`, `js/panduan.js`): dibuka dari tombol ? di bilah atas, sidebar, dan menu. Tiga tab:
+     **Alur belajar** (empat tahap Pre-test → Bab 1–6 → Simulasi → Post-test dan Rapor dengan sampul mini dan status peserta
+     saat ini, lalu isi satu bab dalam 4 langkah bergambar); **Tombol dan layar** (14 tombol dengan tiruan kecilnya + pintasan
+     keyboard); **Aktivitas** (sepuluh jenis aktivitas dengan ikonnya, cara mengerjakan, dan tautan contoh ke slide; terkunci
+     bila babnya belum terbuka). Dua tombol mengulang tur rak dan tur bab kapan saja.
+   - Beban kognitif dijaga: tur maksimal 6 langkah satu kalimat pendek tiap kartu; panduan per tab, bukan satu halaman panjang;
+     kotak tugas hanya di slide yang memang terkunci. Level animasi Rendah: tur tanpa geser, gembok tanpa goyang (kedip warna).
 
 ## Kuis bab 10 soal (2 Des)
 Permintaan pemilik repo: setiap kuis bab ditambah 5 soal baru yang sesuai materi tim, jadi kuis berisi 10 soal.

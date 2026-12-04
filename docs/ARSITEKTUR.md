@@ -16,6 +16,7 @@ Aplikasi satu halaman tanpa framework dan tanpa *build step*: HTML, CSS, dan Jav
 | `#/rapor` | Rapor Kesiapan | RAP-01–03 |
 | `#/hal/GLB-0x` | Fitur global (GLB-03 Bank Kosakata, GLB-04 Latihan Pertanyaan Acak, GLB-05 Tips & Trik, dan GLB-07 Kata Mutiara sudah jadi) | GLB-03–05 |
 | `#/atur` | Pengaturan, mode uji, hapus progres | GLB-06 |
+| `#/panduan`, `#/panduan/<tab>` | Panduan alur, tombol, dan aktivitas (`alur`, `tombol`, `aktivitas`) | (revisi ahli media butir 1) |
 
 ## Layar pembuka hidup (GLB-00)
 
@@ -113,6 +114,36 @@ bertombol pendek; urutkan langkah: slot di kiri, pilihan di kanan; penyusun jiko
 Paragraf `**Bagian A, …**` / `**Tahap B, …**` (B3-12, B5-08, B6-09) memecah slide menjadi **tab bagian** (`.ix-tabs`/`.ix-tp`): judul tab dari teks
 tebal setelah koma (atur lewat `js/data/tampilan.js`), tab bercentang bila semua widget di dalamnya selesai (bagian tanpa widget: saat dibuka),
 tombol "Bagian berikutnya" di akhir tiap tab. Semua widget tetap ada di halaman, jadi syarat selesai slide tidak berubah.
+
+## Panduan navigasi (revisi ahli media butir 1)
+
+**Kotak tugas "Supaya bisa lanjut"** (`js/interaktif.js`):
+- Kontrak widget: `{html, tugas:{ik, teks}, bind(el, done, prog)}`. `tugas.ik` = nama ikon di `IK_TUGAS` (ketuk, dengar, pilih,
+  buka, urut, geser, cocok, rekam, isi, cari, selesai); `tugas.teks` = satu kalimat arahan. `prog(k, n)` boleh dipanggil widget
+  untuk melaporkan kemajuan (misalnya 2 dari 4 kartu); selalu dijaga `if (prog)` karena widget juga dipakai di luar slide.
+- `kotakTugas(ws)` membangun kotak dari widget wajib di slide; ditaruh sebelum bagian yang memuat widget wajib pertama, atau
+  sebelum `.ix-tabs`. `ikatTugas(root)` → `{prog(id,k,n), beres(id)}` memperbarui hitungan dan status tiap langkah.
+- `MN_IX.ingatkan(root)` (dipanggil saat Lanjut terkunci ditekan) menggetarkan kotak, menandai langkah pertama yang belum
+  selesai, lalu `tunjuk()` membuka tab/`details` tempatnya, menggulir bila di luar layar, dan menyorot 1,7 dtk.
+  `MN_IX.tandaiLama(root)` dipakai untuk slide yang sudah pernah selesai.
+- Tombol Lanjut terkunci di `bottombar` (`js/app.js`): `.btn.btn-kunci[aria-disabled=true]` + ikon gembok; klik ditangkap satu
+  pendengar terdelegasi → `ingatkanLanjut(btn)` (gelembung `.kunci-gel`, role=status). `bukaKunci(nx)` melepas kunci.
+- **Kelas `.kunci` sudah dipakai** untuk kutipan Kata Mutiara (huruf serif + 「). Jangan dipakai untuk hal lain; tombol
+  terkunci = `btn-kunci`, status di Panduan = `pd-st tutup`, tiruan tombol = `pg-btn gembok`.
+
+**Tur otomatis** (`js/tur.js`, `MN_TUR`):
+- `cobaRak()` dipanggil dari `MN_APP.rakSiap()`; `cobaBab()` dari `scrBab` di slide materi (bukan sampul/rangkuman). Tur hanya
+  jalan sekali: tanda di `MN_STORE.get().tur = {rak:1, bab:1}`. `ulang(jenis, rute)` dipakai halaman Panduan.
+- Langkah = `{sel | fungsi kotak, judul, teks, sisi, gulir?, tetap?, gbr?}`. Sorotan `.tur-sorot` adalah kotak berbayang
+  raksasa (200vmax) di atas bagian yang dijelaskan; kartu `.tur-kartu` memakai `zoom: var(--z)` sehingga posisinya dibagi `--z`.
+- Buku di rak: `rak.html` menyediakan `MN_RAK_KOTAK(i)` → kotak layar buku ke-i (proyeksi Box3 lewat kamera), dibaca lewat
+  iframe.
+- Esc/Lewati menghentikan tur dan menyimpan tanda; panah kiri/kanan/Enter berpindah langkah; Tab berputar di dalam kartu.
+  Selama tur aktif, pintasan keyboard aplikasi dimatikan (`MN_TUR.aktif()`). Level Rendah: kelas `tur-rendah` tanpa transisi.
+
+**Halaman Panduan** (`js/panduan.js`, `MN_PANDUAN.mount(el, c, tab)`): `c` berisi pembantu dari `app.js` (`esc`, `ic`,
+`sampulMini`, `navi`, `slideLink`, `S`, `bab`, `status`, `ikTugas`, `kesBab`). Tab memakai role=tablist dan panah; tab aktif
+ditulis ke hash lewat `history.replaceState` (tanpa menggambar ulang). Status tahap dan kunci tautan contoh membaca `ST.status`.
 
 ## Penyusun jikoshoukai (T16, B4-14)
 

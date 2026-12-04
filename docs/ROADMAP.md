@@ -31,6 +31,7 @@
 - [ ] GLB-04: rekaman audio pewawancara penutur asli (setelah cek SME soal 2–17 dan 23–25)
 - [x] GLB-05 Tips & Trik (8 kartu geser, 3 tab)
 - [x] GLB-07: Petunjuk Navi, saran Navi di beranda, reaksi Navi di hasil kuis, koleksi Kata Mutiara
+- [x] Panduan navigasi (revisi ahli media butir 1): kotak "Supaya bisa lanjut", Lanjut terkunci yang mengingatkan, tur otomatis rak dan bab, halaman Panduan
 - [x] GLB-02/06: tombol Romaji/Arti global, kecepatan audio, pesan penyimpanan ditolak
 - [ ] GLB-03: contoh kalimat per istilah dan rekaman audio istilah (menunggu naskah/SME)
 - [x] Mode Latihan simulasi tanpa timer; suara pewawancara dengan suara bawaan perangkat

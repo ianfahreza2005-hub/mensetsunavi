@@ -103,7 +103,11 @@
     return cards.map(function (c) { return { label: c.label, body: (c.body ? '<p>' + c.body + '</p>' : '') + (c.sub.length ? '<ul>' + c.sub.map(function (s) { return '<li>' + md(s) + '</li>'; }).join('') + '</ul>' : '') }; });
   }
 
-  /* ---------------------------------------------------- widget */
+  /* ---------------------------------------------------- widget
+     Setiap widget = { html, bind(el, done, prog), tugas? }.
+     tugas = { ik, teks }: yang harus dilakukan peserta supaya widget selesai (revisi ahli media butir 1). Kotak "Supaya bisa
+     lanjut" di atas aktivitas disusun dari tugas semua widget wajib; prog(k, n) melaporkan kemajuan (mis. 2/5 kartu dibuka).
+     Widget tanpa tugas (video, ungkapan tambahan di pop-up) tidak wajib dan langsung dianggap selesai. */
   var W = {};
 
   /* susunan kartu buka di kolom isi yang lebar: ≥3 kartu berlabel pendek → tiga kolom, ≥4 kartu → dua kolom, sisanya satu kolom */
@@ -117,10 +121,11 @@
       html: '<div class="ix-open' + kolomKartu(cards) + '" role="list">' + cards.map(function (c, i) {
         var lab = String(c.label).replace(new RegExp('^' + (i + 1) + '[.)]\\s+'), '');   /* "1. Masuk ruangan" di kartu bernomor 1: nomor tidak diulang */
         return '<div class="ix-card" role="listitem"><button class="ix-head" aria-expanded="false" data-i="' + i + '"><span class="ix-n">' + (i + 1) + '</span><span class="ix-l">' + mu(lab) + '</span><span class="ix-ck" aria-hidden="true"></span></button><div class="ix-lipat"><div class="ix-body">' + c.body + '</div></div></div>';
-      }).join('') + '</div><p class="ix-hint">' + esc(hint || 'Ketuk setiap kartu untuk membukanya.') + ' <span class="ix-count"></span></p>',
-      bind: function (el, done) {
+      }).join('') + '</div><p class="ix-hint ix-arah">' + esc(hint || 'Ketuk setiap kartu untuk membukanya.') + ' <span class="ix-count"></span></p>',
+      tugas: { ik: 'ketuk', teks: hint || 'Buka semua kartu: ketuk setiap kartu untuk membaca isinya.' },
+      bind: function (el, done, prog) {
         var seen = {}, n = cards.length, cnt = el.querySelector('.ix-count');
-        function upd() { var k = Object.keys(seen).length; cnt.textContent = k + '/' + n; if (k === n) done(); }
+        function upd() { var k = Object.keys(seen).length; cnt.textContent = k + '/' + n; if (prog) prog(k, n); if (k === n) done(); }
         el.querySelectorAll('.ix-head').forEach(function (b) {
           b.addEventListener('click', function () {
             var open = b.getAttribute('aria-expanded') !== 'true';
@@ -162,10 +167,11 @@
             (rest.length ? '<div class="ix-meta">' + rest.map(function (c) { return r[c] ? '<span>' + md(r[c]) + '</span>' : ''; }).join('') + '</div>' : '') +
             '<div class="ix-jrow"><span class="jp ix-j">' + md(r[jp]) + '</span><button class="ix-sp" aria-label="Dengarkan ungkapan" data-i="' + i + '">' + SPK + '</button></div>' +
             (ro >= 0 ? '<div class="ix-ro">' + md(r[ro]) + '</div>' : '') + (ar >= 0 ? '<div class="ix-ar">' + md(r[ar]) + '</div>' : '') + '</div>';
-        }).join('') + '<p class="ix-hint">' + (o.lepas ? 'Ketuk tombol suara untuk mendengar.' : 'Dengarkan setiap ungkapan, lalu tirukan. Matikan Romaji atau Arti untuk menguji diri.') + ' <span class="ix-count"></span></p></div>',
-      bind: function (el, done) {
+        }).join('') + '<p class="ix-hint">' + (o.lepas ? 'Ketuk tombol suara untuk mendengar.' : 'Tirukan setiap ungkapan setelah mendengarnya. Matikan Romaji atau Arti untuk menguji diri.') + ' <span class="ix-count" hidden></span></p></div>',
+      tugas: o.lepas ? null : { ik: 'dengar', teks: 'Dengarkan semua ungkapan: ketuk tombol suara di setiap kartu.' },
+      bind: function (el, done, prog) {
         var heard = {}, cnt = el.querySelector('.ix-count');
-        function upd() { var k = Object.keys(heard).length; cnt.textContent = o.lepas ? '' : k + '/' + rows.length; if (k === rows.length || o.lepas) done(); }
+        function upd() { var k = Object.keys(heard).length; cnt.textContent = o.lepas ? '' : k + '/' + rows.length; if (prog && !o.lepas) prog(k, rows.length); if (k === rows.length || o.lepas) done(); }
         el.querySelectorAll('.ix-sp').forEach(function (b) {
           b.addEventListener('click', function () {
             var r = rows[+b.dataset.i]; if (!sayJa(r[jp])) toast2(el, 'Suara Jepang belum tersedia di perangkat ini.');
@@ -183,7 +189,10 @@
       }
     };
   };
-  function toast2(el, msg) { var p = el.querySelector('.ix-hint'); if (p && p.dataset.w !== '1') { p.dataset.w = '1'; p.insertAdjacentHTML('afterbegin', '<b>' + esc(msg) + '</b> '); } }
+  function toast2(el, msg) {
+    if (window.MN_APP && MN_APP.toast) { if (el.dataset.w !== '1') { el.dataset.w = '1'; MN_APP.toast(msg); } return; }
+    var p = el.querySelector('.ix-hint'); if (p && p.dataset.w !== '1') { p.dataset.w = '1'; p.insertAdjacentHTML('afterbegin', '<b>' + esc(msg) + '</b> '); }
+  }
 
   /* T10 dan T13 (kolom Jawaban + Umpan balik): pilih kategori setiap kartu */
   W.sort = function (t) {
@@ -197,10 +206,11 @@
       html: '<div class="ix-sort' + (tiga ? ' ix-sort3' : '') + '">' + order.map(function (i) {
         var r = rows[i], opts = many ? shuffle([r[ja]].concat(shuffle(cats.filter(function (c) { return c !== r[ja]; })).slice(0, 2))) : cats;
         return '<div class="ix-sc" data-i="' + i + '"><p class="ix-q">' + mu(r[0]) + '</p><div class="ix-opts">' + opts.map(function (c) { return '<button class="ix-o" data-v="' + esc(c) + '">' + mu(c) + '</button>'; }).join('') + '</div><p class="ix-fb" hidden></p></div>';
-      }).join('') + '<p class="ix-hint">Pilih jawaban untuk setiap kartu. <span class="ix-count"></span></p></div>',
-      bind: function (el, done) {
+      }).join('') + '<p class="ix-hint ix-arah">Pilih jawaban untuk setiap kartu. <span class="ix-count"></span></p></div>',
+      tugas: { ik: 'pilih', teks: 'Jawab semua kartu dengan tepat: pilih satu jawaban di setiap kartu. Salah boleh dicoba lagi.' },
+      bind: function (el, done, prog) {
         var ok = {}, cnt = el.querySelector('.ix-count');
-        function upd() { var k = Object.keys(ok).length; cnt.textContent = k + '/' + rows.length + ' tepat'; if (k === rows.length) done(); }
+        function upd() { var k = Object.keys(ok).length; cnt.textContent = k + '/' + rows.length + ' tepat'; if (prog) prog(k, rows.length); if (k === rows.length) done(); }
         el.querySelectorAll('.ix-sc').forEach(function (card) {
           var r = rows[+card.dataset.i], f = card.querySelector('.ix-fb');
           card.querySelectorAll('.ix-o').forEach(function (b) {
@@ -225,6 +235,7 @@
     var rows = t.slice(1), ord = shuffle(rows.map(function (_, i) { return i; }));
     return {
       html: '<div class="ix-case"><div class="ix-opts col">' + ord.map(function (i) { return '<button class="ix-o" data-i="' + i + '">' + mu(rows[i][0]) + '</button>'; }).join('') + '</div><p class="ix-fb" hidden></p></div>',
+      tugas: { ik: 'pilih', teks: 'Pilih tindakan yang tepat. Kalau belum tepat, baca umpan baliknya lalu coba pilihan lain.' },
       bind: function (el, done) {
         var f = el.querySelector('.ix-fb');
         el.querySelectorAll('.ix-o').forEach(function (b) {
@@ -263,7 +274,8 @@
       html: '<div class="kk" data-k="0"><div class="kk-tabs" role="tablist">' + tabs + '</div><div class="kk-stage">' + panes + '</div>' +
         '<div class="kk-nav"><button class="btn ghost kk-prev" disabled>' + '‹ Sebelumnya</button><span class="kk-no">Kasus 1 dari ' + cases.length + '</span><button class="btn kk-next" disabled>Kasus berikutnya ›</button></div>' +
         (penutup ? '<div class="kk-end" hidden><span class="jp">信頼</span><p>' + md(penutup) + '</p></div>' : '') + '</div>',
-      bind: function (el, done) {
+      tugas: { ik: 'pilih', teks: 'Selesaikan semua kasus: pilih tindakan yang tepat, lalu tekan Kasus berikutnya.' },
+      bind: function (el, done, prog) {
         var at = 0, ok = {}, n = cases.length, root = el.querySelector('.kk');
         var tabsEl = el.querySelectorAll('.kk-tab'), panesEl = el.querySelectorAll('.kk-case');
         var prev = el.querySelector('.kk-prev'), next = el.querySelector('.kk-next'), no = el.querySelector('.kk-no');
@@ -272,6 +284,7 @@
           next.disabled = !ok[at] || at === n - 1;
           next.hidden = at === n - 1;
           no.textContent = 'Kasus ' + (at + 1) + ' dari ' + n + (Object.keys(ok).length === n ? ' · semua tepat' : '');
+          if (prog) prog(Object.keys(ok).length, n);
           tabsEl.forEach(function (t, i) { t.setAttribute('aria-selected', i === at); t.classList.toggle('on', i === at); t.classList.toggle('ok', !!ok[i]); });
         }
         function ke(i) {
@@ -360,7 +373,8 @@
             return '<button class="ix-o pk-o" type="button" data-c="' + c + '"><span class="pk-L">' + 'ABCD'.charAt(k) + '</span><span class="pk-isi">' + opsi(r[c]) + '</span></button>';
           }).join('') + '</div><div class="pk-fb" hidden></div></div>';
       }).join('') + '<div class="pk-kaki"><span class="pk-hit"></span><button class="btn soft pk-next" type="button" hidden>' + esc(label) + ' berikutnya</button></div></div>',
-      bind: function (el, done) {
+      tugas: { ik: 'pilih', teks: rows.length > 1 ? 'Jawab setiap ' + label.toLowerCase() + ' (tab bernomor): pilih jawaban yang tepat, lalu tekan ' + label + ' berikutnya.' : 'Pilih jawaban yang tepat.' },
+      bind: function (el, done, prog) {
         var ok = {}, hit = el.querySelector('.pk-hit'), next = el.querySelector('.pk-next'), kini = 0;
         var tabs = el.querySelectorAll('.pk-tab'), panels = el.querySelectorAll('.pk-panel');
         function buka(i) {
@@ -372,7 +386,7 @@
         function sisa() { for (var k = 1; k <= rows.length; k++) { var j = (kini + k) % rows.length; if (!ok[j]) return j; } return -1; }
         function upd() {
           var n = Object.keys(ok).length;
-          hit.textContent = n + ' dari ' + rows.length + ' selesai';
+          hit.textContent = n + ' dari ' + rows.length + ' selesai'; if (prog) prog(n, rows.length);
           next.hidden = !(ok[kini] && sisa() >= 0);
           if (n === rows.length) done();
         }
@@ -415,9 +429,10 @@
       html: '<div class="ix-rev"><div class="tbl"><table><tr>' + t[0].map(function (c) { return '<th>' + md(c) + '</th>'; }).join('') + '</tr>' +
         t.slice(1).map(function (r, i) { return '<tr' + (i ? ' hidden' : '') + '>' + r.map(function (c) { return '<td>' + mu(c) + '</td>'; }).join('') + '</tr>'; }).join('') +
         '</table></div><button class="btn soft ix-more">Tampilkan berikutnya</button></div>',
-      bind: function (el, done) {
-        var b = el.querySelector('.ix-more');
-        function chk() { if (!el.querySelector('tr[hidden]')) { b.hidden = true; done(); } }
+      tugas: { ik: 'buka', teks: 'Tampilkan semua baris tabel: tekan Tampilkan berikutnya sampai tombolnya hilang.' },
+      bind: function (el, done, prog) {
+        var b = el.querySelector('.ix-more'), n = t.length - 1;
+        function chk() { if (prog) prog(n - el.querySelectorAll('tr[hidden]').length, n); if (!el.querySelector('tr[hidden]')) { b.hidden = true; done(); } }
         b.addEventListener('click', function () { var tr = el.querySelector('tr[hidden]'); if (tr) { tr.hidden = false; tr.classList.add('ix-in'); } chk(); });
         chk();
       }
@@ -431,10 +446,11 @@
       html: '<div class="ix-steps"><ol>' + items.map(function (b, i) {
         return '<li' + (i ? ' hidden' : ' class="cur"') + '><span class="ix-sn">' + (i + 1) + '</span><span class="ix-st">' + md(b.li) + '</span></li>';
       }).join('') + '</ol><div class="ix-sbar"><span class="ix-count" aria-live="polite"></span><button class="btn soft ix-more">Berikutnya</button></div></div>',
-      bind: function (el, done) {
+      tugas: { ik: 'buka', teks: 'Baca semua langkah: tekan Berikutnya sampai langkah terakhir.' },
+      bind: function (el, done, prog) {
         var lis = el.querySelectorAll('li'), b = el.querySelector('.ix-more'), c = el.querySelector('.ix-count'), at = 0;
         function upd() {
-          c.textContent = (at + 1) + ' / ' + n;
+          c.textContent = (at + 1) + ' / ' + n; if (prog) prog(at + 1, n);
           lis.forEach(function (li, i) { li.classList.toggle('cur', i === at); li.classList.toggle('past', i < at); });
           if (at === n - 1) { b.hidden = true; c.textContent = n + ' / ' + n + ' · lengkap'; done(); }
         }
@@ -450,6 +466,7 @@
   W.choice = function (opts) {
     return {
       html: '<div class="ix-opts col ix-ch">' + opts.map(function (o, i) { return '<button class="ix-o" data-i="' + i + '">' + mu(o) + '</button>'; }).join('') + '</div>',
+      tugas: { ik: 'pilih', teks: 'Pilih satu jawaban menurutmu. Tidak ada jawaban salah; penjelasannya muncul setelah kamu memilih.' },
       bind: function (el, done) {
         el.querySelectorAll('.ix-o').forEach(function (b) {
           b.addEventListener('click', function () {
@@ -499,7 +516,8 @@
     }
     return {
       html: '<div class="vs" style="--n:' + (rows.length + 2) + '">' + panel(1, 0) + '<span class="vs-knob" aria-hidden="true"><i>‹</i>VS<i>›</i></span>' + panel(2, 1) + '</div>' +
-        '<p class="ix-hint vs-hint">Arahkan kursor atau ketuk sisi kandidat untuk membandingkan, lalu pilih yang menurutmu lolos.</p>',
+        '<p class="ix-hint vs-hint" aria-live="polite"></p>',
+      tugas: { ik: 'pilih', teks: 'Bandingkan kedua kandidat (arahkan kursor ke tiap sisi), lalu tekan Pilih di kandidat yang menurutmu lolos.' },
       bind: function (el, done) {
         var vs = el.querySelector('.vs'), hint = el.querySelector('.vs-hint');
         ikatSisi(vs);
@@ -570,8 +588,9 @@
         '<div class="vs vd" style="--n:5">' + panel(C[0], 0) + '<span class="vs-knob" aria-hidden="true"><i>‹</i>VS<i>›</i></span>' + panel(C[1], 1) + '</div>' +
         '<div class="vd-q2" hidden><p class="vd-q2t">Pertanyaan 2: <b>' + esc(cfg.q2) + '</b> <small>Boleh pilih lebih dari satu.</small></p>' +
         '<div class="vd-opsi">' + cfg.opsi.map(function (o, i) { return '<button class="vd-o" type="button" aria-pressed="false" data-o="' + i + '">' + esc(o) + '</button>'; }).join('') + '</div></div>' +
-        '<p class="ix-hint vs-hint" aria-live="polite">Dengarkan kedua kandidat, lalu pilih yang menurutmu lebih meyakinkan.</p>',
-      bind: function (el, done) {
+        '<p class="ix-hint vs-hint" aria-live="polite"></p>',
+      tugas: { ik: 'dengar', teks: 'Dengarkan kedua kandidat, tekan Pilih di yang lebih meyakinkan, lalu pilih minimal satu alasan di Pertanyaan 2.' },
+      bind: function (el, done, prog) {
         var vs = el.querySelector('.vs'), hint = el.querySelector('.vs-hint'), q2 = el.querySelector('.vd-q2'), sesi = 0, main = -1;
         ikatSisi(vs);
         function henti(diam) {   /* diam: suara sudah dipotong pihak lain (narasi, tombol dengar lain), jangan dibatalkan lagi */
@@ -601,6 +620,7 @@
         });
         function cek() {
           var n = el.querySelectorAll('.vd-o[aria-pressed="true"]').length;
+          if (prog) prog((vs.dataset.pilih == null ? 0 : 1) + (n && vs.dataset.pilih != null ? 1 : 0), 2);
           if (vs.dataset.pilih == null) return;
           if (!n) { hint.textContent = 'Kamu memilih ' + C[+vs.dataset.pilih].label + '. Sekarang jawab Pertanyaan 2 di bawah.'; return; }
           hint.textContent = 'Jawabanmu tersimpan. Lanjut ke slide berikutnya untuk mempelajari isi jikoshoukai. Kamu masih bisa mengubah pilihan.';
@@ -710,8 +730,9 @@
         '<div class="dt-panggung"><button class="dt-main" aria-label="Putar pertanyaan">' + SPK + '</button><div class="dt-teks"><p class="dt-ajak">Putar pertanyaannya, lalu pilih topiknya.</p></div></div>' +
         '<div class="ix-opts dt-opsi">' + opsi.map(function (x) { return '<button class="ix-o" data-v="' + esc(plain(x)) + '">' + md(cap(String(x).trim())) + '</button>'; }).join('') + '</div>' +
         '<p class="ix-fb" hidden></p><div class="dt-bar"><button class="btn soft dt-lanjut" hidden>Pertanyaan berikutnya</button></div>' +
-        '<p class="ix-hint">Teks pertanyaan muncul setelah kamu memilih topik yang tepat. <span class="ix-count"></span></p></div>',
-      bind: function (el, done) {
+        '<p class="ix-hint">Teks pertanyaan muncul setelah kamu memilih topik yang tepat. <span class="ix-count" hidden></span></p></div>',
+      tugas: { ik: 'dengar', teks: 'Untuk setiap pertanyaan: putar suaranya, pilih topiknya dengan tepat, lalu tekan Pertanyaan berikutnya.' },
+      bind: function (el, done, prog) {
         var at = 0, ok = 0, beres = false, no = el.querySelector('.dt-no b'), titik = el.querySelectorAll('.dt-titik i'), teks = el.querySelector('.dt-teks'),
           fb = el.querySelector('.ix-fb'), lanjut = el.querySelector('.dt-lanjut'), cnt = el.querySelector('.ix-count'), main = el.querySelector('.dt-main');
         function putar() {
@@ -726,7 +747,7 @@
           titik.forEach(function (x, i) { x.className = i < at ? 'ok' : i === at ? 'now' : ''; });
           teks.innerHTML = '<p class="dt-ajak">Putar pertanyaannya, lalu pilih topiknya.</p>';
           el.querySelectorAll('.dt-opsi .ix-o').forEach(function (b) { b.disabled = false; b.classList.remove('good', 'bad'); });
-          cnt.textContent = ok + '/' + n + ' tepat';
+          cnt.textContent = ok + '/' + n + ' tepat'; if (prog) prog(ok, n);
         }
         main.addEventListener('click', putar);
         el.querySelectorAll('.dt-opsi .ix-o').forEach(function (b) {
@@ -738,7 +759,7 @@
               el.querySelectorAll('.dt-opsi .ix-o').forEach(function (x) { x.disabled = true; });
               teks.innerHTML = '<p class="jp dt-jp">' + md(q.jp) + '</p>' + (q.ro ? '<div class="ix-ro">' + md(q.ro) + '</div>' : '') + (q.ar ? '<div class="ix-ar">“' + md(q.ar) + '”</div>' : '');
               fb.hidden = false; fb.className = 'ix-fb good'; fb.innerHTML = '<b>Tepat.</b> Topiknya: ' + md(cap(String(r[tp]).trim())) + '.';
-              cnt.textContent = ok + '/' + n + ' tepat';
+              cnt.textContent = ok + '/' + n + ' tepat'; if (prog) prog(ok, n);
               titik[at].className = 'ok';
               if (at < n - 1) lanjut.hidden = false; else { lanjut.hidden = true; done(); }
             } else {
@@ -762,10 +783,11 @@
   W.order = function (steps) {
     var ord = shuffle(steps.map(function (_, i) { return i; }));
     return {
-      html: '<div class="ix-ord"><ol class="ix-slots">' + steps.map(function () { return '<li class="empty"></li>'; }).join('') + '</ol><div class="ix-pool">' + ord.map(function (i) { return '<button class="ix-o" data-i="' + i + '">' + md(steps[i]) + '</button>'; }).join('') + '</div><p class="ix-hint">Ketuk langkah sesuai urutannya, dari yang pertama. <span class="ix-count"></span></p></div>',
-      bind: function (el, done) {
+      html: '<div class="ix-ord"><ol class="ix-slots">' + steps.map(function () { return '<li class="empty"></li>'; }).join('') + '</ol><div class="ix-pool">' + ord.map(function (i) { return '<button class="ix-o" data-i="' + i + '">' + md(steps[i]) + '</button>'; }).join('') + '</div><p class="ix-hint ix-arah">Ketuk langkah sesuai urutannya, dari yang pertama. <span class="ix-count"></span></p></div>',
+      tugas: { ik: 'urut', teks: 'Susun semua langkah: ketuk langkah sesuai urutannya, mulai dari yang pertama.' },
+      bind: function (el, done, prog) {
         var next = 0, slots = el.querySelectorAll('.ix-slots li'), cnt = el.querySelector('.ix-count');
-        function upd() { cnt.textContent = next + '/' + steps.length; if (next === steps.length) done(); }
+        function upd() { cnt.textContent = next + '/' + steps.length; if (prog) prog(next, steps.length); if (next === steps.length) done(); }
         el.querySelectorAll('.ix-pool .ix-o').forEach(function (b) {
           b.addEventListener('click', function () {
             if (+b.dataset.i === next) {
@@ -818,8 +840,9 @@
         '<div class="oj-kontrol"><input type="range" min="0" max="45" value="0" step="1" aria-label="Sudut ojigi">' +
           '<div class="oj-pilih">' + rows.map(function (x) { return '<button class="ix-o" data-d="' + x.deg + '">' + md(x.r[0]) + ' · ' + x.deg + '°</button>'; }).join('') + '</div>' +
           '<div class="oj-kartu"><p class="oj-kosong">Geser ke 15°, 30°, atau 45°, atau ketuk salah satu jenis di atas.</p></div>' +
-          '<p class="ix-hint">Lihat ketiga jenis ojigi. <span class="ix-count"></span></p></div></div>',
-      bind: function (el, done) {
+          '<p class="ix-hint ix-arah">Lihat ketiga jenis ojigi. <span class="ix-count"></span></p></div></div>',
+      tugas: { ik: 'geser', teks: 'Lihat ketiga jenis ojigi: geser penggeser ke ' + rows.map(function (x) { return x.deg + '°'; }).join(', ').replace(/, ([^,]+)$/, ', dan $1') + ', atau ketuk tiap jenis.' },
+      bind: function (el, done, prog) {
         var inp = el.querySelector('input'), g = el.querySelector('.oj-atas'), bus = el.querySelector('.oj-busur'), deg = el.querySelector('.oj-deg'), jenis = el.querySelector('.oj-jenis');
         var kartu = el.querySelector('.oj-kartu'), cnt = el.querySelector('.ix-count'), seen = {}, kini = 0, target = 0, jalan = false, aktif = null;
         function gambar(v) {
@@ -846,7 +869,7 @@
             kartu.innerHTML = '<div class="oj-info"><b class="jp">' + md(hit.r[0]) + '</b><span class="oj-sudut">' + md(hit.r[sd]) + '</span>' +
               t[0].map(function (hd, i) { return i > 1 ? '<p><b class="ix-k">' + md(hd) + '</b> ' + md(hit.r[i]) + '</p>' : ''; }).join('') + '</div>';
           } else if (!hit && aktif !== null) { aktif = null; }
-          var k = Object.keys(seen).length; cnt.textContent = k + '/' + rows.length; if (k === rows.length) done();
+          var k = Object.keys(seen).length; cnt.textContent = k + '/' + rows.length; if (prog) prog(k, rows.length); if (k === rows.length) done();
         }
         inp.addEventListener('input', upd);
         /* lepas di dekat salah satu sudut → menempel ke sudut itu */
@@ -867,10 +890,11 @@
     return {
       html: '<div class="ix-match"><div class="col">' + L.map(function (i) { return '<button class="ix-o" data-s="L" data-i="' + i + '"><span class="jp">' + md(rows[i][0]) + '</span>' + (ro >= 0 ? '<small>' + md(rows[i][ro]) + '</small>' : '') + '</button>'; }).join('') +
         '</div><div class="col">' + R.map(function (i) { return '<button class="ix-o" data-s="R" data-i="' + i + '">' + md(rows[i][ar]) + '</button>'; }).join('') +
-        '</div></div><p class="ix-hint">Ketuk kartu Jepang, lalu ketuk artinya. <span class="ix-count"></span></p>',
-      bind: function (el, done) {
+        '</div></div><p class="ix-hint ix-arah">Ketuk kartu Jepang, lalu ketuk artinya. <span class="ix-count"></span></p>',
+      tugas: { ik: 'cocok', teks: 'Cocokkan semua pasangan: ketuk kartu Jepang di kiri, lalu ketuk artinya di kanan.' },
+      bind: function (el, done, prog) {
         var sel = null, got = 0, cnt = el.querySelector('.ix-count');
-        function upd() { cnt.textContent = got + '/' + rows.length + ' pasang'; if (got === rows.length) done(); }
+        function upd() { cnt.textContent = got + '/' + rows.length + ' pasang'; if (prog) prog(got, rows.length); if (got === rows.length) done(); }
         el.querySelectorAll('.ix-match .ix-o').forEach(function (b) {
           b.addEventListener('click', function () {
             if (b.classList.contains('good')) return;
@@ -892,6 +916,7 @@
       html: '<div class="ix-rec"><div class="ix-rrow"><button class="btn ix-r"' + (can ? '' : ' disabled') + '>● Rekam</button><span class="ix-tm">0:00</span><audio controls hidden></audio></div>' +
         '<div class="ix-chk"><b>Periksa rekamanmu</b>' + ['Suara jelas, tidak bergumam', 'Tempo tenang, ada jeda', 'Ungkapan diucapkan lengkap', 'Akhir kalimat turun dengan mantap'].map(function (c, i) { return '<label><input type="checkbox" data-i="' + i + '"> ' + c + '</label>'; }).join('') + '</div>' +
         '<p class="ix-hint">' + (can ? 'Rekaman hanya disimpan sementara di perangkatmu.' : 'Perangkat ini belum mendukung perekaman.') + ' <button class="linkbtn ix-skip">Lewati</button></p></div>',
+      tugas: { ik: 'rekam', teks: can ? 'Tekan Rekam, ucapkan ungkapannya, tekan Berhenti, lalu centang minimal dua butir periksa. Tanpa mikrofon: tekan Lewati.' : 'Perangkat ini belum bisa merekam: ucapkan ungkapannya dengan lantang, lalu tekan Lewati.' },
       bind: function (el, done) {
         var btn = el.querySelector('.ix-r'), tm = el.querySelector('.ix-tm'), au = el.querySelector('audio'), rec = null, chunks = [], t0 = 0, tick = null, stream = null;
         el.querySelector('.ix-skip').addEventListener('click', done);
@@ -950,7 +975,8 @@
         '<div class="adg-tutup"><span>Pilih jawabanmu dulu</span></div></div>' +
         '<div class="adg-bawah"><span class="adg-dots">' + cfg.babak.map(function (_, i) { return '<button data-k="' + i + '" aria-label="Adegan ' + (i + 1) + '"></button>'; }).join('') + '</span>' +
         '<span class="ix-hint">Ketuk tanda <b>!</b> di setiap adegan.</span></div><ol class="adg-temuan"></ol></div>',
-      bind: function (el, done) {
+      tugas: { ik: 'cari', teks: (cfg.tanya ? 'Jawab pertanyaan Ya/Tidak dulu, lalu temukan ' : 'Temukan ') + 'semua kesalahan: ketuk tanda ! di setiap adegan, pindah adegan dengan tombol ›.' },
+      bind: function (el, done, prog) {
         var at = 0, found = {}, root = el.querySelector('.adg'), list = el.querySelector('.adg-temuan'), hitung = el.querySelector('.adg-hitung b');
         var bb = el.querySelectorAll('.adg-babak'), dots = el.querySelectorAll('.adg-dots button');
         var kiri = el.querySelector('.adg-nav.kiri'), kanan = el.querySelector('.adg-nav.kanan');
@@ -958,7 +984,7 @@
           kiri.disabled = at === 0; kanan.disabled = at === n - 1;
           kanan.classList.toggle('ajak', !!found[at] && at < n - 1 && !found[at + 1]);
           dots.forEach(function (d, k) { d.classList.toggle('on', k === at); d.classList.toggle('ok', !!found[k]); });
-          hitung.textContent = Object.keys(found).length;
+          hitung.textContent = Object.keys(found).length; if (prog) prog(Object.keys(found).length, n);
         }
         function ke(i) {
           if (i < 0 || i >= n || i === at) return;
@@ -1032,10 +1058,11 @@
           '<p class="rk-isi">' + md(r[iI]) + '</p><p class="rk-tanya">Kesalahan utamanya?</p><div class="rk-opsi">' +
           shuffle(opsi.map(function (_, k) { return k; })).map(function (k) { return '<button class="ix-o" data-k="' + k + '">' + mu(opsi[k]) + '</button>'; }).join('') + '</div>' +
           '<div class="rk-umpan"><div><p><b>Tepat.</b> ' + md(r[iU]) + '</p></div></div></div>';
-      }).join('') + '</div><p class="ix-hint">Pilih kesalahan utama setiap rekaman. <span class="ix-count"></span></p>',
-      bind: function (el, done) {
+      }).join('') + '</div><p class="ix-hint ix-arah">Pilih kesalahan utama setiap rekaman. <span class="ix-count"></span></p>',
+      tugas: { ik: 'pilih', teks: 'Untuk setiap rekaman: baca atau putar isinya, lalu pilih kesalahan utamanya.' },
+      bind: function (el, done, prog) {
         var ok = {}, cnt = el.querySelector('.ix-count');
-        function upd() { var k = Object.keys(ok).length; cnt.textContent = k + '/' + rows.length; if (k === rows.length) done(); }
+        function upd() { var k = Object.keys(ok).length; cnt.textContent = k + '/' + rows.length; if (prog) prog(k, rows.length); if (k === rows.length) done(); }
         el.querySelectorAll('.rk-kartu').forEach(function (kartu) {
           var i = +kartu.dataset.i, putar = kartu.querySelector('button.rk-putar');
           if (putar) putar.addEventListener('click', function () {
@@ -1058,6 +1085,82 @@
     };
   };
 
+  /* ---------------------------------------------------- kotak "Supaya bisa lanjut" (revisi ahli media butir 1, 4 Des)
+     Disusun dari tugas widget wajib di slide, di atas aktivitas. Satu langkah: ikon + kalimat + hitungan (2/5). Beberapa
+     langkah: daftar bernomor; mengetuk langkah menuju widget-nya (membuka tab bagiannya bila perlu). Semua selesai: kotak
+     hijau "Selesai! Tombol Lanjut sudah terbuka." Saat Lanjut ditekan sebelum selesai, app.js memanggil ingatkan(): kotak
+     bergoyang dan widget yang belum selesai disorot (digulir ke layar bila tidak terlihat). */
+  var IK_TUGAS = {
+    ketuk: '<path d="M9 11.5V5a1.6 1.6 0 0 1 3.2 0v5.5"/><path d="M12.2 10V8.6a1.6 1.6 0 0 1 3.2 0V11"/><path d="M15.4 10.6a1.6 1.6 0 0 1 3.2 0V15a6 6 0 0 1-6 6h-1.2a5.4 5.4 0 0 1-4.3-2.2l-2.5-3.4a1.7 1.7 0 0 1 2.6-2.2L9 15"/>',
+    dengar: '<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',
+    pilih: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9"/>',
+    buka: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+    urut: '<path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 5l1.5-1v5"/><path d="M3.5 14.2a1.6 1.6 0 1 1 2.6 1.6L3.5 19h3"/>',
+    geser: '<path d="M3 12h18"/><circle cx="9" cy="12" r="3"/><path d="M15 9v6M18.5 10v4"/>',
+    cocok: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    rekam: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    isi: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+    cari: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+    selesai: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+  };
+  function ikTugas(n, k) { return '<svg class="' + (k || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IK_TUGAS[n] || IK_TUGAS.ketuk) + '</svg>'; }
+  var JUDUL_TUGAS = { belum: 'Supaya bisa lanjut', selesai: 'Selesai! Tombol Lanjut sudah terbuka.', lama: 'Aktivitas ini sudah kamu selesaikan. Boleh dicoba lagi.' };
+  function kotakTugas(ws) {
+    var t = ws.map(function (w, i) { return w.tugas ? { i: i, ik: w.tugas.ik, teks: w.tugas.teks } : null; }).filter(Boolean);
+    if (!t.length) return '';
+    var satu = t.length === 1;
+    return '<div class="tugas' + (satu ? ' satu' : '') + '"><span class="tg-ik">' + ikTugas(t[0].ik, 'tg-i1') + ikTugas('selesai', 'tg-i2') + '</span>' +
+      '<div class="tg-isi"><p class="tg-jdl" aria-live="polite"><b>' + JUDUL_TUGAS.belum + (satu ? '' : ', selesaikan ' + t.length + ' langkah ini') + '</b></p>' +
+      '<ol class="tg-list">' + t.map(function (x, k) {
+        var isi = (satu ? '' : '<i class="tg-no" aria-hidden="true">' + (k + 1) + '</i>') + '<span class="tg-t">' + esc(x.teks) + '</span><span class="tg-hit" hidden></span>';
+        return '<li class="tg-l" data-w="' + x.i + '">' + (satu ? '<span class="tg-b">' + isi + '</span>' : '<button type="button" class="tg-b" title="Tunjukkan bagian ini">' + isi + '</button>') + '</li>';
+      }).join('') + '</ol></div></div>';
+  }
+  /* bawa widget ke layar: buka tab bagian / lipatan tempatnya, gulir bila di luar layar, lalu sorot sebentar */
+  function tunjuk(root, id) {
+    var el = root.querySelector('.ix[data-w="' + id + '"]'); if (!el) return;
+    var tp = el.closest('.ix-tp');
+    if (tp && tp.hidden) { var tab = root.querySelector('.ix-tab[data-t="' + tp.dataset.t + '"]'); if (tab) tab.click(); }
+    var dt = el.closest('details'); if (dt && !dt.open) dt.open = true;
+    var r = el.getBoundingClientRect(), bawah = innerHeight - 96;
+    if (r.top < 70 || r.top > bawah - 80) try { el.scrollIntoView({ block: r.height > bawah - 70 ? 'start' : 'center', behavior: gerakDikurangi() ? 'auto' : 'smooth' }); } catch (e) { el.scrollIntoView(); }
+    el.classList.remove('ix-sorot'); void el.offsetWidth; el.classList.add('ix-sorot');
+    clearTimeout(el._sorot); el._sorot = setTimeout(function () { el.classList.remove('ix-sorot'); }, 1700);
+  }
+  function ikatTugas(root) {
+    var box = root.querySelector('.tugas');
+    function li(id) { return box && box.querySelector('.tg-l[data-w="' + id + '"]'); }
+    if (box) box.querySelectorAll('button.tg-b').forEach(function (b) { b.addEventListener('click', function () { tunjuk(root, b.parentNode.dataset.w); }); });
+    return {
+      prog: function (id, k, n) {
+        var l = li(id); if (!l || l.classList.contains('ok')) return;
+        var h = l.querySelector('.tg-hit'); h.hidden = !n; h.textContent = k + '/' + n; h.style.setProperty('--p', n ? (k / n).toFixed(3) : 0);
+      },
+      beres: function (id) {
+        var l = li(id); if (!l) return;
+        l.classList.add('ok'); l.classList.remove('kini'); var h = l.querySelector('.tg-hit'); h.hidden = false; h.textContent = 'Selesai'; h.style.setProperty('--p', 1);
+        if (!box.querySelector('.tg-l:not(.ok)')) { box.classList.add('selesai'); box.classList.remove('lama'); box.querySelector('.tg-jdl b').textContent = JUDUL_TUGAS.selesai; }
+      }
+    };
+  }
+  /* dipanggil app.js saat Lanjut ditekan sebelum aktivitas selesai: kotak bergoyang, langkah pertama yang belum selesai
+     disorot dan widget-nya dibawa ke layar. Mengembalikan { hit: '2/5' } (hit kosong bila langkah itu tanpa hitungan). */
+  function ingatkan(root) {
+    var box = root && root.querySelector('.tugas'); if (!box) return null;
+    box.classList.remove('goyang'); void box.offsetWidth; box.classList.add('goyang');
+    clearTimeout(box._g); box._g = setTimeout(function () { box.classList.remove('goyang'); }, 900);
+    var l = box.querySelector('.tg-l:not(.ok)'); if (!l) return { hit: '' };
+    box.querySelectorAll('.tg-l.kini').forEach(function (x) { x.classList.remove('kini'); }); l.classList.add('kini');
+    tunjuk(root, l.dataset.w);
+    var h = l.querySelector('.tg-hit');
+    return { hit: h && !h.hidden ? h.textContent : '' };
+  }
+  /* slide yang sudah pernah diselesaikan: Lanjut terbuka sejak awal, kotak memberi tahu bahwa aktivitas boleh diulang */
+  function tandaiLama(root) {
+    var box = root && root.querySelector('.tugas'); if (!box || box.classList.contains('selesai')) return;
+    box.classList.add('lama'); box.querySelector('.tg-jdl b').textContent = JUDUL_TUGAS.lama;
+  }
+
   function render(code) {
     var s = D.slides[code], tpl = s.tpl || '', gs = groups(s.screen), parts = [], ws = [];
     if (NOINT.indexOf(tpl) >= 0) return null;
@@ -1065,7 +1168,10 @@
     var cfgAdegan = ADEGAN[code] && ADEGAN[code](s);
     if (cfgAdegan) {
       var wa = W.adegan(cfgAdegan), pengantar = gs.filter(function (g) { return g.p; }).slice(0, 1).map(function (g) { return para(code, g.i, g.p); }).join('');
-      return { html: pengantar + '<div class="ix" data-w="0">' + wa.html + '</div>', gated: true, bind: function (root, onDone) { wa.bind(root.querySelector('.ix[data-w="0"]'), onDone); } };
+      return { html: kotakTugas([wa]) + pengantar + '<div class="ix" data-w="0">' + wa.html + '</div>', gated: true, bind: function (root, onDone) {
+        var tg = ikatTugas(root);
+        wa.bind(root.querySelector('.ix[data-w="0"]'), function () { tg.beres(0); onDone(); }, function (k, n) { tg.prog(0, k, n); });
+      } };
     }
     function add(w) { var id = ws.length; ws.push(w); parts.push('<div class="ix" data-w="' + id + '">' + w.html + '</div>'); }
 
@@ -1188,11 +1294,21 @@
           '<b>' + esc(bg.huruf) + '</b><span><small>' + esc(bg.jenis + ' ' + bg.huruf) + '</small>' + esc(bg.judul || bg.jenis + ' ' + bg.huruf) + '</span><i class="ix-tab-ok" aria-hidden="true"></i></button>';
       }).join('') + '</div>' + panel];
     }
+    /* kotak "Supaya bisa lanjut" tepat di atas aktivitas wajib pertama (di atas tab bila slide bertab) */
+    var kotak = kotakTugas(ws);
+    if (kotak) {
+      var di = parts.length === 1 && parts[0].indexOf('<div class="ix-tabs"') >= 0 ? -1 : 0, wajib = ws.map(function (w, i) { return w.tugas ? i : -1; }).filter(function (i) { return i >= 0; })[0];
+      if (di < 0) parts[0] = parts[0].replace('<div class="ix-tabs"', kotak + '<div class="ix-tabs"');
+      else {
+        for (di = 0; di < parts.length; di++) if (parts[di].indexOf('data-w="' + wajib + '"') >= 0) break;
+        parts.splice(Math.min(di, parts.length), 0, kotak);
+      }
+    }
     return {
       html: gabungKotak(parts.join('')),
       gated: true,
       bind: function (root, onDone) {
-        var left = ws.length, fired = {};
+        var left = ws.length, fired = {}, tg = ikatTugas(root);
         function bukaTab(i) {
           root.querySelectorAll('.ix-tab').forEach(function (b) { var on = b.dataset.t === String(i); b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
           root.querySelectorAll('.ix-tp').forEach(function (p) {
@@ -1208,17 +1324,17 @@
         root.querySelectorAll('.ix[data-w]').forEach(function (el) {
           var id = +el.dataset.w;
           ws[id].bind(el, function () {
-            if (fired[id]) return; fired[id] = 1;
+            if (fired[id]) return; fired[id] = 1; tg.beres(id);
             var tp = el.closest('.ix-tp');   /* tab bagian: centang bila semua widget di bagian itu selesai */
             if (tp && Array.prototype.every.call(tp.querySelectorAll('.ix[data-w]'), function (w) { return fired[+w.dataset.w]; })) {
               var tab = root.querySelector('.ix-tab[data-t="' + tp.dataset.t + '"]'); if (tab) tab.classList.add('ok');
             }
             if (--left === 0) onDone();
-          });
+          }, function (k, n) { tg.prog(id, k, n); });
         });
       }
     };
   }
 
-  window.MN_IX = { render: render, sayJa: sayJa, blocks: blocksFor, para: para, roWrap: roWrap };
+  window.MN_IX = { render: render, sayJa: sayJa, blocks: blocksFor, para: para, roWrap: roWrap, ingatkan: ingatkan, tandaiLama: tandaiLama, ikTugas: function (n) { return ikTugas(n); } };
 })();

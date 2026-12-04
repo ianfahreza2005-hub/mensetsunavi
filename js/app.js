@@ -33,7 +33,7 @@
     chat: '<path d="M4 5h16v11H9l-5 4z"/>', bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
     trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 21h8M10 17h4"/>',
-    quote: '<path d="M9 7H5v6h4v-2a4 4 0 0 1-4 4M19 7h-4v6h4v-2a4 4 0 0 1-4 4"/>', kartu: '<rect x="3" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/>', play: '<path d="M8 5v14l11-7z" fill="currentColor"/>'
+    quote: '<path d="M9 7H5v6h4v-2a4 4 0 0 1-4 4M19 7h-4v6h4v-2a4 4 0 0 1-4 4"/>', bantu: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.5"/><path d="M12 16.8h.01"/>', kartu: '<rect x="3" y="6" width="13" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/>', play: '<path d="M8 5v14l11-7z" fill="currentColor"/>'
   };
   function ic(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>'; }
   var SG = '<svg class="sg" aria-hidden="true"><defs><pattern id="sgp" width="48" height="24" patternUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-width="1.4"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="7"/><circle cx="0" cy="12" r="21"/><circle cx="0" cy="12" r="14"/><circle cx="48" cy="12" r="21"/><circle cx="48" cy="12" r="14"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#sgp)"/></svg>';
@@ -146,9 +146,33 @@
     return '<footer class="bottombar">' +
       (prev ? '<a class="btn ghost" href="' + prev + '">' + ic('back') + '<span>Kembali</span></a>' : '<span style="width:120px"></span>') +
       '<span class="no">' + esc(label || '') + '</span>' +
-      (next ? '<a class="btn" href="' + next + '"' + (nextDisabled ? ' aria-disabled="true" style="pointer-events:none;background:var(--line);color:var(--ink2);box-shadow:none"' : '') + '>' + esc(nextLabel || 'Lanjut') + ic('next') + '</a>' : '<span style="width:120px"></span>') +
+      (next ? '<a class="btn' + (nextDisabled ? ' btn-kunci' : '') + '" href="' + next + '"' + (nextDisabled ? ' aria-disabled="true"' : '') + '>' + (nextDisabled ? '<span class="kunci-ik">' + ic('lock') + '</span>' : '') + esc(nextLabel || 'Lanjut') + ic('next') + '</a>' : '<span style="width:120px"></span>') +
       '</footer>';
   }
+  /* ---- Lanjut terkunci (revisi ahli media butir 1, 4 Des)
+     Tombol tetap bisa ditekan, tetapi tidak berpindah: kotak "Supaya bisa lanjut" bergoyang, bagian yang belum selesai disorot
+     (MN_IX.ingatkan), dan balon kecil di atas tombol menjelaskan. Di pre/post-test: kalimat "Pilih satu jawaban" yang bergoyang. */
+  function bukaKunci(nx) {
+    nx.removeAttribute('aria-disabled'); nx.classList.remove('btn-kunci'); var ik = nx.querySelector('.kunci-ik'); if (ik) ik.remove();
+    var gel = nx.parentNode.querySelector('.kunci-gel'); if (gel) gel.remove();
+    nx.classList.add('pulse');
+  }
+  function goyang(el) { if (!el) return; el.classList.remove('goyang'); void el.offsetWidth; el.classList.add('goyang'); clearTimeout(el._g); el._g = setTimeout(function () { el.classList.remove('goyang'); }, 900); }
+  function ingatkanLanjut(btn) {
+    var hasil = window.MN_IX && view.querySelector('.ix-slide .tugas') ? MN_IX.ingatkan(view) : null, arah = view.querySelector('.soal-arah'), teks;
+    if (hasil) teks = '<b>Belum bisa lanjut.</b> Selesaikan dulu bagian yang disorot' + (hasil.hit ? '<span class="kg-hit">' + esc(hasil.hit) + '</span>' : '.');
+    else if (arah) { goyang(arah); teks = '<b>Belum bisa lanjut.</b> Pilih satu jawaban dulu.'; }
+    else teks = '<b>Belum bisa lanjut.</b> Selesaikan aktivitas di layar ini dulu.';
+    goyang(btn);
+    var bar = btn.parentNode, gel = bar.querySelector('.kunci-gel');
+    if (!gel) { gel = document.createElement('div'); gel.className = 'kunci-gel'; gel.setAttribute('role', 'status'); bar.appendChild(gel); }
+    gel.innerHTML = teks; gel.classList.remove('on'); void gel.offsetWidth; gel.classList.add('on');
+    clearTimeout(gel._t); gel._t = setTimeout(function () { gel.classList.remove('on'); }, 3600);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.bottombar .btn[aria-disabled="true"]');
+    if (b) { e.preventDefault(); ingatkanLanjut(b); }
+  });
   function devNote(s) {
     if (!ST.get().unlockAll) return '';
     return '<details class="visual-note"><summary><b>Mode uji · ' + esc(s.code + (s.tpl ? ' · ' + s.tpl : '')) + '</b></summary><p><b>Treatment:</b> ' + esc(s.treat) + '</p>' + (s.visual ? '<p><b>Rencana visual:</b> ' + esc(s.visual) + '</p>' : '') + '</details>';
@@ -638,7 +662,7 @@
       return '<a class="sd-l sd-ev' + (cur.page === key ? ' cur' : '') + (lock ? ' lock' : '') + '" href="' + href + '" title="' + label + '" style="--c:' + col + '">' + sampulMini(kj, col) +
         '<span class="sd-lt">' + label + '<small>' + ket + '</small></span>' + (lock ? '<span class="sd-gembok">' + ic('lock') + '</span>' : '') + '</a>';
     };
-    var h = '<aside class="side" aria-label="Navigasi">' + L('#/rak', 'home', 'Beranda · rak bab', 'rak', '#0E2A47') + '<div class="sd-sec">Bab</div>';
+    var h = '<aside class="side" aria-label="Navigasi">' + L('#/rak', 'home', 'Beranda · rak bab', 'rak', '#0E2A47') + L('#/panduan', 'bantu', 'Panduan', 'panduan', '#0F4C81') + '<div class="sd-sec">Bab</div>';
     D.bab.forEach(function (b) {
       var st = ST.status(b.no), pct = Math.round(ST.progress(b.no) * 100), on = cur.bab === b.no;
       h += '<a class="sd-bab' + (on ? ' cur' : '') + (st === 'locked' ? ' lock' : '') + (st === 'done' ? ' done' : '') + '" href="#/bab/' + b.no + '/' + (ST.bab(b.no).last || 0) + '" title="' + esc(b.label + ' · ' + b.title + (pct ? ' · ' + pct + '%' : '')) + '" style="--c:' + b.col + ';--cl:' + b.colL + ';--p:' + pct + '%">' +
@@ -667,6 +691,7 @@
       '<div class="ab-prog" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="' + n + '" aria-label="Progres kursus"><i style="width:' + n * 10 + '%"></i></div>' +
       '<span class="ab-pn" title="Bagian kursus yang selesai: pre-test, stempel 6 bab, Simulasi, Post-test, dan Rapor"><b>' + n + '</b>/10 bagian</span>' + gtog() +
       '<button class="ab-say" aria-label="Putar audio slide">' + ic('speaker') + '</button>' +
+      '<a class="ab-bantu" href="#/panduan" aria-label="Panduan" title="Panduan: alur belajar, tombol, dan aktivitas">?</a>' +
       '<a class="ab-user" href="#/atur"><span class="ab-av">' + esc((S.name || 'P').charAt(0).toUpperCase()) + '</span><span class="ab-nm">' + esc(S.name || 'Peserta') + '</span></a></header>';
   }
   function scrBab(n, k) {
@@ -729,10 +754,12 @@
       function putar() { sayMutiara(c.dataset.bab, c.dataset.say); }
       c.addEventListener('click', putar); c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); putar(); } });
     });
+    if (ix && !gate && ST.isSeen(n, code)) MN_IX.tandaiLama(view);
+    if (k > 0 && k < last && window.MN_TUR) MN_TUR.cobaBab();   /* tur layar materi pertama kali (js/tur.js) */
     if (ix) ix.bind(view, function () {
       if (!ST.isSeen(n, code)) { ST.seen(n, code, k); toast('Bagus! Slide ini selesai.'); }
       var nx = view.querySelector('.bottombar .btn[aria-disabled]');
-      if (nx) { nx.removeAttribute('aria-disabled'); nx.removeAttribute('style'); nx.classList.add('pulse'); }
+      if (nx) bukaKunci(nx);
       var ck = view.querySelector('.side a.cur .ck'); if (ck) { ck.textContent = '✓'; ck.classList.add('baru'); }
     });
   }
@@ -1239,6 +1266,24 @@
       });
     });
   }
+  /* Panduan (revisi ahli media butir 1): alur belajar, tombol dan tanda, jenis aktivitas, ulangi tur (js/panduan.js) */
+  function scrPanduan(tab) {
+    var S = ST.get();
+    show('<div class="screen fitur panduan" style="--c:#0F4C81;--cl:#E1EAF4">' + topbar('Bantuan', 'Panduan', 1, '#0F4C81') + '<div class="body"><div id="panduan"></div></div>' + bottombar('#/rak', '', null) + '</div>');
+    if (!window.MN_PANDUAN) return;
+    MN_PANDUAN.mount(document.getElementById('panduan'), {
+      esc: esc, ic: ic, sampulMini: sampulMini, navi: navi, slideLink: slideLink, S: S, bab: D.bab,
+      status: function (n) { return ST.status(n); },
+      ikTugas: function (n) { return window.MN_IX && MN_IX.ikTugas ? MN_IX.ikTugas(n) : ''; },
+      /* tur layar materi: slide materi terakhir yang dibuka (bukan sampul/kuis), atau slide pertama Bab 1 */
+      kesBab: function () {
+        if (!S.pre && !S.unlockAll) return null;
+        var n = 1; for (var i = 1; i <= 6; i++) if (ST.bab(i).last > 0) { n = i; break; }
+        var b = D.bab[n - 1], k = ST.bab(n).last; if (!(k >= 1 && k < b.slides.length - 1)) k = 1;
+        return '#/bab/' + n + '/' + k;
+      }
+    }, tab);
+  }
   function scrAtur() {
     var S = ST.get();
     show('<div class="screen">' + topbar('Pengaturan', 'Data dan mode uji', 1) + '<div class="body">' +
@@ -1274,7 +1319,7 @@
     var wrap = document.createElement('div');
     wrap.innerHTML = '<div class="drawer-bg"></div><aside class="drawer" role="dialog" aria-label="Menu"><div class="head"><img src="' + navi('exp_senang') + '" alt=""><div style="flex:1"><b>' + esc(S.name || 'Peserta') + '</b><div class="mini" style="color:#C9D6E8">' + ST.stamps() + ' dari 6 stempel</div></div>' +
       '<button class="icon-btn" data-x aria-label="Tutup menu" style="background:rgba(255,255,255,.15);border:0;color:#fff">' + ic('x') + '</button></div><nav>' +
-      '<a href="#/rak">' + ic('home') + 'Rak bab (beranda)</a><div class="sec">Bab</div>' +
+      '<a href="#/rak">' + ic('home') + 'Rak bab (beranda)</a><a href="#/panduan">' + ic('bantu') + 'Panduan</a><div class="sec">Bab</div>' +
       D.bab.map(function (b) { var st = ST.status(b.no); return '<a href="#/bab/' + b.no + '/' + (ST.bab(b.no).last || 0) + '"' + (h.indexOf('#/bab/' + b.no + '/') === 0 ? ' class="cur"' : '') + '>' + (st === 'done' ? '<span class="jp" style="color:var(--hanko);font-weight:900">済</span>' : st === 'locked' ? ic('lock') : '<b style="color:' + b.col + '">' + b.no + '</b>') + '<span>' + esc(b.title) + '<br><span class="mini">' + Math.round(ST.progress(b.no) * 100) + '%</span></span></a>'; }).join('') +
       '<div class="sec">Evaluasi</div><a href="#/sim/0">' + ic('chat') + 'Simulasi Mensetsu</a><a href="#/rapor">' + ic('trophy') + 'Rapor Kesiapan</a>' +
       '<div class="sec">Sumber belajar</div><a href="#/hal/GLB-03">' + ic('book') + 'Bank Kosakata</a><a href="#/hal/GLB-07">' + ic('bulb') + 'Kata Mutiara</a><a href="#/hal/GLB-04">' + ic('chat') + 'Latihan Pertanyaan Acak</a><a href="#/hal/GLB-05">' + ic('bulb') + 'Tips & Trik</a><a href="#/atur">' + ic('gear') + 'Pengaturan</a></nav></aside>';
@@ -1310,6 +1355,7 @@
     if (window.MN_RAK) window.MN_RAK.show();
     tampilSaran();
     if (!rakSiap) setTimeout(function () { window.MN_APP.rakSiap(); }, 9000);   /* cadangan bila rak gagal memberi kabar */
+    else if (window.MN_TUR) MN_TUR.cobaRak();   /* tur rak pertama kali (js/tur.js) */
     if (!ST.ok() && !window.__tanpaSimpan) { window.__tanpaSimpan = true; toast('Peramban menolak penyimpanan. Progresmu hanya bertahan sampai halaman ditutup.'); }
   }
   window.MN_APP = {
@@ -1327,7 +1373,7 @@
     tibaBuku: tibaBuku,
     gerakKurang: gerakKurang,
     tingkatGerak: tingkatGerak,
-    rakSiap: function () { if (rakSiap) return; rakSiap = true; if (saranTunda && !rakEl.hidden) { saranTunda = false; tampilSaran(); } },
+    rakSiap: function () { if (rakSiap) return; rakSiap = true; if (saranTunda && !rakEl.hidden) { saranTunda = false; tampilSaran(); } if (window.MN_TUR) MN_TUR.cobaRak(); },
     menu: openMenu
   };
 
@@ -1347,13 +1393,14 @@
       case 'rapor': return scrRapor();
       case 'hal': return scrHal(p[1]);
       case 'atur': return scrAtur();
+      case 'panduan': return scrPanduan(p[1]);
       case 'rak': return scrRak();
       default: return go(S.name ? (S.pre ? '#/rak' : '#/pre/0') : '#/mulai');
     }
   }
   /* pintasan keyboard: ← sebelumnya, → berikutnya, spasi memutar suara, 1–3 memilih tindakan di Simulasi, A–D memilih jawaban soal */
   document.addEventListener('keydown', function (e) {
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || view.hidden || view.inert) return;   /* inert: halaman sedang masuk/keluar buku */
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || view.hidden || view.inert || (window.MN_TUR && MN_TUR.aktif())) return;   /* inert: halaman sedang masuk/keluar buku; tur: tombolnya sendiri */
     var t = e.target, tag = t && t.tagName;
     if (/^(INPUT|TEXTAREA|SELECT|VIDEO)$/.test(tag) || (t && t.isContentEditable) || document.querySelector('.drawer')) return;   /* video yang difokus: spasi/panah untuk video */
     if (e.key === '[' && view.querySelector('.sd-togel')) { e.preventDefault(); aturSisi(!document.documentElement.classList.contains('side-tutup')); return; }
@@ -1367,7 +1414,7 @@
       return;
     }
     var bar = view.querySelector('.screen > .bottombar'), k = e.key, el;
-    if (k === 'ArrowRight' && bar) { el = bar.querySelector('.btn:not(.ghost)'); if (el && el.getAttribute('aria-disabled') !== 'true' && !el.disabled) { e.preventDefault(); el.click(); } }
+    if (k === 'ArrowRight' && bar) { el = bar.querySelector('.btn:not(.ghost)'); if (el && !el.disabled) { e.preventDefault(); if (el.getAttribute('aria-disabled') === 'true') ingatkanLanjut(el); else el.click(); } }
     else if (k === 'ArrowLeft' && bar) { el = bar.querySelector('a.btn.ghost'); if (el) { e.preventDefault(); el.click(); } }
     else if (k === ' ' && !/^(BUTTON|A)$/.test(tag)) { el = view.querySelector('[data-speak]'); if (el) { e.preventDefault(); el.click(); } }
     else if (/^[1-3]$/.test(k)) { el = view.querySelectorAll('.sim-split .opt:not([disabled])')[+k - 1]; if (el) { e.preventDefault(); el.click(); } }

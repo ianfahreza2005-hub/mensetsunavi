@@ -2046,6 +2046,16 @@ window.MN_RAK_RESET=function(){
   terapGerak(); segar(); snapBack(); if(MOBILE) fillMbar(BOOKS[M.index]);
   books.forEach((B,i)=>{ if(B._pop){ B._pop=false; setTimeout(()=>{ const el=tl.children[i]; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); },300); } });
 };
+/* tur panduan (js/tur.js): kotak layar buku ke-i (tanpa i: semua buku) dalam piksel iframe, untuk disorot; null bila rak belum dibangun */
+window.MN_RAK_KOTAK=function(i){
+  const pilih=i==null?books:books.slice(i,i+1); if(!pilih.length) return null;
+  const box=new THREE.Box3(), v=new THREE.Vector3(); let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  camera.updateMatrixWorld();
+  pilih.forEach(B=>{ box.setFromObject(B.hit); for(let k=0;k<8;k++){
+    v.set(k&1?box.max.x:box.min.x,k&2?box.max.y:box.min.y,k&4?box.max.z:box.min.z).project(camera);
+    const sx=(v.x+1)/2*VW, sy=(1-v.y)/2*VH; x0=Math.min(x0,sx); x1=Math.max(x1,sx); y0=Math.min(y0,sy); y1=Math.max(y1,sy); } });
+  return {left:x0,top:y0,width:x1-x0,height:y1-y0};
+};
 window.MN_RAK_PAUSE=function(p){ PAUSED=!!p; if(!PAUSED&&!LOOP&&books.length){ LOOP=true; last=performance.now(); requestAnimationFrame(tick); } };
 </script>
 

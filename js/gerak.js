@@ -89,7 +89,7 @@
   document.addEventListener('pointerdown', function (e) {
     if (diam()) return;
     var el = e.target.closest ? e.target.closest('.btn, .opt, .kj-o') : null;
-    if (!el || el.disabled) return;
+    if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;   /* Lanjut terkunci: pengingat di app.js, tanpa riak */
     var r = el.getBoundingClientRect(), z = skala(el, r), s = document.createElement('span');
     s.className = 'rip';
     s.style.left = (e.clientX - r.left) / z + 'px'; s.style.top = (e.clientY - r.top) / z + 'px';

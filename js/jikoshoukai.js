@@ -5,7 +5,7 @@
    Yang ditulis di sini hanya kerangka kalimat, cara baca angka (usia 18–25, 1–5 tahun),
    dan nama kota dalam bahasa Indonesia untuk kolom arti.
 
-   API: MN_JIKO.widget({ sayJa, spk, md, esc }) -> { html, bind(el, done) } atau null.   */
+   API: MN_JIKO.widget({ sayJa, spk, md, esc }) -> { html, tugas, bind(el, done, prog) } atau null (tugas: lihat W di interaktif.js).   */
 (function () {
   var D = window.MN_DATA;
 
@@ -121,7 +121,8 @@
 
     return {
       html: html,
-      bind: function (el, done) {
+      tugas: { ik: 'isi', teks: 'Lengkapi kelima blok sampai semuanya bercentang, lalu tekan Lihat hasil.' },
+      bind: function (el, done, prog) {
         var root = el.querySelector('.ix-jk'), res = el.querySelector('.ix-jres'), go = el.querySelector('.ix-go'), need = el.querySelector('.ix-need'), lastK = null, last = null;
         function q(n) { return root.querySelector('[name="' + n + '"]'); }
         function val(n) { var e = q(n); return e ? e.value : ''; }
@@ -177,6 +178,7 @@
           });
           var out = build(), allOk = true;
           out.forEach(function (b, i) { var c = root.querySelector('.ix-jb[data-b="' + (i + 1) + '"]'); c.classList.toggle('ok', !!b); if (!b) allOk = false; });
+          if (prog) prog(out.filter(Boolean).length, out.length);
           go.disabled = !allOk; need.hidden = allOk;
           last = out;
           /* simpan isian (hanya di perangkat) */

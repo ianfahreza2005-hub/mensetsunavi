@@ -9,7 +9,7 @@ Catatan keputusan yang sudah dikunci. Semua dokumen T1/T2 harus mengikuti ini.
 - **Sasaran (satu):** Peserta pelatihan LPK/PPKD calon pekerja ke Jepang, 18–25 tahun, lulusan SMA/SMK, bahasa Jepang setara N4.
 - **Tujuan (satu, ABCD):** Diberikan simulasi wawancara kerja berbahasa Jepang dalam multimedia, peserta pelatihan LPK tingkat N4 mampu menerapkan tahapan mensetsu, mulai dari masuk ruangan, jikoshoukai, menjawab pertanyaan pewawancara, hingga menutup wawancara, sesuai etika dan budaya komunikasi kerja Jepang dengan capaian skor minimal 75.
 - **Struktur:** Layar pembuka (GLB-00) → Pre-test → Bab 1–6 → Simulasi → Post-test → Rapor; fitur global GLB-01–07.
-- **Output:** web PWA (GitHub Pages, bisa dipasang di HP dan dipakai offline setelah dibuka sekali), slide per slide, pola LMS, tanpa server; progres di localStorage. Zip tetap bisa jadi cadangan untuk laptop.
+- **Output:** web PWA (GitHub Pages, bisa dipasang di HP dan dipakai offline setelah dibuka sekali), slide per slide, pola LMS, tanpa server sendiri; progres di localStorage, dan bila peserta masuk akun juga di Firebase (lihat "Akun & keamanan"). Zip tetap bisa jadi cadangan untuk laptop.
 - Produk umum lintas bidang kerja; materi dikembangkan dari rancangan awal kelompok (T2 PMP 7: Modul 0–5).
 
 ## GBIM & JM (22 Nov)
@@ -102,6 +102,27 @@ Catatan keputusan yang sudah dikunci. Semua dokumen T1/T2 harus mengikuti ini.
   buku per buku 0,22→0,80. Selesai: wajah senang + percikan kelopak, jeda 380 ms, Navi melesat keluar, layar memudar.
 - Kartu saran Navi di beranda ditahan sampai rak memanggil `MN_APP.rakSiap()` (cadangan 9 dtk), supaya tidak menutupi layar muat.
 - Animasi Rendah: awan, kelopak, garis angin, dan goyangan mati; bilah dan Navi tetap, perpindahan progres 0,2 dtk.
+
+## Akun & keamanan (4 Des)
+Permintaan pemilik: peserta bisa masuk dengan Google atau email, email dibuktikan lewat email verifikasi, email terdaftar
+langsung masuk, email baru wajib daftar dulu, dan ada daftar semua pengguna beserta perannya. Keputusan (pemilik "ikut saran"):
+- **Layanan:** Firebase (proyek `mensetsu-navi`, paket Spark gratis), Authentication + Cloud Firestore lokasi Jakarta
+  (asia-southeast2). SDK compat 13.4.0 disimpan lokal di `vendor/`; Firestore baru dimuat setelah masuk. Konfigurasi web
+  Firebase memang publik; keamanan dijaga `firestore.rules`. Kunci rahasia/akun layanan tidak pernah dipakai atau disimpan.
+- **Cara masuk:** Google, atau email + kata sandi (min. 8 karakter). Alur email: tulis email → bila sudah terdaftar langsung
+  kata sandi, bila belum formulir daftar. Pengecekan "sudah terdaftar?" lewat indeks `emails/{sha256(email)}` (Auth
+  menyembunyikannya karena perlindungan enumerasi email). Ada Lupa kata sandi.
+- **Verifikasi email wajib:** akun email yang belum verifikasi hanya bisa melihat layar Cek emailmu (diperiksa otomatis tiap
+  5 detik, kirim ulang dengan jeda 60 detik). Akun Google sudah terverifikasi, tetapi masuk pertama kali wajib melengkapi profil.
+- **Data daftar:** nama lengkap, nama panggilan, email, kata sandi, asal LPK (opsional), dan centang persetujuan data yang
+  menautkan halaman Data & privasi (`#/privasi`). Versi persetujuan disimpan (`setuju.versi`).
+- **Peran:** Peserta (data sendiri), Instruktur (melihat semua profil & progres), Admin (melihat semua + mengubah peran).
+  Admin pertama = akun Google pemilik, diatur manual di console Firestore (`users/{uid}.peran = "admin"`) supaya tidak ada
+  email di repo. Halaman Admin `#/admin`: ringkasan jumlah, cari, saring peran, tabel (nama, email, peran, cara masuk,
+  verifikasi, LPK, tanggal daftar, terakhir aktif, pre, stempel, simulasi, post), unduh CSV. Hapus akun lewat console.
+- **Tanpa akun tetap ada** ("Coba tanpa akun"): progres hanya di perangkat. Saat membuat akun, progres tamu ikut dipindah.
+- **Sinkron progres:** salinan lokal tetap utama (bisa offline); dikirim ke akun 3 detik setelah perubahan terakhir dan saat
+  halaman ditutup. Saat masuk, salinan yang lebih baru menang. Keluar: progres disimpan ke akun lalu dihapus dari perangkat.
 
 ## Revisi ahli media (3 Des)
 Masukan ahli media (4 butir) dikerjakan berurutan 3 → 4 → 2 → 1; setiap butir diterbitkan lalu dicek pemilik sebelum lanjut.

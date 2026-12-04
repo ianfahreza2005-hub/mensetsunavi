@@ -927,7 +927,7 @@
     ], { duration: 380, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
   }
   function gerakDikurangi() {
-    return document.documentElement.classList.contains('gerak-kurang') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    return document.documentElement.classList.contains('gerak-kurang');   /* level animasi Rendah (app.js terapkanGerak) */
   }
 
   /* T08 adegan bergambar ("Temukan kesalahan"): beberapa babak berlatar foto, satu titik kesalahan per babak.

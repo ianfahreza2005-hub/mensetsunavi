@@ -5,7 +5,8 @@
    - Kelopak menghindar sedikit dari kursor. ledak(x, y) menyemburkan kelopak dari satu titik (jawaban tepat), hembus()
      menyapu semua hiasan ke samping (pindah soal).
    - Loop yang sama menggeser lapisan latar mengikuti kursor (paralaks, dihaluskan), jadi tidak ada loop kedua.
-   - Berhenti sendiri bila layar kuis sudah tidak tampil atau tab disembunyikan. "Kurangi gerak": tidak dijalankan.
+   - Berhenti sendiri bila layar kuis sudah tidak tampil atau tab disembunyikan. Level animasi Rendah: tidak dijalankan;
+     Sedang: separuh jumlah hiasan, tanpa dorongan kursor dan paralaks latar; Tinggi: penuh.
    API: MN_HIASAN.mulai(lapisan, elParalaks) · berhenti() · ledak(x, y, n) · hujan(n) · hembus(arah) */
 (function () {
   'use strict';
@@ -13,9 +14,10 @@
   var lapisan = null, kunci = '', P = [], B = [], spr = {}, gust = 0, gustArah = 1;
   var kursor = { x: -9999, y: -9999 }, par = { el: null, x: 0, y: 0, tx: 0, ty: 0 };
 
-  function kurang() {
-    return document.documentElement.classList.contains('gerak-kurang') || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  }
+  /* level animasi (kelas <html> dari app.js): Rendah = tidak dijalankan; Sedang = separuh hiasan, tanpa dorongan kursor dan
+     tanpa paralaks latar; Tinggi = penuh */
+  function kurang() { return document.documentElement.classList.contains('gerak-kurang'); }
+  function penuh() { return document.documentElement.classList.contains('gerak-tinggi'); }
   function acak(a, b) { return a + Math.random() * (b - a); }
   function pilih(a) { return a[Math.floor(Math.random() * a.length)]; }
   function gelap(hex, k) {
@@ -87,7 +89,7 @@
       al: nama === 'cahaya' ? acak(0.35, 0.8) : acak(0.72, 0.95), tw: acak(0.8, 2.2), fx: 0, fy: 0
     };
   }
-  function jumlah() { return Math.max(14, Math.min(34, Math.round(W * H / 34000))); }
+  function jumlah() { var n = Math.max(14, Math.min(34, Math.round(W * H / 34000))); return penuh() ? n : Math.round(n * 0.5); }
 
   function ukur() {
     if (!cv) return;
@@ -112,14 +114,14 @@
     /* layar kuis sudah ditinggalkan (pindah halaman, kembali ke rak): berhenti sendiri */
     if (++cek % 20 === 0 && !document.querySelector('#view:not([hidden]) .screen.kj')) { berhenti(); return; }
     gust *= Math.exp(-dt * 1.4);
-    var angin = (14 + 10 * Math.sin(waktu * 0.21) + 18 * Math.pow(Math.max(0, Math.sin(waktu * 0.37)), 8)) * (lapisan[0].angin || 1) + gust * gustArah;
+    var angin = (14 + 10 * Math.sin(waktu * 0.21) + 18 * Math.pow(Math.max(0, Math.sin(waktu * 0.37)), 8)) * (lapisan[0].angin || 1) + gust * gustArah, dorong = penuh();
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
     for (var i = 0; i < P.length; i++) {
       var p = P[i], cahaya = p.nama === 'cahaya';
       p.sw += p.vs * dt;
       /* kursor mendorong pelan hiasan di dekatnya */
       var dx = p.x - kursor.x, dy = p.y - kursor.y, d2 = dx * dx + dy * dy;
-      if (d2 < 14400 && d2 > 1) { var d = Math.sqrt(d2), k = (1 - d / 120) * 260 * dt; p.fx += dx / d * k; p.fy += dy / d * k * 0.6; }
+      if (dorong && d2 < 14400 && d2 > 1) { var d = Math.sqrt(d2), k = (1 - d / 120) * 260 * dt; p.fx += dx / d * k; p.fy += dy / d * k * 0.6; }
       p.fx *= Math.exp(-dt * 2.6); p.fy *= Math.exp(-dt * 2.6);
       p.x += ((cahaya ? 0.25 : 0.55 + 0.45 * p.z) * angin + Math.cos(p.sw) * p.amp * p.vs + p.fx) * dt;
       p.y += (p.vy + p.fy + (cahaya ? Math.sin(p.sw * 0.7) * 6 : 0)) * dt;
@@ -147,7 +149,7 @@
     g.globalAlpha = 1;
     /* paralaks latar: mengejar posisi kursor dengan halus */
     if (par.el) {
-      var kk = 1 - Math.exp(-dt * 3.2); par.x += (par.tx - par.x) * kk; par.y += (par.ty - par.y) * kk;
+      var kk = 1 - Math.exp(-dt * 3.2), tx = dorong ? par.tx : 0, ty = dorong ? par.ty : 0; par.x += (tx - par.x) * kk; par.y += (ty - par.y) * kk;
       par.el.style.transform = 'translate3d(' + (par.x * -16).toFixed(2) + 'px,' + (par.y * -9).toFixed(2) + 'px,0)';
     }
     raf = requestAnimationFrame(langkah);
@@ -165,7 +167,7 @@
       if (kurang() || !lap || !lap.length) { berhenti(); return; }
       siapkan();
       par.el = elParalaks || null;
-      var k = JSON.stringify(lap);
+      var k = JSON.stringify(lap) + penuh();   /* level berganti: jumlah hiasan disusun ulang */
       if (k !== kunci) { kunci = k; lapisan = lap; ukur(); P = []; for (var i = 0, n = jumlah(); i < n; i++) P.push(baru(false)); }
       cv.classList.add('on'); jalan();
     },

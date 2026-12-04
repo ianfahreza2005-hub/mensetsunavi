@@ -50,7 +50,7 @@ Catatan keputusan yang sudah dikunci. Semua dokumen T1/T2 harus mengikuti ini.
 - Arah: kalem, Jepang, rapi modern. Palet dari warna tradisional: 漆黒 shikkoku #14171F (teks), 月白 geppaku #EEECF1 (latar), 茜 akane #B3282F (hanko 済, aksen), 藍 ai #0F4C81 (warna utama), 鉄紺 tetsukon #0E2A47 (permukaan gelap: bilah atas laptop, pembuka, simulasi).
 - Warna bab: 1 藍 #0F4C81 · 2 青碧 #17706B · 3 茜 #B3282F · 4 黄土 #9A5A12 · 5 江戸紫 #5E4391 · 6 千歳緑 #2D6A45; Simulasi 鉄紺 #0E2A47; Post-test & Rapor 弁柄 #7E3420. Semua lolos WCAG AA (teks putih di atas warna ≥5,4:1; warna di atas latar ≥4,6:1).
 - Huruf: judul Poppins, isi Plus Jakarta Sans, teks Jepang Zen Kaku Gothic New, kanji besar Shippori Mincho.
-- Pola 波 (garis ombak) di permukaan gelap. Gerak halus (`js/gerak.js`): isi layar muncul bertahap, judul terisi warna, angka skor menghitung naik, sorot cahaya mengikuti kursor di kartu, riak saat tombol ditekan, Navi melayang. Semua mati bila "kurangi gerak" aktif.
+- Pola 波 (garis ombak) di permukaan gelap. Gerak halus (`js/gerak.js`): isi layar muncul bertahap, judul terisi warna, angka skor menghitung naik, sorot cahaya mengikuti kursor di kartu, riak saat tombol ditekan, Navi melayang. Banyaknya diatur level animasi di Pengaturan (lihat Revisi ahli media butir 2): Rendah mematikan semuanya, Navi melayang hanya di Tinggi.
 - Dokumen T2/storyboard dan canvas interface masih memakai warna v2; perbarui saat ekspor gambar berikutnya.
 
 ## Logo (25 Nov)
@@ -62,11 +62,11 @@ Catatan keputusan yang sudah dikunci. Semua dokumen T1/T2 harus mengikuti ini.
 
 ## Layar pembuka hidup (30 Nov)
 - Permintaan pemilik: layar pembuka (GLB-00) jangan diam; logo, maskot, dan latar bergerak berulang dan bereaksi ke kursor.
-- Dibuat sebagai **animasi langsung (SVG + CSS + JS), bukan file video**: bisa bereaksi ke kursor, tetap tajam di layar Retina, ringan untuk PWA offline (±96 KB), dan bisa dimatikan lewat "Kurangi gerak". Kalau perlu versi video (presentasi/promosi), rekam dari animasi yang sama.
+- Dibuat sebagai **animasi langsung (SVG + CSS + JS), bukan file video**: bisa bereaksi ke kursor, tetap tajam di layar Retina, ringan untuk PWA offline (±96 KB), dan bisa dimatikan lewat animasi Rendah. Kalau perlu versi video (presentasi/promosi), rekam dari animasi yang sama.
 - Logo tegak dipecah jadi lapisan (`assets/logo/logo-hidup.svg`, dibuat `sumber/logo/buat_logo.py`): alas, isi maskot di balik jendela bulat, cincin, bintang, cap 面, dan 16 huruf. Saat diam susunannya sama persis dengan `logo-tegak-putih.svg`.
 - Urutan: **intro sekali** ±2,6 dtk (cincin tergambar komet cahaya → maskot naik ke jendela → bintang berkilat → cap 面 dihentak, emblem berguncang → huruf naik → tagline) lalu **loop diam** (emblem melayang dan berayun, maskot bernapas, bintang berkilau tiap ±5 dtk, kilau kaca menyapu tiap ±8,5 dtk, huruf bergelombang tiap 9 dtk, cap ditekan tiap 11 dtk, cahaya latar bergeser, garis ombak mengalir, bintang kecil berkelip, riak air sesekali).
 - Reaksi: emblem menoleh (miring 3D) ke arah kursor dan lapisan bergeser menurut kedalaman; pola seigaiha menyala di sekitar kursor; klik di panel = riak + percikan bintang; kursor menyentuh emblem = maskot melompat + bintang berputar; klik emblem = cap ikut ditekan. Kolom nama disentuh/diisi: maskot menyapa dalam balon (「はじめまして！」 → 「Raniさん、よろしく！」 + "Salam kenal, Rani!"). Balon bersifat hiasan (aria-hidden).
-- Pengecualian prinsip "gerak berulang dibatasi": hanya layar pembuka yang punya gerak sekitar terus-menerus, dibuat pelan dan samar. "Kurangi gerak" mematikan semuanya: logo diam utuh, tanpa intro, paralaks, riak, atau loop.
+- Pengecualian prinsip "gerak berulang dibatasi": hanya layar pembuka yang punya gerak sekitar terus-menerus, dibuat pelan dan samar. Animasi Rendah mematikan semuanya: logo diam utuh, tanpa intro, paralaks, riak, atau loop. Sedang: intro, emblem melayang, cahaya dan ombak saja; Tinggi: semua loop, kursor, dan riak.
 - Kinerja (diukur 30 Nov, 1440×900 @2x): saat diam ±1 % waktu utas utama; saat kursor bergerak ±2 ms/frame. Semua gerak transform/opacity; lapisan yang digeser JS memakai `will-change: transform` supaya tidak di-raster ulang.
 
 ## Khusus laptop & Mac (24 Nov)
@@ -101,7 +101,7 @@ Catatan keputusan yang sudah dikunci. Semua dokumen T1/T2 harus mengikuti ini.
 - Progres lewat transisi CSS: saat menunggu huruf (0→0,18, 2,6 dtk) dan gambar latar (→0,95, 1,8 dtk) Navi terus merayap,
   buku per buku 0,22→0,80. Selesai: wajah senang + percikan kelopak, jeda 380 ms, Navi melesat keluar, layar memudar.
 - Kartu saran Navi di beranda ditahan sampai rak memanggil `MN_APP.rakSiap()` (cadangan 9 dtk), supaya tidak menutupi layar muat.
-- Kurangi gerak: awan, kelopak, garis angin, dan goyangan mati; bilah dan Navi tetap, perpindahan progres 0,2 dtk.
+- Animasi Rendah: awan, kelopak, garis angin, dan goyangan mati; bilah dan Navi tetap, perpindahan progres 0,2 dtk.
 
 ## Revisi ahli media (3 Des)
 Masukan ahli media (4 butir) dikerjakan berurutan 3 → 4 → 2 → 1; setiap butir diterbitkan lalu dicek pemilik sebelum lanjut.
@@ -130,7 +130,19 @@ harus rapi, menarik, nyaman, dan tidak membebani kognitif peserta.
    - B3-08: figur ojigi dibatasi tinggi layar sehingga figur dan penggesernya selalu terlihat di atas bilah bawah (1276×675);
      di 1440×900 ke atas kosakata slide ikut muat tanpa gulir.
    - Jalur post-test: 20 nomor soal disusun dua baris berisi 10 sehingga catatan di kanan tidak terjepit.
-3. Pengaturan animasi Rendah/Sedang/Tinggi di semua layar, termasuk kamera rak (butir 2).
+3. **Pengaturan animasi Rendah/Sedang/Tinggi (butir 2, selesai).**
+   - Kartu "Animasi" di Pengaturan: tiga pilihan (bisa dipilih dengan panah), keterangan level terpilih di bawahnya, berlaku
+     langsung di semua halaman termasuk rak. Bawaan **Sedang**; bila perangkat meminta gerak dikurangi (prefers-reduced-motion)
+     dan peserta belum memilih, otomatis **Rendah**. Pilihan peserta selalu menang. Setelan lama "Kurangi gerak" terbaca Rendah.
+   - **Rendah**: tanpa geser, membesar, melayang, denyut, dan hiasan bergerak; pindah halaman dan masuk buku cukup pudar singkat;
+     kamera rak diam; kuis tanpa kelopak; pembuka diam utuh. Pudar dan perubahan warna tetap supaya isi tidak meloncat.
+   - **Sedang**: gerak yang memberi umpan balik dan kesinambungan tetap (geser antarslide dan sidebar, masuk buku selam 3D + awan,
+     isi muncul bertahap, sorot kursor, riak, angka menghitung, denyut ajakan, pembuka dan efek jawaban kuis). Hiasan yang terus
+     bergerak di sekitar isi dikurangi supaya tidak membebani: Navi diam, poster video dan latar adegan diam, tanpa paralaks
+     kursor, kamera rak 40 %, kelopak kuis separuh tanpa menghindar kursor dan latar kuis tidak mengikuti kursor, pembuka hanya
+     intro + emblem melayang + cahaya dan ombak.
+   - **Tinggi**: semua efek seperti sebelum 4 Des (Navi melayang, poster dan kilau video, latar adegan bergerak pelan, paralaks
+     kursor, kamera rak penuh, kelopak penuh yang menghindar kursor, pembuka dengan semua loop, kursor, dan riak).
 4. Panduan navigasi dan materi: tur otomatis sekali, halaman Panduan bergambar, petunjuk per aktivitas yang bergetar bila Lanjut
    ditekan sebelum aktivitas selesai (butir 1).
 
@@ -168,7 +180,7 @@ halus dan kelopak sakura berguguran.
   ("ditampilkan setelah menjawab"; sebelumnya langsung terlihat).
 - Kinerja: hanya transform/opacity per frame; klik jawaban ±10 ms di Chrome tanpa GPU (sebelumnya 88 ms: AudioContext dibuat di
   dalam klik dan restart animasi dengan `offsetWidth` memaksa tata letak; kini AudioContext dibuat saat senggang dan animasi diulang
-  lewat dua frame). Kurangi gerak: tanpa pembuka, napas, ayun, getar, dan hiasan; perubahan cukup memudar singkat.
+  lewat dua frame). Animasi Rendah: tanpa pembuka, napas, ayun, getar, dan hiasan; perubahan cukup memudar singkat.
 - Belum: latar Bab 6 (hutan bambu) belum dikirim; sementara gradasi CSS.
 
 ## Tata letak materi v4 (Des)
@@ -219,7 +231,7 @@ terpanjang ±3,7 layar). Disepakati: panel Navi yang tidak penting untuk belajar
 - Gerak = umpan balik dan kesinambungan, bukan hiasan. Respons klik 100–250 ms; masuk melambat (ease-out), keluar cepat (ease-in).
 - Hanya transform dan opacity yang beranimasi per frame (60 fps). Ukuran berubah → scaleX/FLIP; tinggi isi → grid 0fr → 1fr.
 - Gerak berulang dibatasi: ajakan (mis. panah adegan berikutnya) maksimal tiga kali; yang terus berulang hanya penanda kecil (titik aktif, titik kesalahan).
-- Kurangi gerak (Pengaturan atau prefers-reduced-motion): bertingkat — geser/membesar/melayang/denyut dibuang, kemunculan isi jadi pudar ≤ 200 ms, pindah slide jadi pudar.
+- Level animasi (Pengaturan; Rendah otomatis bila prefers-reduced-motion dan peserta belum memilih). Rendah bertingkat, bukan mati total: geser/membesar/melayang/denyut dibuang, kemunculan isi jadi pudar ≤ 200 ms, pindah slide jadi pudar. Sedang (bawaan) membuang hiasan yang terus bergerak di sekitar isi; Tinggi = semua.
 - Transisi halaman (View Transitions, `denganGeser()` di app.js + bagian "Transisi halaman" di app.css), pola pudar-lewat:
   isi lama hilang dulu (±0,12 s), baru isi baru masuk, supaya teks lama dan baru tidak pernah tampil bertumpuk.
   - antar-slide, antar-soal, dan antar-momen simulasi: isi bergeser; bilah atas, sidebar, pita bab, bilah bawah, dan foto adegan diam;
@@ -256,11 +268,11 @@ terpanjang ±3,7 layar). Disepakati: panel Navi yang tidak penting untuk belajar
   - sampul membuka, lalu kamera menyelam ke halaman judul tanpa berhenti (skala logaritmik, titik bidik sepertiga atas: aksara bab dan judul);
   - begitu halaman judul setinggi layar, halaman materi muncul sebagai kartu tepat di atas kartu isi halaman judul (pudar 0,2 dtk) dan membesar bersama halaman 3D (skala dihitung dari zoom yang sama tiap frame) sampai memenuhi layar, lalu berhenti melambat;
   - kamera tidak lagi meloncat saat buku dipilih/dibuka; latar rak berhenti digambar begitu tertutup halaman judul.
-  Kurangi gerak, HP, dan tanpa WebGL tetap memakai jalur lama (buka singkat + pudar).
+  Animasi Rendah, HP, dan tanpa WebGL tetap memakai jalur lama (buka singkat + pudar).
 - Keluar dari buku (24 Nov, kebalikan selam): kembali ke rak dari halaman bab/kuis/simulasi/post-test/rapor →
   halaman materi menjadi kartu yang mengecil kembali ke kartu isi halaman judul lalu memudar, teks halaman judul muncul lagi,
   kamera mundur, sampul menutup, buku terbang kembali ke tempatnya (±1,5 dtk; halaman materi hilang dalam ±0,5 dtk).
-  Halaman yang sudah digulir tetap di posisinya. Rak belum dimuat/masih intro, kurangi gerak, HP: pudar biasa.
+  Halaman yang sudah digulir tetap di posisinya. Rak belum dimuat/masih intro, animasi Rendah, HP: pudar biasa.
 - Transisi awan (30 Nov, keluhan pemilik dari rekaman layar: masuk/keluar buku masih terlihat jeda; halaman judul dan halaman
   materi sempat bertumpuk setengah tembus lalu kartu membesar, dan saat keluar blur latar hilang mendadak). Kartu yang menempel di
   halaman judul (dua butir di atas) diganti awan putih bertekstur kapas (`js/awan.js`: WebGL, derau fbm, setengah resolusi):
@@ -274,7 +286,7 @@ terpanjang ±3,7 layar). Disepakati: panel Navi yang tidak penting untuk belajar
     berhenti di titik itu, layar putih diam ±0,6 dtk dan justru terasa sebagai jeda. Awan terus bergerak: mendekat saat masuk,
     menjauh saat keluar;
   - kartu kosong di halaman judul dihapus: teks halaman judul tetap tampil sampai tertutup awan;
-  - tanpa WebGL di aplikasi: gradasi putih CSS yang memudar. Kurangi gerak dan HP tetap pudar biasa. Tombol Kembali peramban di
+  - tanpa WebGL di aplikasi: gradasi putih CSS yang memudar. Animasi Rendah dan HP tetap pudar biasa. Tombol Kembali peramban di
     tengah transisi membatalkan dengan rapi (awan mundur, layar tujuan tampil).
 - Perbaikan: buku yang dikembalikan ke rak dulu tetap berotasi seperti "dipegang" (miring); sekarang kembali ke pose semula.
 - Status: terkunci = sampul abu + gembok, diklik bergetar + toast alasan; selesai = stempel hanko 済 di sampul + punggung + rel (animasi cap); sedang dipelajari = bilah progres di sampul + cincin %; disarankan pre-test = label kuning (bab dengan skor pre-test terendah).

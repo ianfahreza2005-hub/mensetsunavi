@@ -3,12 +3,14 @@
    - Angka skor menghitung naik (.big-num, .score-ring span).
    - Kursor: kartu/pilihan disorot cahaya lembut yang mengikuti kursor (.sorot, --mx/--my). Hanya di perangkat ber-mouse.
    - Sentuh/klik: riak dari titik sentuh di tombol dan pilihan (.rip).
-   Semua dimatikan bila pengguna meminta gerak dikurangi. Hanya transform/opacity, aman untuk HP kelas bawah.
+   Level animasi (Pengaturan, kelas di <html>): Rendah = semua mati; Sedang = semua kecuali paralaks kursor di sampul/pita;
+   Tinggi = semua. Hanya transform/opacity, aman untuk HP kelas bawah.
    Tidak mengubah app.js: dipicu dari hashchange dan muat awal, setelah app.js selesai merender. */
 (function () {
-  var kurang = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
   var mouse = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)');
-  function diam() { return (kurang && kurang.matches) || document.documentElement.classList.contains('gerak-kurang'); }
+  /* level dipasang app.js (terapkanGerak) sebagai kelas <html>: gerak-rendah (+ gerak-kurang) | gerak-sedang | gerak-tinggi */
+  function diam() { return document.documentElement.classList.contains('gerak-kurang'); }
+  function tingkat() { var c = document.documentElement.classList; return c.contains('gerak-kurang') ? 'rendah' : c.contains('gerak-tinggi') ? 'tinggi' : 'sedang'; }
 
   /* ---------- masuk layar ---------- */
   var DAFTAR = '.body > *, .sp-grid > *, .opts > *, .lessons > li, .items > li, .km-list > *, .kv-list > *, .lt-grid > *, .grid2 > *, .stamps > *';
@@ -98,12 +100,12 @@
 
   /* paralaks lembut di sampul bab dan pita bab: --px/--py (−0,5…0,5) mengikuti kursor */
   document.addEventListener('pointermove', function (e) {
-    if (!mouse || !mouse.matches || diam() || e.pointerType !== 'mouse' || !e.target.closest) return;
+    if (!mouse || !mouse.matches || tingkat() !== 'tinggi' || e.pointerType !== 'mouse' || !e.target.closest) return;   /* hiasan: hanya level Tinggi */
     var el = e.target.closest('.sp-hero, .pita'); if (!el) return;
     var r = el.getBoundingClientRect();
     el.style.setProperty('--px', ((e.clientX - r.left) / r.width - .5).toFixed(3));
     el.style.setProperty('--py', ((e.clientY - r.top) / r.height - .5).toFixed(3));
   }, { passive: true });
 
-  window.MN_GERAK = { masuk: masuk, jadwal: jadwal };
+  window.MN_GERAK = { masuk: masuk, jadwal: jadwal, tingkat: tingkat };
 })();

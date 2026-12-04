@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="id">
 <head>
+<script>/* level animasi dari aplikasi induk sebelum layar muat digambar; diperbarui lagi oleh terapGerak() */
+try{var t=parent.MN_APP&&parent.MN_APP.tingkatGerak?parent.MN_APP.tingkatGerak():(matchMedia('(prefers-reduced-motion: reduce)').matches?'rendah':'sedang');
+document.documentElement.classList.add('gerak-'+t);if(t==='rendah')document.documentElement.classList.add('gerak-kurang');}catch(e){}</script>
 <meta charset="utf-8">
 <title>Rak bab · Mensetsu Navi</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -58,9 +61,8 @@
   .rise{opacity:0;transform:translateY(13px);
     transition:opacity .74s var(--ease) var(--d,0ms),transform .74s var(--ease) var(--d,0ms)}
   .rise.in{opacity:1;transform:none}
-  @media (prefers-reduced-motion:reduce){
-    .rise{transform:none;transition:opacity .3s linear var(--d,0ms)}
-  }
+  /* gerak Rendah */
+    .gerak-kurang .rise{transform:none;transition:opacity .3s linear var(--d,0ms)}
 
   /* ---------- panel gambaran bab: lembar kertas sobek dari kiri ----------
      Lembarnya kanvas .lembar yang digambar sekali per ukuran layar (buatLembar), lalu masuk/keluar dengan transform CSS. */
@@ -320,11 +322,11 @@
   /* keluar: Navi melesat ke kanan atas, bilah dan tulisan tenggelam, lalu layar memudar */
   .loader.gone .ld-tokoh{transform:translate(240px,-96px) rotate(16deg) scale(.62);opacity:0}
   .loader.gone .bar,.loader.gone .ld-status{opacity:0;transform:translateY(6px)}
-  @media (prefers-reduced-motion:reduce){
-    .ld-awan,.ld-angin-latar,.ld-garis-angin,.ld-jejak,.ld-ledak{display:none}
-    .ld-kepala,.ld-bayang,.ld-geser i,.ld-titik i,.ld-tokoh,.bar,.ld-status,.loader.siap .ld-pop{animation:none!important}
-    .ld-naik,.ld-isi,.ld-geser{transition-duration:.2s!important}
-    .loader.gone .ld-tokoh{transform:none}}
+  /* gerak Rendah */
+    .gerak-kurang .ld-awan,.gerak-kurang .ld-angin-latar,.gerak-kurang .ld-garis-angin,.gerak-kurang .ld-jejak,.gerak-kurang .ld-ledak{display:none}
+    .gerak-kurang .ld-kepala,.gerak-kurang .ld-bayang,.gerak-kurang .ld-geser i,.gerak-kurang .ld-titik i,.gerak-kurang .ld-tokoh,.gerak-kurang .bar,.gerak-kurang .ld-status,.gerak-kurang .loader.siap .ld-pop{animation:none!important}
+    .gerak-kurang .ld-naik,.gerak-kurang .ld-isi,.gerak-kurang .ld-geser{transition-duration:.2s!important}
+    .gerak-kurang .loader.gone .ld-tokoh{transform:none}
   .nogl{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:24px;background:var(--bg);text-align:center;font-size:16px;line-height:1.6}
 </style>
 </head>
@@ -424,14 +426,28 @@ const K = {
 };
 const MOBILE_Q = window.matchMedia('(max-width: 767px)');
 let MOBILE = MOBILE_Q.matches;
-const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(REDUCED){ K.introStagger=0; K.introWallFade=260; K.introFade=200;
-             K.hoverLift=260; K.hoverDrop=200; K.activeDuration=300;
-             K.orbitAz=0; K.orbitEl=0; }
+let REDUCED = false;
+const K_DASAR = { introStagger:K.introStagger, introWallFade:K.introWallFade, introFade:K.introFade, hoverLift:K.hoverLift,
+                  hoverDrop:K.hoverDrop, activeDuration:K.activeDuration, orbitAz:K.orbitAz, orbitEl:K.orbitEl };
 
 const P = window.parent && window.parent.MN_DATA ? window.parent : null;
 const DATA = P ? P.MN_DATA : {bab:[],eval:[]};
 const APP = P ? P.MN_APP : null;
+/* Level animasi dari Pengaturan aplikasi (revisi ahli media butir 2): Rendah = kamera diam, tanpa selam, gerak dipersingkat;
+   Sedang (bawaan) = kamera mengikuti kursor 40 % dari penuh; Tinggi = penuh. Dibaca saat dimuat dan setiap rak ditampilkan lagi
+   (MN_RAK_RESET), karena Pengaturan hanya bisa diubah saat rak tersembunyi. Tanpa aplikasi: mengikuti setelan perangkat. */
+function terapGerak(){
+  let t=null; try{ t=APP&&APP.tingkatGerak?APP.tingkatGerak():null; }catch(err){ t=null; }
+  if(!t) t=window.matchMedia('(prefers-reduced-motion: reduce)').matches?'rendah':'sedang';
+  REDUCED=t==='rendah'; Object.assign(K,K_DASAR);
+  if(REDUCED){ K.introStagger=0; K.introWallFade=260; K.introFade=200;
+               K.hoverLift=260; K.hoverDrop=200; K.activeDuration=300;
+               K.orbitAz=0; K.orbitEl=0; }
+  else if(t==='sedang'){ K.orbitAz=K_DASAR.orbitAz*0.4; K.orbitEl=K_DASAR.orbitEl*0.4; }
+  const h=document.documentElement;
+  ['rendah','sedang','tinggi'].forEach(l=>h.classList.toggle('gerak-'+l,l===t)); h.classList.toggle('gerak-kurang',REDUCED);
+}
+terapGerak();
 const BOOKS = DATA.bab.concat(DATA.eval).map((b,i)=>({
   id: b.id||('bab'+b.no), no:b.no, label:b.label, title:b.title, kj:b.kj, kjr:b.kjr, col:b.col, colL:b.colL, dur:b.dur,
   slides: b.slides ? b.slides.length : (b.no===7?13:20), shelf: i<4?0:1, slot: i%4, lessons:b.lessons, blurb:b.blurb,
@@ -1281,8 +1297,8 @@ function openBab(B){
     setActive(B); setTimeout(()=>openBab(B),K.activeDuration+60); return;
   }
   if(S.anim!=='active')return;
-  // "kurangi gerak" dari perangkat atau dari Pengaturan aplikasi: buka singkat, tanpa selam
-  const kurang=REDUCED||!!(APP&&APP.gerakKurang&&APP.gerakKurang());
+  // level animasi Rendah (Pengaturan, atau bawaan bila perangkat meminta gerak dikurangi): buka singkat, tanpa selam
+  const kurang=REDUCED;
   // halaman tujuan disusun sekarang, sebelum ada yang bergerak, supaya kerja beratnya tidak memotong animasi
   let selam=false;
   if(!MOBILE&&!kurang&&APP&&APP.masukBuku){ try{ selam=!!APP.masukBuku(B.data.no); }catch(err){ selam=false; } }
@@ -2027,7 +2043,7 @@ function segar(){
   renderRail();
 }
 window.MN_RAK_RESET=function(){
-  segar(); snapBack(); if(MOBILE) fillMbar(BOOKS[M.index]);
+  terapGerak(); segar(); snapBack(); if(MOBILE) fillMbar(BOOKS[M.index]);
   books.forEach((B,i)=>{ if(B._pop){ B._pop=false; setTimeout(()=>{ const el=tl.children[i]; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); },300); } });
 };
 window.MN_RAK_PAUSE=function(p){ PAUSED=!!p; if(!PAUSED&&!LOOP&&books.length){ LOOP=true; last=performance.now(); requestAnimationFrame(tick); } };

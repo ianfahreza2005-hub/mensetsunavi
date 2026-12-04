@@ -72,7 +72,7 @@ Kalau deploy gagal dengan "No artifacts named github-pages", itu gangguan GitHub
 - **Privasi:** responden angket ditulis anonim (R1–R4), tanpa nama/kontak. Jangan menaruh email atau data pribadi anggota di repo.
 - Gaya v3 (lihat `docs/KEPUTUSAN.md`): 漆黒 #14171F, 月白 #EEECF1, 茜 #B3282F (hanko 済), 藍 #0F4C81, 鉄紺 #0E2A47.
   Warna bab 1–6: #0F4C81, #17706B, #B3282F, #9A5A12, #5E4391, #2D6A45; Simulasi #0E2A47; Post-test & Rapor #7E3420.
-  Huruf: Poppins (judul), Plus Jakarta Sans (isi), Zen Kaku Gothic New (Jepang). Gerak di `js/gerak.js`, hormati prefers-reduced-motion.
+  Huruf: Poppins (judul), Plus Jakarta Sans (isi), Zen Kaku Gothic New (Jepang). Gerak di `js/gerak.js`; level animasi Rendah/Sedang/Tinggi lewat kelas `gerak-*` di `<html>` (Rendah otomatis bila prefers-reduced-motion).
 - Teks antarmuka: kalimat biasa, kata kerja jelas, sapa peserta dengan "kamu".
 - Kalau paket Word perlu diperbarui setelah materi berubah, buat ulang file yang bersangkutan di `sumber/rancangan/`.
 

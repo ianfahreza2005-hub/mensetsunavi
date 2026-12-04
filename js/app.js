@@ -233,7 +233,7 @@
      3. Saat awan menutup penuh, halaman berganti di baliknya (tukarBuku): #view kembali ke alur biasa, rak disembunyikan
         dan dijeda. Awan lalu tersibak dari tengah dan halaman materi tampil.
      Dua halaman tidak pernah tampil bertumpuk, dan awan terus bergerak sepanjang transisi, jadi tidak ada jeda yang terlihat.
-     "Kurangi gerak", HP, dan peramban tanpa WebGL di rak tetap memakai jalur lama (APP.open + transisi pudar). */
+     Animasi Rendah, HP, dan peramban tanpa WebGL di rak tetap memakai jalur lama (APP.open + transisi pudar). */
   var AWAN = { masuk: 560, tampil: 820, keluar: 520, rak: 860 };   /* ms: awan menutup / tersibak, saat masuk dan keluar buku */
   var buku = null, abaikanHash = null;
   function tujuanBuku(no) {
@@ -270,7 +270,7 @@
      2. Di balik awan penuh (tukarKeluar): halaman materi disembunyikan dan rak berjalan lagi dalam pose "di dalam buku"
         (MN_RAK.keluar): halaman judul memenuhi layar.
      3. Awan tersibak dari tengah sambil kamera mundur, sampul menutup, latar rak kembali tajam, dan buku pulang ke rak.
-     Rak belum dimuat/masih intro, "kurangi gerak", atau HP: transisi pudar biasa. */
+     Rak belum dimuat/masih intro, animasi Rendah, atau HP: transisi pudar biasa. */
   var keluar = null;
   function bukuDariHash(h) {
     var m = /^#\/(bab|kuis)\/(\d+)/.exec(h || ''); if (m) return +m[2];
@@ -419,9 +419,8 @@
   }
   function titikSoal(n, i) { return '<div class="dots soal-dots">' + Array.apply(null, Array(n)).map(function (_, k) { return '<i' + (k < i ? ' class="on"' : k === i ? ' class="now"' : '') + '></i>'; }).join('') + '</div>'; }
   /* pindah antar-soal tanpa ganti alamat (kuis bab) tetap bergeser halus */
-  function gerakKurang() {
-    return document.documentElement.classList.contains('gerak-kurang') || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  }
+  /* level gerak aktif (Rendah/Sedang/Tinggi) dibaca dari kelas <html> yang dipasang terapkanGerak(); Rendah = gerak-kurang */
+  function gerakKurang() { return document.documentElement.classList.contains('gerak-kurang'); }
   /* Transisi halaman (View Transitions). Lima jenis, lihat css/app.css bagian "Transisi halaman":
      maju/mundur = isi bergeser, kerangka diam · pudar = antarhalaman bersidebar · buka = dari rak · tutup = ke rak ·
      silang = layar tanpa kerangka (pembuka, simulasi). Hanya transform dan opacity, jadi dikerjakan GPU.
@@ -1213,6 +1212,33 @@
     show('<div class="screen">' + topbar('Fitur', s.title, 1) + '<div class="body"><span class="chip soon">Sedang disiapkan</span><h2 class="slide-h">' + esc(s.title) + '</h2>' +
       (ST.get().unlockAll ? '<div class="card">' + blocks(s.screen, code) + '</div>' : '') + naviSay(code, s.narasi, 'pose_dagu') + devNote(s) + '</div>' + bottombar('#/rak', '', null) + '</div>');
   }
+  /* Pengaturan animasi: tiga pilihan (radio, bisa dengan panah) + keterangan level yang terpilih; berlaku langsung */
+  var KET_GERAK = {
+    rendah: 'Tanpa geser, membesar, dan hiasan yang bergerak. Halaman berganti dengan pudar singkat. Cocok bila kamu mudah pusing atau perangkatmu lambat.',
+    sedang: 'Gerak seperlunya: halaman bergeser, tombol dan jawaban memberi tanda, buku terbuka di rak. Hiasan yang terus bergerak dikurangi: Navi diam, kamera rak bergerak lembut, kelopak di kuis lebih sedikit.',
+    tinggi: 'Semua efek: Navi melayang, kamera rak dan latar kuis mengikuti kursor, kelopak kuis penuh, gambar dan logo pembuka bergerak terus.'
+  };
+  function kartuGerak() {
+    var t = tingkatGerak();
+    return '<div class="card set-gerak"><b id="sg-judul">Animasi</b><span class="mini">Atur seberapa banyak gerak di layar. Berlaku langsung di semua halaman.</span>' +
+      '<div class="sg-pilih" role="radiogroup" aria-labelledby="sg-judul">' + LEVEL_GERAK.map(function (l, i) {
+        return '<label class="sg-op" data-l="' + (i + 1) + '"><input type="radio" name="sg" value="' + l + '"' + (l === t ? ' checked' : '') + '>' +
+          '<span class="sg-ik" aria-hidden="true"><i></i><i></i><i></i></span><b>' + l.charAt(0).toUpperCase() + l.slice(1) + '</b>' +
+          '<small>' + ({ rendah: 'Pudar singkat saja', sedang: 'Bawaan, seperlunya', tinggi: 'Semua efek hiasan' })[l] + '</small></label>';
+      }).join('') + '</div><p class="mini sg-ket" aria-live="polite">' + ketGerak(t) + '</p></div>';
+  }
+  function ketGerak(t) {
+    return KET_GERAK[t] + (!pilihanGerak() && t === 'rendah' ? ' Dipilih otomatis karena perangkatmu meminta gerak dikurangi.' : '');
+  }
+  function ikatGerak() {
+    view.querySelectorAll('.sg-op input').forEach(function (r) {
+      r.addEventListener('change', function () {
+        if (!r.checked) return;
+        ST.set().gerak = r.value; ST.save(); terapkanGerak();
+        var k = view.querySelector('.sg-ket'); if (k) k.textContent = ketGerak(r.value);
+      });
+    });
+  }
   function scrAtur() {
     var S = ST.get();
     show('<div class="screen">' + topbar('Pengaturan', 'Data dan mode uji', 1) + '<div class="body">' +
@@ -1221,14 +1247,14 @@
       '<label class="switch-row" style="margin-top:10px"><span><b>Romaji</b><span class="mini">Cara baca huruf Latin di samping tulisan Jepang. Matikan untuk melatih membaca.</span></span><input type="checkbox" role="switch" class="switch" id="set-ro" ' + (ST.set().ro ? 'checked' : '') + '></label>' +
       '<label class="switch-row" style="margin-top:10px"><span><b>Arti</b><span class="mini">Terjemahan bahasa Indonesia di samping tulisan Jepang.</span></span><input type="checkbox" role="switch" class="switch" id="set-ar" ' + (ST.set().ar ? 'checked' : '') + '></label>' +
       '<div style="margin-top:12px"><b>Kecepatan suara</b><div class="kv-chips" style="margin-top:6px"><button class="kv-chip' + (ST.set().kec === 'normal' ? ' on' : '') + '" data-kec="normal" aria-pressed="' + (ST.set().kec === 'normal') + '">Normal</button><button class="kv-chip' + (ST.set().kec === 'pelan' ? ' on' : '') + '" data-kec="pelan" aria-pressed="' + (ST.set().kec === 'pelan') + '">Pelan</button></div></div></div>' +
-      '<label class="card switch-row"><span><b>Kurangi gerak</b><span class="mini">Matikan animasi geser, membesar, dan melayang. Pudar singkat tetap ada. Bila tidak diaktifkan, aplikasi mengikuti setelan perangkat.</span></span><input type="checkbox" role="switch" class="switch" id="set-gerak" ' + (ST.set().gerak === 'kurang' ? 'checked' : '') + '></label>' +
+      kartuGerak() +
       '<label class="card switch-row"><span><b>Mode uji tim</b><span class="mini">Buka semua bab dan evaluasi tanpa syarat, dan tampilkan catatan storyboard. Matikan sebelum dipakai peserta.</span></span><input type="checkbox" role="switch" class="switch" id="ua" ' + (S.unlockAll ? 'checked' : '') + '></label>' +
       '<div class="card"><b>Data tersimpan di perangkat ini saja.</b><p class="mini">Progres, jawaban, dan nilai disimpan di peramban HP/laptop ini dan tidak dikirim ke mana pun.</p><button class="btn ghost" id="rs">Hapus semua progres</button></div>' +
       '</div>' + bottombar('#/rak', '', null) + '</div>');
     document.getElementById('nm').addEventListener('change', function (e) { S.name = e.target.value.trim(); ST.save(); });
     document.getElementById('set-ro').addEventListener('change', function (e) { setG('ro', e.target.checked); });
     document.getElementById('set-ar').addEventListener('change', function (e) { setG('ar', e.target.checked); });
-    document.getElementById('set-gerak').addEventListener('change', function (e) { ST.set().gerak = e.target.checked ? 'kurang' : 'ikut'; ST.save(); terapkanGerak(); toast(e.target.checked ? 'Gerak dikurangi.' : 'Gerak mengikuti setelan perangkat.'); });
+    ikatGerak();
     view.querySelectorAll('.kv-chip[data-kec]').forEach(function (b) {
       b.addEventListener('click', function () {
         ST.set().kec = b.dataset.kec; ST.save();
@@ -1300,6 +1326,7 @@
     awanBuku: awanBuku,
     tibaBuku: tibaBuku,
     gerakKurang: gerakKurang,
+    tingkatGerak: tingkatGerak,
     rakSiap: function () { if (rakSiap) return; rakSiap = true; if (saranTunda && !rakEl.hidden) { saranTunda = false; tampilSaran(); } },
     menu: openMenu
   };
@@ -1369,9 +1396,19 @@
     if (KERANGKA.test(a) && KERANGKA.test(b)) return 'pudar';
     return a && b ? 'silang' : null;
   }
-  /* gerak dikurangi bila pengguna memilihnya di Pengaturan ATAU perangkat meminta (prefers-reduced-motion); berubah langsung tanpa muat ulang */
+  /* Level animasi (revisi ahli media butir 2): Rendah / Sedang / Tinggi, dipilih di Pengaturan. Tanpa pilihan: Sedang, atau
+     Rendah bila perangkat meminta gerak dikurangi (prefers-reduced-motion). Pilihan peserta selalu menang dan berlaku langsung.
+     Kelas di <html>: gerak-rendah | gerak-sedang | gerak-tinggi; Rendah juga memasang gerak-kurang (dipakai aturan lama).
+     Rincian tiap level: docs/KEPUTUSAN.md bagian "Revisi ahli media". */
   var mqGerak = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
-  function terapkanGerak() { document.documentElement.classList.toggle('gerak-kurang', ST.set().gerak === 'kurang' || !!(mqGerak && mqGerak.matches)); }
+  var LEVEL_GERAK = ['rendah', 'sedang', 'tinggi'];
+  function pilihanGerak() { var g = ST.set().gerak; return g === 'kurang' ? 'rendah' : LEVEL_GERAK.indexOf(g) >= 0 ? g : ''; }   /* 'kurang' = setelan lama */
+  function tingkatGerak() { return pilihanGerak() || (mqGerak && mqGerak.matches ? 'rendah' : 'sedang'); }
+  function terapkanGerak() {
+    var h = document.documentElement, t = tingkatGerak();
+    LEVEL_GERAK.forEach(function (l) { h.classList.toggle('gerak-' + l, l === t); });
+    h.classList.toggle('gerak-kurang', t === 'rendah');
+  }
   terapkanGerak();
   if (mqGerak && mqGerak.addEventListener) mqGerak.addEventListener('change', terapkanGerak);
   window.addEventListener('hashchange', function () {

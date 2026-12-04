@@ -24,7 +24,7 @@ Aplikasi satu halaman tanpa framework dan tanpa *build step*: HTML, CSS, dan Jav
 - `<img>` logo biasa tetap di `<h1>` sebagai penentu ukuran, nama aksesibel, dan cadangan: disembunyikan (visibility) saat lapisan siap; tampil lagi bila logo berlapis gagal dimuat atau belum datang setelah 1,5 dtk.
 - Tiga sumber gerak tidak saling menimpa: pembungkus (`.lh-l`, `.lh-h`) = animasi intro (`.lh-masuk`, dilepas setelah 3,4 dtk) dan sapaan (`.lh-sapa`, `.lh-tekan`); isi (`.lh-i`) = loop diam (`.lh-hidup`); properti `transform` dari JS = kursor (miring 3D `.lh-emb`, paralaks lapisan). Animasi CSS memakai properti `translate`/`rotate`/`scale` sehingga tersusun dengan `transform`.
 - Latar `.ph-latar` (di bawah logo): cahaya bergeser, garis ombak mengalir, sorot seigaiha (lingkaran bertopeng yang mengikuti kursor, polanya digeser balik agar tetap sejajar dengan pola dasar `.sg`), bintang kecil tiga kedalaman, riak. `.ph-atas` (di atas logo): percikan bintang.
-- Gerak dikurangi: tanpa `.lh-masuk` (lapisan langsung tampil), tanpa pendengar kursor/klik/riak; aturan `.gerak-kurang` di app.css menghentikan loop.
+- Animasi Rendah: tanpa `.lh-masuk` (lapisan langsung tampil), tanpa pendengar kursor/klik/riak; aturan `.gerak-kurang` di app.css menghentikan loop. Sedang: `penuh()` salah, jadi miring/sorot kursor dan riak sesekali tidak berjalan (klik dan lompat maskot tetap); blok "LEVEL ANIMASI" di app.css menyisakan intro, `lhApung`, cahaya, ombak, dan aura.
 - Membuat ulang logo berlapis: `python3 sumber/logo/buat_logo.py` (lihat `sumber/logo/README.md`).
 
 ## Data
@@ -133,7 +133,7 @@ Status kuis di variabel `quiz` (`qs`, `i`, `ans[]`, `pick[]`, `runtun`, `intro`,
 tombol apa pun melewati pembuka. Perpindahan ke/dari kuis memakai transisi `silang`.
 `js/hiasan.js` (`MN_HIASAN.mulai(lapisan, elParalaks)`, `ledak(x, y, n)`, `hujan(n)`, `hembus(arah)`, `berhenti()`): satu kanvas `#hiasan`
 (z-index 40, di bawah awan 50), sprite 64 px per bentuk+warna, ±25 hiasan; loop yang sama menggeser `.kj-latar` (paralaks).
-Berhenti sendiri bila `.screen.kj` tidak tampil, saat tab tersembunyi, dan tidak berjalan saat "Kurangi gerak".
+Berhenti sendiri bila `.screen.kj` tidak tampil, saat tab tersembunyi, dan tidak berjalan saat animasi Rendah. Sedang: separuh hiasan, tanpa dorongan kursor dan paralaks latar (`penuh()` = `html.gerak-tinggi`); kunci `mulai` memuat level sehingga hiasan disusun ulang bila level berganti.
 
 ## Bank Kosakata dan Kartu Hafalan (GLB-03)
 
@@ -186,7 +186,20 @@ Kolom `Alasan` opsional: bila ditambahkan ke tabel naskah, `gen_data.py` memuatn
 
 ## Pengaturan global (GLB-02, GLB-06)
 
-`MN_STORE.set()` = `{ ro, ar, kec }` (Romaji dan Arti menyala bawaan; kecepatan `normal` | `pelan`). Kelas `no-ro` / `no-ar` dipasang di `<body>` oleh `show()` dan berlaku di semua layar.
+`MN_STORE.set()` = `{ ro, ar, kec, gerak }` (Romaji dan Arti menyala bawaan; kecepatan `normal` | `pelan`). Kelas `no-ro` / `no-ar` dipasang di `<body>` oleh `show()` dan berlaku di semua layar.
+
+**Level animasi** (revisi ahli media butir 2): `gerak` = `rendah` | `sedang` | `tinggi`; kosong = otomatis (Rendah bila
+prefers-reduced-motion, selain itu Sedang); nilai lama `kurang` = Rendah. `terapkanGerak()` (app.js) memasang satu kelas
+`gerak-<level>` di `<html>` (+ `gerak-kurang` untuk Rendah) saat muat, saat pilihan berubah (`kartuGerak()`/`ikatGerak()` di
+Pengaturan), dan saat setelan perangkat berubah. `MN_APP.tingkatGerak()` mengembalikan level aktif. Semua modul membaca kelas ini,
+bukan media query:
+- CSS: aturan `.gerak-kurang …` (pengganti semua blok `@media (prefers-reduced-motion)`) dan blok "LEVEL ANIMASI" di akhir app.css
+  untuk `.gerak-sedang` (Navi melayang, poster/kilau video, latar adegan, paralaks `--px/--py`, loop pembuka).
+- JS: `gerakKurang()` (app.js), `gerakDikurangi()` (interaktif.js), `diam()`/`tingkat()` (gerak.js, juga `MN_GERAK.tingkat`;
+  paralaks sampul/pita hanya Tinggi), `kurang()`/`penuh()` (hiasan.js), `penuh()` (panggung.js), `hemat` (tips.js).
+- `rak.html`: skrip awal di `<head>` memasang kelas dari `parent.MN_APP.tingkatGerak()` (untuk layar muat); `terapGerak()` (saat muat
+  dan setiap `MN_RAK_RESET`) memulihkan `K` dari `K_DASAR` lalu Rendah = konstanta gerak dikurangi + `REDUCED` (tanpa selam), Sedang =
+  orbit kamera (`orbitAz/orbitEl`) 40 %.
 Teks Jepang + romaji + arti diurai satu modul, `js/teksjp.js` (`window.MN_JP`, juga `module.exports` untuk uji di Node), dan dipakai di
 materi, kuis bab, pre/post-test, dan simulasi (revisi ahli media 3 Des, lihat `docs/KEPUTUSAN.md`). Masukan = HTML yang sudah di-escape
 (boleh berisi `<b>` dari `**tebal**`). Bentuk yang dikenali:
@@ -278,6 +291,6 @@ Di bawah 1024px `appbar` dan `side` disembunyikan CSS, jadi tampilan HP tidak be
 - **T08 adegan** (`W.adegan`, konfigurasi `ADEGAN` per kode slide di `js/interaktif.js`): babak berlatar `assets/bg/*.webp`, satu titik per babak (posisi dalam % gambar), teks kesalahan diambil dari naskah slide. Dipakai B3-02 dan B6-02 (dengan pertanyaan Ya/Tidak).
 - **T08 rekaman** (`W.rekaman`): tabel berkolom Isi | Kesalahan utama | Umpan balik → pilih kesalahan utama per rekaman (B4-13).
 - **T09 ojigi** (`W.ojigi`): figur SVG, badan atas `rotate(sudut 150 150)` diperbarui per frame dengan pegas ringan; busur `pathLength=45`.
-- **Gerak**: `gerakDikurangi()` (interaktif.js) dan `gerakKurang()` (app.js) membaca kelas `html.gerak-kurang` (Pengaturan atau prefers-reduced-motion). Perpindahan alamat memakai View Transitions: `jenisPindah()` memilih maju/mundur/pudar/buka/tutup/silang, `denganGeser()` memasang
+- **Gerak**: `gerakDikurangi()` (interaktif.js) dan `gerakKurang()` (app.js) membaca kelas `html.gerak-kurang` (animasi Rendah; lihat "Pengaturan global"). Perpindahan alamat memakai View Transitions: `jenisPindah()` memilih maju/mundur/pudar/buka/tutup/silang, `denganGeser()` memasang
   `html[data-geser]` (+ kelas `vt-isi` untuk transisi isi, `vt-larut` untuk layar gelap) dan `--vt-dx/--vt-dy` agar isi lama tetap di
   posisi gulirnya. Nama transisi (isi, atas, samping, pita, bawah, panel, adegan) hanya dipasang selama transisi isi.

@@ -40,9 +40,28 @@ File ini dibuat otomatis oleh `tools/gen_data.py` dari naskah Bab 1–6, Evaluas
 
 ## Progres
 
-`js/store.js` menyimpan nama, hasil pre/post-test, slide yang sudah dilihat, skor kuis terbaik, stempel, dan hasil simulasi di `localStorage` (kunci `mensetsu-navi-v2`). Data tidak pernah dikirim ke server.
+`js/store.js` menyimpan nama, hasil pre/post-test, slide yang sudah dilihat, skor kuis terbaik, stempel, dan hasil simulasi di `localStorage` (kunci `mensetsu-navi-v2`). Tamu: data tidak pernah dikirim ke server.
 
 Aturan kunci: Bab 1–6 terbuka setelah pre-test; Simulasi setelah 6 stempel; Post-test setelah Simulasi; Rapor setelah Post-test. *Mode uji tim* di Pengaturan membuka semuanya.
+
+## Akun (Firebase)
+
+| Berkas | Isi |
+|---|---|
+| `js/akun.js` | `MN_AKUN`: muat SDK lokal (`vendor/firebase-*-compat.js`), status akun, masuk/daftar/verifikasi/lupa sandi, profil, sinkron progres, daftar pengguna & ubah peran |
+| `js/masuk.js` | `MN_MASUK(alat)` → layar `#/mulai`, `#/masuk`, `#/lupa`, `#/verifikasi`, `#/lengkapi`, `#/akun`, `#/privasi`, `#/admin` |
+| `firestore.rules` | Aturan keamanan; ditempel pemilik di console Firebase → Firestore → Rules → Publish |
+
+Status `MN_AKUN.status()`: `muat` · `mati` (SDK gagal dimuat/luring pertama kali) · `keluar` · `baru` (Google pertama kali, perlu
+lengkapi profil) · `verifikasi` (email belum diverifikasi) · `aktif` · `luring` (sudah masuk, profil tak bisa dimuat; pakai cache `mn-profil`).
+Router (`gerbangAkun` di `js/app.js`) mengarahkan `verifikasi` ke `#/verifikasi` dan `baru` ke `#/lengkapi`; `#/privasi` selalu boleh.
+`MN_AKUN.dengar` menggambar ulang layar akun/rak saat status berubah. Rute pertama menunggu status akun hanya bila cache
+`mn-profil` ada dan belum terverifikasi; tamu dan akun terverifikasi langsung jalan.
+
+Firestore: `users/{uid}` profil (`nama, panggilan, email, lpk, peran, metode, terverifikasi, dibuat, terakhir, setuju, ringkas`),
+`progres/{uid}` = `{ data: JSON progres, diubah }`, `emails/{sha256(email huruf kecil)}` = `{ uid }` (hanya bisa dibaca per dokumen).
+`MN_STORE.onSave` memicu unggah 3 detik setelah simpan terakhir (dan saat `pagehide`); `S.uid` menandai pemilik progres lokal.
+Service worker tidak mencegat permintaan lintas asal selain Google Fonts.
 
 ## Rak bab 3D
 

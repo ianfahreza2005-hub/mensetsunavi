@@ -9,7 +9,9 @@
    #/post/0..21       post-test
    #/rapor            rapor kesiapan
    #/hal/GLB-0x       fitur global
-   #/atur             pengaturan */
+   #/atur             pengaturan
+   #/masuk #/lupa #/verifikasi #/lengkapi   masuk/daftar akun (js/masuk.js)
+   #/akun #/privasi #/admin                 akun, data & privasi, daftar pengguna */
 (function () {
   'use strict';
   var D = window.MN_DATA, ST = window.MN_STORE;
@@ -26,6 +28,7 @@
     jam: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', soal: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
     perisai: '<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>', klik: '<path d="M9 4v8.5M9 12.5l-1.6-1.6a1.6 1.6 0 0 0-2.3 2.3l4.4 4.6A5 5 0 0 0 13 19.5h1a5 5 0 0 0 5-5V12a1.5 1.5 0 0 0-3 0v-.5a1.5 1.5 0 0 0-3 0V11a1.5 1.5 0 0 0-3 0V4a1.5 1.5 0 0 0-3 0"/>',
     ulang: '<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/>', peta: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    orang: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', tim: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', back: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>',
     speaker: '<path d="M5 9v6h4l5 4V5L9 9H5z"/><path d="M17 9a4 4 0 0 1 0 6"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
     home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
@@ -342,27 +345,10 @@
   }
 
   /* ------------------------------------------------------------ pembuka (GLB-00) */
-  function scrMulai() {
-    var S = ST.get();
-    show('<div class="screen start">' +
-      '<div class="hero">' + SG + '<h1 class="hero-logo"><img src="assets/logo/logo-tegak-putih.svg" width="671" height="1060" alt="Mensetsu Navi 面接ナビ"></h1>' +
-      '<div class="eyebrow">PEMANDU WAWANCARA KERJA</div></div>' +
-      '<div class="body start-body">' +
-      '<h2 class="slide-h">Halo! Aku Navi, pemandumu.</h2>' +
-      '<p class="treat" style="font-size:15px">Wawancara kerja di Jepang bukan hanya soal bahasa, tetapi juga sikap. Kita mulai dengan pre-test singkat untuk melihat kemampuan awalmu.</p>' +
-      '<label class="field">Nama panggilanmu<input id="nm" type="text" autocomplete="nickname" maxlength="20" value="' + esc(S.name || '') + '" placeholder="contoh: Rani"></label>' +
-      '<div class="mission"><img src="' + navi('pose_menunjuk') + '" alt=""><div><b>Misimu</b><p>Kamu akan diwawancarai <span class="jp">田中さん</span> (Tanaka-san) dari <span class="jp">さくら食品</span> (Sakura Foods).</p>' +
-      '<ol class="mission-steps"><li>Pre-test singkat</li><li>Kumpulkan 6 stempel <span class="jp">済</span></li><li>Yakinkan Tanaka-san di Simulasi</li></ol></div></div>' +
-      '<button class="btn full" id="go">' + (S.pre ? 'Lanjut ke rak bab' : 'Mulai Pre-test') + ic('next') + '</button>' +
-      '</div></div>');
-    if (window.MN_PANGGUNG) MN_PANGGUNG.pasang(view.querySelector('.screen.start .hero'));   /* logo hidup + latar (js/panggung.js) */
-    document.getElementById('go').addEventListener('click', function () {
-      var v = document.getElementById('nm').value.trim();
-      if (!v) { toast('Isi nama panggilanmu dulu, ya.'); return; }
-      S.name = v; ST.save();
-      go(S.pre ? '#/rak' : '#/pre/0');
-    });
-  }
+  /* pembuka GLB-00 dan layar akun ada di js/masuk.js */
+  function tujuanAwal() { var S = ST.get(); return S.name ? (S.pre ? '#/rak' : '#/pre/0') : '#/mulai'; }
+  var AKUN = window.MN_MASUK({ show: show, esc: esc, ic: ic, navi: navi, SG: SG, toast: toast, go: go, topbar: topbar, bottombar: bottombar, tujuan: tujuanAwal, view: view });
+  function scrMulai() { AKUN.mulai(); }
 
   /* ------------------------------------------------------------ pre-test & post-test */
   var testAns = { pre: [], post: [] };
@@ -672,7 +658,9 @@
       E('#/post/0', '修了', '#7E3420', 'Post-test', S.post && S.post.done ? 'Selesai · skor ' + S.post.score : '20 soal', 'post', ST.status(8) === 'locked') +
       E('#/rapor', '成績', '#7E3420', 'Rapor Kesiapan', 'Nilai akhirmu', 'rapor', !(S.post && S.sim)) +
       '<div class="sd-sec">Sumber belajar</div>' + L('#/hal/GLB-03', 'kartu', 'Bank Kosakata', 'GLB-03', '#0F4C81') + L('#/hal/GLB-04', 'chat', 'Latihan Pertanyaan Acak', 'GLB-04', '#17706B') +
-      L('#/hal/GLB-05', 'bulb', 'Tips & Trik', 'GLB-05', '#9A5A12') + L('#/hal/GLB-07', 'quote', 'Kata Mutiara', 'GLB-07', '#B3282F') + L('#/atur', 'gear', 'Pengaturan', 'atur', '#5D6476');
+      L('#/hal/GLB-05', 'bulb', 'Tips & Trik', 'GLB-05', '#9A5A12') + L('#/hal/GLB-07', 'quote', 'Kata Mutiara', 'GLB-07', '#B3282F') +
+      '<div class="sd-sec">Akun</div>' + L('#/akun', 'orang', AKUN.sudahMasuk() ? 'Akun' : 'Masuk / daftar', 'akun', '#0E2A47') +
+      (window.MN_AKUN && MN_AKUN.staf() ? L('#/admin', 'tim', 'Admin · pengguna', 'admin', '#7E3420') : '') + L('#/atur', 'gear', 'Pengaturan', 'atur', '#5D6476');
     return h + '</aside>';
   }
   function curDariHash() {
@@ -688,7 +676,7 @@
       '<span class="ab-pn" title="Bagian kursus yang selesai: pre-test, stempel 6 bab, Simulasi, Post-test, dan Rapor"><b>' + n + '</b>/10 bagian</span>' + gtog() +
       '<button class="ab-say" aria-label="Putar audio slide">' + ic('speaker') + '</button>' +
       '<a class="ab-bantu" href="#/panduan" aria-label="Panduan" title="Panduan: alur belajar, tombol, dan aktivitas">?</a>' +
-      '<a class="ab-user" href="#/atur"><span class="ab-av">' + esc((S.name || 'P').charAt(0).toUpperCase()) + '</span><span class="ab-nm">' + esc(S.name || 'Peserta') + '</span></a></header>';
+      '<a class="ab-user" href="#/akun" title="' + (AKUN.sudahMasuk() ? 'Akun' : 'Belajar tanpa akun · masuk untuk menyimpan progres') + '"><span class="ab-av">' + esc((S.name || 'P').charAt(0).toUpperCase()) + '</span><span class="ab-nm">' + esc(S.name || 'Peserta') + '</span></a></header>';
   }
   function scrBab(n, k) {
     var b = D.bab[n - 1]; if (!b) return go('#/rak');
@@ -1283,16 +1271,17 @@
   function scrAtur() {
     var S = ST.get();
     show('<div class="screen">' + topbar('Pengaturan', 'Data dan mode uji', 1) + '<div class="body">' +
-      '<label class="field">Nama panggilan<input id="nm" value="' + esc(S.name) + '" maxlength="20"></label>' +
+      (AKUN.sudahMasuk() ? '' : '<label class="field">Nama panggilan<input id="nm" value="' + esc(S.name) + '" maxlength="20"></label>') +
       '<div class="card"><b>Tampilan dan suara</b>' +
       '<label class="switch-row" style="margin-top:10px"><span><b>Romaji</b><span class="mini">Cara baca huruf Latin di samping tulisan Jepang. Matikan untuk melatih membaca.</span></span><input type="checkbox" role="switch" class="switch" id="set-ro" ' + (ST.set().ro ? 'checked' : '') + '></label>' +
       '<label class="switch-row" style="margin-top:10px"><span><b>Arti</b><span class="mini">Terjemahan bahasa Indonesia di samping tulisan Jepang.</span></span><input type="checkbox" role="switch" class="switch" id="set-ar" ' + (ST.set().ar ? 'checked' : '') + '></label>' +
       '<div style="margin-top:12px"><b>Kecepatan suara</b><div class="kv-chips" style="margin-top:6px"><button class="kv-chip' + (ST.set().kec === 'normal' ? ' on' : '') + '" data-kec="normal" aria-pressed="' + (ST.set().kec === 'normal') + '">Normal</button><button class="kv-chip' + (ST.set().kec === 'pelan' ? ' on' : '') + '" data-kec="pelan" aria-pressed="' + (ST.set().kec === 'pelan') + '">Pelan</button></div></div></div>' +
       kartuGerak() +
       '<label class="card switch-row"><span><b>Mode uji tim</b><span class="mini">Buka semua bab dan evaluasi tanpa syarat, dan tampilkan catatan storyboard. Matikan sebelum dipakai peserta.</span></span><input type="checkbox" role="switch" class="switch" id="ua" ' + (S.unlockAll ? 'checked' : '') + '></label>' +
-      '<div class="card"><b>Data tersimpan di perangkat ini saja.</b><p class="mini">Progres, jawaban, dan nilai disimpan di peramban HP/laptop ini dan tidak dikirim ke mana pun.</p><button class="btn ghost" id="rs">Hapus semua progres</button></div>' +
+      (AKUN.sudahMasuk() ? '<div class="card"><b>Progres tersimpan di akunmu.</b><p class="mini">Progres, jawaban, dan nilai disimpan di perangkat ini dan di akunmu (' + esc(MN_AKUN.user().email) + '). Menghapus progres juga menghapusnya dari akun. <a href="#/akun">Kelola akun</a></p><button class="btn ghost" id="rs">Hapus semua progres</button></div>'
+        : '<div class="card"><b>Data tersimpan di perangkat ini saja.</b><p class="mini">Kamu belajar tanpa akun: progres, jawaban, dan nilai disimpan di peramban laptop ini dan tidak dikirim ke mana pun. <a href="#/akun">Masuk atau daftar</a> supaya progres aman dan bisa dilanjutkan di perangkat lain.</p><button class="btn ghost" id="rs">Hapus semua progres</button></div>') +
       '</div>' + bottombar('#/rak', '', null) + '</div>');
-    document.getElementById('nm').addEventListener('change', function (e) { S.name = e.target.value.trim(); ST.save(); });
+    var nmA = document.getElementById('nm'); if (nmA) nmA.addEventListener('change', function (e) { S.name = e.target.value.trim(); ST.save(); });   /* dengan akun: nama diubah di halaman Akun */
     document.getElementById('set-ro').addEventListener('change', function (e) { setG('ro', e.target.checked); });
     document.getElementById('set-ar').addEventListener('change', function (e) { setG('ar', e.target.checked); });
     ikatGerak();
@@ -1318,7 +1307,9 @@
       '<a href="#/rak">' + ic('home') + 'Rak bab (beranda)</a><a href="#/panduan">' + ic('bantu') + 'Panduan</a><div class="sec">Bab</div>' +
       D.bab.map(function (b) { var st = ST.status(b.no); return '<a href="#/bab/' + b.no + '/' + (ST.bab(b.no).last || 0) + '"' + (h.indexOf('#/bab/' + b.no + '/') === 0 ? ' class="cur"' : '') + '>' + (st === 'done' ? '<span class="jp" style="color:var(--hanko);font-weight:900">済</span>' : st === 'locked' ? ic('lock') : '<b style="color:' + b.col + '">' + b.no + '</b>') + '<span>' + esc(b.title) + '<br><span class="mini">' + Math.round(ST.progress(b.no) * 100) + '%</span></span></a>'; }).join('') +
       '<div class="sec">Evaluasi</div><a href="#/sim/0">' + ic('chat') + 'Simulasi Mensetsu</a><a href="#/rapor">' + ic('trophy') + 'Rapor Kesiapan</a>' +
-      '<div class="sec">Sumber belajar</div><a href="#/hal/GLB-03">' + ic('book') + 'Bank Kosakata</a><a href="#/hal/GLB-07">' + ic('bulb') + 'Kata Mutiara</a><a href="#/hal/GLB-04">' + ic('chat') + 'Latihan Pertanyaan Acak</a><a href="#/hal/GLB-05">' + ic('bulb') + 'Tips & Trik</a><a href="#/atur">' + ic('gear') + 'Pengaturan</a></nav></aside>';
+      '<div class="sec">Sumber belajar</div><a href="#/hal/GLB-03">' + ic('book') + 'Bank Kosakata</a><a href="#/hal/GLB-07">' + ic('bulb') + 'Kata Mutiara</a><a href="#/hal/GLB-04">' + ic('chat') + 'Latihan Pertanyaan Acak</a><a href="#/hal/GLB-05">' + ic('bulb') + 'Tips & Trik</a>' +
+      '<div class="sec">Akun</div><a href="#/akun">' + ic('orang') + (AKUN.sudahMasuk() ? 'Akun' : 'Masuk / daftar') + '</a>' + (window.MN_AKUN && MN_AKUN.staf() ? '<a href="#/admin">' + ic('tim') + 'Admin · pengguna</a>' : '') +
+      '<a href="#/atur">' + ic('gear') + 'Pengaturan</a></nav></aside>';
     document.body.appendChild(wrap);
     function close() { wrap.remove(); }
     wrap.querySelector('.drawer-bg').addEventListener('click', close);
@@ -1378,7 +1369,7 @@
     var dw = document.querySelector('.drawer'); if (dw && dw.parentNode !== document.body) dw.parentNode.remove();   /* menu ☰ ikut tertutup saat halaman berganti */
     stopTimer(); stopVoice();
     var p = (location.hash || '#/').slice(2).split('/');
-    var S = ST.get();
+    var gb = gerbangAkun(p[0]); if (gb) return go(gb);
     switch (p[0]) {
       case 'mulai': return scrMulai();
       case 'pre': return scrTest('pre', +p[1] || 0);
@@ -1391,9 +1382,37 @@
       case 'atur': return scrAtur();
       case 'panduan': return scrPanduan(p[1]);
       case 'rak': return scrRak();
-      default: return go(S.name ? (S.pre ? '#/rak' : '#/pre/0') : '#/mulai');
+      case 'masuk': return AKUN.masuk();
+      case 'lupa': return AKUN.lupa();
+      case 'verifikasi': return AKUN.verifikasi();
+      case 'lengkapi': return AKUN.lengkapi();
+      case 'akun': return AKUN.akun();
+      case 'privasi': return AKUN.privasi();
+      case 'admin': return AKUN.admin();
+      default: return go(tujuanAwal());
     }
   }
+  /* Gerbang akun (js/akun.js): email yang belum diverifikasi dan akun Google yang belum melengkapi profil belum boleh membuka materi.
+     Tamu (tanpa akun) tetap bebas belajar; progresnya hanya di perangkat ini. */
+  function gerbangAkun(hal) {
+    var A = window.MN_AKUN; if (!A) return null;
+    var st = A.status();
+    if (st === 'verifikasi' && hal !== 'verifikasi' && hal !== 'privasi') return '#/verifikasi';
+    if (st === 'baru' && hal !== 'lengkapi' && hal !== 'privasi') return '#/lengkapi';
+    return null;
+  }
+  /* status akun berubah (masuk, keluar, verifikasi selesai, profil dimuat): pindah bila gerbang berlaku, atau gambar ulang layar akun */
+  var statusLalu = window.MN_AKUN ? MN_AKUN.status() : 'mati';
+  if (window.MN_AKUN) MN_AKUN.dengar(function () {
+    var st = MN_AKUN.status(), hal = (location.hash || '#/').slice(2).split('/')[0], berubah = st !== statusLalu;
+    statusLalu = st;
+    if (!mulaiJalan) return;
+    var g = gerbangAkun(hal); if (g) return go(g);
+    if (!berubah) { if (/^(akun|atur)$/.test(hal)) route(); return; }
+    if (st === 'aktif' && /^(verifikasi|lengkapi|masuk)$/.test(hal)) return go(tujuanAwal());
+    if (st === 'keluar' && /^(verifikasi|lengkapi|admin)$/.test(hal)) return go('#/mulai');
+    if (/^(mulai|akun|atur|admin|masuk|rak)$/.test(hal) || !hal) route();   /* rak: status buku dari progres akun */
+  });
   /* pintasan keyboard: ← sebelumnya, → berikutnya, spasi memutar suara, 1–3 memilih tindakan di Simulasi, A–D memilih jawaban soal */
   document.addEventListener('keydown', function (e) {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || view.hidden || view.inert || (window.MN_TUR && MN_TUR.aktif())) return;   /* inert: halaman sedang masuk/keluar buku; tur: tombolnya sendiri */
@@ -1424,7 +1443,7 @@
      - buka (dari rak) / tutup (ke rak) / silang (pembuka, awal/akhir simulasi): seluruh layar memudar silang dengan sedikit kedalaman.
      Peramban tanpa View Transitions langsung berganti (isi tetap muncul lewat animasi masuk biasa). */
   var hashLalu = location.hash;
-  var KERANGKA = /^#\/(bab|kuis|pre|post|hal|atur|rapor)\b/;   /* layar ber-sidebar: antarhalaman memudar singkat */
+  var KERANGKA = /^#\/(bab|kuis|pre|post|hal|atur|rapor|akun|privasi|admin|panduan)\b/;   /* layar ber-sidebar: antarhalaman memudar singkat */
   function arahGeser(a, b) {
     var ra = /^#\/(bab\/\d+|pre|post|sim)\/(\d+)/.exec(a || ''), rb = /^#\/(bab\/\d+|pre|post|sim)\/(\d+)/.exec(b || '');
     if (!ra || !rb || ra[1] !== rb[1] || ra[2] === rb[2]) return null;
@@ -1464,7 +1483,12 @@
     if (arah === 'tutup' && !batalSelam && keluarBuku(dari)) return;   /* kembali ke rak: halaman masuk lagi ke bukunya */
     denganGeser(arah, route);
   });
-  route();
+  /* Rute pertama: bila perangkat ini pernah masuk akun, tunggu status akun (maks. 6 detik, lihat js/akun.js) supaya gerbang
+     verifikasi berlaku sejak awal. Tamu dan akun yang sudah terverifikasi langsung jalan. */
+  var mulaiJalan = false;
+  function ruteAwal() { if (mulaiJalan) return; mulaiJalan = true; statusLalu = window.MN_AKUN ? MN_AKUN.status() : 'mati'; route(); }
+  var adaAkun = false; try { var cAk = JSON.parse(localStorage.getItem('mn-profil') || 'null'); adaAkun = !!cAk && !(cAk.p && cAk.p.terverifikasi); } catch (e) { /* diblokir */ }   /* akun terverifikasi: langsung jalan, progres akun menyusul */
+  if (adaAkun && window.MN_AKUN) MN_AKUN.siap(ruteAwal); else ruteAwal();
 
   /* ------------------------------------------------------------ PWA */
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {

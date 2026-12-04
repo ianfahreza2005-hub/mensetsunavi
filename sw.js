@@ -1,6 +1,6 @@
 /* Service worker Mensetsu Navi: menyimpan aplikasi agar bisa dipakai tanpa internet.
    Daftar dan VERSION diperbarui oleh tools/build_sw.py setiap kali isi berubah. */
-var VERSION = 'mn-1fbcf4deb0';
+var VERSION = 'mn-d346596c73';
 var PRECACHE = [
  "./",
  "index.html",
@@ -22,11 +22,15 @@ var PRECACHE = [
  "js/hiasan.js",
  "js/gerak.js",
  "js/store.js",
+ "js/akun.js",
+ "js/masuk.js",
  "js/teksjp.js",
  "js/data/kursus.js",
  "js/data/tampilan.js",
  "vendor/three.module.min.js",
  "vendor/three.core.min.js",
+ "vendor/firebase-app-compat.js",
+ "vendor/firebase-auth-compat.js",
  "assets/favicon.svg",
  "assets/icon-192.png",
  "assets/icon-512.png",
@@ -86,7 +90,7 @@ self.addEventListener('activate', function (e) {
   }).then(function () { return self.clients.claim(); }));
 });
 
-/* Kode aplikasi (HTML/JS/CSS/manifest): jaringan dulu supaya pembaruan langsung terpakai saat online; bila offline atau lebih dari 4 detik, pakai cache. */
+/* Kode aplikasi (HTML/JS/CSS/manifest; termasuk vendor/firebase-firestore-compat.js yang dimuat setelah masuk akun): jaringan dulu supaya pembaruan langsung terpakai saat online; bila offline atau lebih dari 4 detik, pakai cache. */
 function jaringanDulu(req, url) {
   var net = fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' }).then(function (res) {
     if (res.ok) { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put(req, copy); }); }
@@ -136,6 +140,8 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
+  /* layanan akun (Firebase: googleapis, firebaseapp, gstatic selain font) tidak dicegat: langsung ke jaringan */
+  if (url.origin !== location.origin && !/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) return;
   if (url.origin === location.origin && /\/assets\/video\/[^/]+\.mp4$/.test(url.pathname)) {
     if (videoSiap[url.pathname]) e.respondWith(layaniVideo(req, url));   /* belum tersimpan: tidak dicegat, langsung dari jaringan */
     return;

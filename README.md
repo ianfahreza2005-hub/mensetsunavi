@@ -39,11 +39,14 @@ index.html            bingkai aplikasi + router
 rak.html              rak bab 3D (Three.js), dimuat di dalam iframe
 css/app.css           gaya aplikasi (Panduan Gaya v2)
 js/app.js             semua layar: pembuka, tes, bab, kuis, simulasi, rapor, menu
-js/store.js           progres peserta (localStorage, hanya di perangkat)
+js/store.js           progres peserta (localStorage; disinkronkan ke akun bila masuk)
+js/akun.js            akun Firebase (masuk, daftar, verifikasi, sinkron, peran)
+js/masuk.js           layar masuk/daftar, akun, data & privasi, admin
+firestore.rules       aturan keamanan Firestore (ditempel di console Firebase)
 js/data/kursus.js     isi materi, soal, dan momen simulasi (dibuat otomatis)
 sw.js                 service worker untuk mode offline
 manifest.webmanifest  agar bisa dipasang di layar utama HP
-vendor/               Three.js r181 (MIT)
+vendor/               Three.js r181 (MIT), Firebase JS SDK 13.4.0 compat (Apache-2.0)
 assets/navi/          maskot Navi (WebP ringan untuk web)
 assets/mascot/        maskot Navi PNG asli (resolusi penuh)
 assets/bg/            ilustrasi lokasi

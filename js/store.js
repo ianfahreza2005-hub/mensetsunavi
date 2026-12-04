@@ -1,4 +1,6 @@
-/* Progres peserta, disimpan di localStorage perangkat (tidak dikirim ke mana pun). */
+/* Progres peserta, disimpan di localStorage perangkat. Tanpa akun (mode tamu) data tidak dikirim ke mana pun.
+   Bila peserta masuk dengan akun (js/akun.js), setiap save() juga memanggil MN_STORE.onSave sehingga progres
+   ikut tersimpan di akunnya (Firestore progres/{uid}). Kolom tambahan: uid (pemilik data), diubah (waktu simpan terakhir). */
 (function () {
   var KEY = 'mensetsu-navi-v2';
   var blank = function () {
@@ -16,7 +18,9 @@
 
   var ok = true;   /* false bila peramban menolak penyimpanan (mode privat/diblokir): data hanya bertahan sampai halaman ditutup */
   try { localStorage.setItem(KEY + '-uji', '1'); localStorage.removeItem(KEY + '-uji'); } catch (e) { ok = false; }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { ok = false; } }
+  function tulis() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { ok = false; } }
+  function save() { S.diubah = Date.now(); tulis(); if (window.MN_STORE.onSave) window.MN_STORE.onSave(S); }
+  function lengkapi() { var d = blank(); for (var k in d) if (S[k] === undefined) S[k] = d[k]; if (typeof S.bab !== 'object' || S.bab === null) S.bab = {}; }
   function bab(n) { return S.bab[n] || (S.bab[n] = { seen: [], last: 0, best: 0, stamp: false }); }
 
   window.MN_STORE = {
@@ -25,7 +29,10 @@
     /* pengaturan (GLB-02, GLB-06): Romaji dan Arti menyala bawaan; kecepatan audio normal | pelan */
     set: function () { var t = S.set = S.set || {}; if (t.ro === undefined) t.ro = true; if (t.ar === undefined) t.ar = true; if (!t.kec) t.kec = 'normal'; return t; },
     save: save,
-    reset: function () { S = blank(); save(); },
+    reset: function () { var t = S.set, u = S.uid; S = blank(); if (t) S.set = t; if (u) S.uid = u; save(); },
+    /* dipakai js/akun.js: ganti seluruh progres dengan salinan dari akun (tanpa memicu unggah balik), atau kosongkan saat keluar */
+    ganti: function (d) { var t = S.set; S = d && typeof d === 'object' ? d : blank(); lengkapi(); if (!S.set && t) S.set = t; tulis(); },
+    onSave: null,
     bab: bab,
     last: function (n, k) { bab(n).last = k; save(); },
     isSeen: function (n, code) { return bab(n).seen.indexOf(code) >= 0; },

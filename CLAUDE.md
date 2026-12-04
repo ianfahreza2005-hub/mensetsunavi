@@ -13,7 +13,10 @@ Keputusan desain yang sudah dikunci ada di **`docs/KEPUTUSAN.md`**. Baca itu seb
 | `index.html`, `js/app.js` | Aplikasi utama: router hash + semua layar (pembuka, pre/post-test, slide bab, kuis, simulasi, rapor, menu, pengaturan) |
 | `js/interaktif.js` | Template interaktif slide (T02–T16); widget dipilih dari kode template + judul kolom tabel naskah. Lihat `docs/ARSITEKTUR.md` |
 | `js/teksjp.js` | `MN_JP`: mengurai `「日本語」 (romaji, "arti")` lalu memberi warna & jarak seragam (Jepang tinta, romaji warna bab, arti abu) di materi, kuis, tes, simulasi |
-| `js/store.js` | Progres di localStorage, kunci `mensetsu-navi-v2`; aturan status buku (kunci/selesai) |
+| `js/store.js` | Progres di localStorage, kunci `mensetsu-navi-v2`; aturan status buku (kunci/selesai); `onSave` untuk sinkron akun |
+| `js/akun.js` | `MN_AKUN`: akun Firebase (Google / email + sandi, verifikasi email, profil, peran, sinkron progres). SDK lokal di `vendor/firebase-*` |
+| `js/masuk.js` | Layar akun: pembuka `#/mulai`, `#/masuk`, `#/lupa`, `#/verifikasi`, `#/lengkapi`, `#/akun`, `#/privasi`, `#/admin` |
+| `firestore.rules` | Aturan keamanan Firestore; pemilik menempelnya di console Firebase (Firestore → Rules → Publish) setiap kali berubah |
 | `js/data/kursus.js` | **Dibuat otomatis** oleh `tools/gen_data.py`. Jangan diedit tangan |
 | `js/data/tampilan.js` | Penyesuaian teks layar untuk peserta (sembunyikan/tulis ulang arahan storyboard). Boleh diedit tangan |
 | `rak.html` | Rak buku 3D (Three.js r181 lokal di `vendor/`), dimuat dalam iframe; bicara ke induk lewat `window.parent.MN_DATA` / `MN_APP` |
@@ -72,6 +75,7 @@ Kalau deploy gagal dengan "No artifacts named github-pages", itu gangguan GitHub
   Jangan diganti. Aset audio: `assets/audio/narasi/<KODE>.mp3`.
 - Kode slide, kode template, treatment, dan rencana visual **tidak ditampilkan ke peserta**; hanya di Mode uji tim.
 - **Privasi:** responden angket ditulis anonim (R1–R4), tanpa nama/kontak. Jangan menaruh email atau data pribadi anggota di repo.
+  Akun: jangan pernah meminta/menyimpan kata sandi Google, kunci akun layanan, atau data pengguna Firestore di repo. Peran Admin diatur di console.
 - Gaya v3 (lihat `docs/KEPUTUSAN.md`): 漆黒 #14171F, 月白 #EEECF1, 茜 #B3282F (hanko 済), 藍 #0F4C81, 鉄紺 #0E2A47.
   Warna bab 1–6: #0F4C81, #17706B, #B3282F, #9A5A12, #5E4391, #2D6A45; Simulasi #0E2A47; Post-test & Rapor #7E3420.
   Huruf: Poppins (judul), Plus Jakarta Sans (isi), Zen Kaku Gothic New (Jepang). Gerak di `js/gerak.js`; level animasi Rendah/Sedang/Tinggi lewat kelas `gerak-*` di `<html>` (Rendah otomatis bila prefers-reduced-motion).

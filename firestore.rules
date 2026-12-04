@@ -1,0 +1,70 @@
+rules_version = '2';
+// Aturan keamanan Cloud Firestore Mensetsu Navi (lihat docs/ARSITEKTUR.md bagian "Akun").
+// Cara memasang: console Firebase → Firestore → tab Rules → ganti seluruh isinya dengan berkas ini → Publish.
+// Prinsip:
+// - Peserta hanya bisa membaca dan mengubah data miliknya sendiri; tidak bisa mengubah peran, email, atau tanggal daftar.
+// - Instruktur dan Admin bisa membaca semua profil dan progres. Hanya Admin yang bisa mengubah peran orang lain.
+// - Indeks email (emails/{sha256}) hanya bisa dibaca per dokumen (cek "sudah terdaftar?"), tidak bisa didaftar/diunduh.
+// - Tidak ada yang bisa menghapus data dari aplikasi; penghapusan akun dilakukan Admin lewat console.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function masuk() { return request.auth != null; }
+    function saya(uid) { return masuk() && request.auth.uid == uid; }
+    function emailSaya() { return request.auth.token.email.lower(); }
+    function terverifikasi() { return masuk() && request.auth.token.email_verified == true; }
+    function profilSaya() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function punyaProfil() { return masuk() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function admin() { return terverifikasi() && punyaProfil() && profilSaya().peran == 'admin'; }
+    function staf() { return terverifikasi() && punyaProfil() && profilSaya().peran in ['admin', 'instruktur']; }
+    function teks(v, maks) { return v is string && v.size() <= maks; }
+    function kolomProfil() {
+      return ['nama', 'panggilan', 'email', 'lpk', 'peran', 'metode', 'terverifikasi', 'dibuat', 'terakhir', 'setuju', 'ringkas'];
+    }
+
+    match /users/{uid} {
+      allow read: if saya(uid) || staf();
+
+      // daftar: profil baru selalu berperan peserta, email sama dengan email akun
+      allow create: if saya(uid)
+        && request.resource.data.keys().hasOnly(kolomProfil())
+        && request.resource.data.peran == 'peserta'
+        && request.resource.data.email == emailSaya()
+        && teks(request.resource.data.nama, 80) && request.resource.data.nama.size() > 0
+        && teks(request.resource.data.panggilan, 20) && request.resource.data.panggilan.size() > 0
+        && teks(request.resource.data.lpk, 80)
+        && request.resource.data.metode in ['email', 'google']
+        && request.resource.data.setuju.versi is string;
+
+      // pemilik: ubah nama, panggilan, LPK, status verifikasi, ringkasan progres, waktu terakhir
+      allow update: if (saya(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nama', 'panggilan', 'lpk', 'terverifikasi', 'ringkas', 'terakhir'])
+          && teks(request.resource.data.nama, 80) && teks(request.resource.data.panggilan, 20) && teks(request.resource.data.lpk, 80)
+          && (request.resource.data.terverifikasi == resource.data.terverifikasi || request.resource.data.terverifikasi == request.auth.token.email_verified))
+        // admin: hanya mengubah peran
+        || (admin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['peran'])
+          && request.resource.data.peran in ['peserta', 'instruktur', 'admin']);
+
+      allow delete: if false;
+    }
+
+    match /progres/{uid} {
+      allow read: if saya(uid) || staf();
+      allow write: if saya(uid) && terverifikasi()
+        && request.resource.data.keys().hasOnly(['data', 'diubah'])
+        && request.resource.data.data is string && request.resource.data.data.size() < 400000
+        && request.resource.data.diubah is number;
+    }
+
+    match /emails/{h} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if masuk()
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && h == hashing.sha256(emailSaya()).toHexString().lower();
+      allow update, delete: if false;
+    }
+  }
+}

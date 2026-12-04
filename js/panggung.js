@@ -14,7 +14,9 @@
      emblem: maskot melompat, bintang berputar.
    - Nama panggilan diketik: maskot menyapa dalam balon (はじめまして！ lalu 〜さん、よろしく！).
 
-   Gerak dikurangi (Pengaturan atau prefers-reduced-motion): logo tampil diam dan utuh; tanpa intro, paralaks, riak, loop.
+   Level animasi (Pengaturan): Rendah = logo diam dan utuh, tanpa intro, paralaks, riak, loop. Sedang = intro + loop tenang
+   (emblem melayang, cahaya latar), klik tetap beriak dan maskot tetap melompat, tanpa paralaks kursor dan riak sendiri.
+   Tinggi = semua.
    Kalau logo berlapis gagal dimuat, gambar logo biasa (<img> di dalam <h1>) tetap dipakai. */
 (function () {
   var teksSvg = null, muat = null;   /* isi logo-hidup.svg, diambil sekali */
@@ -23,6 +25,7 @@
   var BINTANG = 'M0-10C.9-2.6 2.6-.9 10 0 2.6.9.9 2.6 0 10-.9 2.6-2.6.9-10 0-2.6-.9-.9-2.6 0-10Z';
 
   function kurang() { return document.documentElement.classList.contains('gerak-kurang'); }
+  function penuh() { return document.documentElement.classList.contains('gerak-tinggi'); }   /* paralaks kursor & riak sendiri: hanya Tinggi */
   function f(n) { return Math.round(n * 1000) / 1000; }
 
   function ambil() {
@@ -225,7 +228,7 @@
 
   function gerak(p, e) {
     if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
-    if (kurang() || (mouse && !mouse.matches)) return;
+    if (!penuh() || (mouse && !mouse.matches)) return;
     var r = p.r;
     if (!r || !r.width) return;
     var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -365,7 +368,7 @@
     var jeda = 5200 + Math.random() * 3800;
     p.timer.push(setTimeout(function () {
       if (aktif !== p) return;
-      if (!document.hidden && !kurang() && p.r && p.r.width) {
+      if (!document.hidden && penuh() && p.r && p.r.width) {
         var x = p.r.width * (Math.random() < 0.5 ? 0.06 + Math.random() * 0.2 : 0.74 + Math.random() * 0.2);
         riak(p, x, p.r.height * (0.12 + Math.random() * 0.76), true);
       }

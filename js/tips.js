@@ -39,7 +39,7 @@
     api.bindSpeak(root);
 
     var rail = root.querySelector('.tp-rail'), dots = root.querySelectorAll('.tp-dots i'), tabEls = root.querySelectorAll('.kv-tab');
-    var hemat = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var hemat = document.documentElement.classList.contains('gerak-kurang');   /* level animasi Rendah */
     function ke(i) { i = Math.max(0, Math.min(tips.length - 1, i)); rail.scrollTo({ left: i * rail.clientWidth, behavior: hemat ? 'auto' : 'smooth' }); }
     function tandai(i) {
       at = i;

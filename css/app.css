@@ -33,7 +33,7 @@ b, strong { font-weight: 800; }
 .screen.wide { max-width: 1100px; }
 .with-side { flex: 1; display: flex; flex-direction: column; width: 100%; }
 @keyframes masuk { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .screen { animation: none; } }
+/* gerak Rendah */ .gerak-kurang .screen { animation: none; }
 
 /* ---------- tombol ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 22px; border-radius: 16px; border: 0;
@@ -290,7 +290,7 @@ b, strong { font-weight: 800; }
 .ix-chk { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .ix-chk label { display: flex; gap: 8px; align-items: center; min-height: 36px; }
 .ix-chk input { width: 20px; height: 20px; accent-color: var(--good); }
-@media (prefers-reduced-motion: reduce) { .ix-in, .shake, .btn.pulse, .ix-body, .ix-ojc { animation: none !important; } }
+/* gerak Rendah */ .gerak-kurang .ix-in, .gerak-kurang .shake, .gerak-kurang .btn.pulse, .gerak-kurang .ix-body, .gerak-kurang .ix-ojc { animation: none !important; }
 
 /* ---------- penyempurnaan tampilan v0.4 ---------- */
 .bottombar .no { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -473,7 +473,7 @@ b, strong { font-weight: 800; }
 .kv-kb.k1 { background: var(--badL); color: var(--bad); } .kv-kb.k2 { background: var(--warnL); color: var(--warn); } .kv-kb.k3 { background: var(--goodL); color: var(--good); }
 .kv-ans { display: flex; gap: 10px; } .kv-ans .btn { flex: 1; }
 @keyframes kvflip { from { opacity: 0; transform: rotateY(70deg) scale(.96); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .kv-card { animation: none; } }
+/* gerak Rendah */ .gerak-kurang .kv-card { animation: none; }
  .kv-list { display: grid; grid-template-columns: 1fr 1fr; } 
 
 /* latihan pertanyaan acak (GLB-04) */
@@ -513,7 +513,7 @@ b, strong { font-weight: 800; }
 .lt-k.good { background: var(--goodL); color: var(--good); } .lt-k.mid { background: var(--warnL); color: var(--warn); }
 .lt audio { width: 100%; }
 .lt-list { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
-@media (prefers-reduced-motion: reduce) { .lt-dot { animation: none; } .lt-meter i { transition: none; } }
+/* gerak Rendah */ .gerak-kurang .lt-dot { animation: none; } .gerak-kurang .lt-meter i { transition: none; }
  .lt-modes { grid-template-columns: 1fr 1fr; } .lt-grid { grid-template-columns: repeat(3, 1fr); } .lt-kart { grid-template-columns: repeat(3, 1fr); } 
 
 /* latihan lisan 3 lapis (T15: B4-15, B5-13) */
@@ -529,7 +529,7 @@ b, strong { font-weight: 800; }
 .ls-l1 audio, .ix-ls audio { width: 100%; }
 .ls-l1, .ls-l2, .ls-l3 { display: flex; flex-direction: column; gap: 10px; }
 .ls-l2 .ix-chk label { align-items: flex-start; min-height: 40px; }
-@media (prefers-reduced-motion: reduce) { .ls-zone i { transition: none; } }
+/* gerak Rendah */ .gerak-kurang .ls-zone i { transition: none; }
 
 /* tips & trik (GLB-05) */
 .tp { display: flex; flex-direction: column; gap: 12px; }
@@ -552,7 +552,7 @@ b, strong { font-weight: 800; }
 .tp-dots { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .tp-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); transition: background .2s, transform .2s; }
 .tp-dots i.on { background: var(--c); transform: scale(1.3); }
-@media (prefers-reduced-motion: reduce) { .tp-dots i { transition: none; } }
+/* gerak Rendah */ .gerak-kurang .tp-dots i { transition: none; }
 
 /* simulasi: suara pewawancara, rekaman SIM-06 */
 .speech .sim-say { flex: none; width: 36px; height: 36px; } .speech .sim-say svg { width: 18px; height: 18px; }
@@ -610,7 +610,7 @@ b, strong { font-weight: 800; }
 /* muncul setelah layar muat rak selesai: naik pelan + memudar masuk (properti translate, tidak bentrok dengan transform di atas) */
 #navi-saran:not([hidden]) { animation: srMasuk .55s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes srMasuk { from { opacity: 0; translate: 0 18px; } }
-@media (prefers-reduced-motion: reduce) { #navi-saran:not([hidden]) { animation-duration: .2s; } }
+/* gerak Rendah */ .gerak-kurang #navi-saran:not([hidden]) { animation-duration: .2s; }
 .navi-hint { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 .navi-hint .navi-say { width: 100%; margin: 0; }
 .kunci.km { display: flex; gap: 12px; align-items: center; cursor: pointer; text-align: left; }
@@ -736,7 +736,7 @@ b, strong { font-weight: 800; }
    GAYA v3 — kalem, Jepang, rapi modern
    Palet dari 漆黒 · 月白 · 茜 · 藍 · 鉄紺; judul Poppins, isi Plus Jakarta Sans, Jepang Zen Kaku Gothic New.
    Pola 波 (nami, garis ombak) di permukaan gelap. Gerak hanya transform/opacity (ringan di HP);
-   semua gerak mati bila prefers-reduced-motion. Penggerak JS: js/gerak.js.
+   semua gerak mati di level animasi Rendah (.gerak-kurang). Penggerak JS: js/gerak.js.
    ===================================================================================================== */
 :root {
   --nami: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='48' viewBox='0 0 160 48'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.55' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M0 8q40-14 80 0t80 0'/%3E%3Cpath d='M0 24q40-14 80 0t80 0' opacity='.7'/%3E%3Cpath d='M0 40q40-14 80 0t80 0' opacity='.45'/%3E%3C/g%3E%3C/svg%3E");
@@ -871,11 +871,9 @@ a { color: var(--pri); text-underline-offset: 3px; text-decoration-thickness: 1.
 .sd-les a.cur { background: #fff; box-shadow: inset 0 0 0 1.5px var(--c), 0 6px 14px -10px rgba(14, 42, 71, .5); }
 
 /* ---------- gerak dimatikan bila diminta ---------- */
-@media (prefers-reduced-motion: reduce) {
-  .rv, .rv-h, .screen, .bar i, .ab-prog i, .score-ring, .navi-say img, .sp-navi, .hero img, .opt .L, .rip { animation: none !important; }
-  .rv-h { -webkit-mask-image: none; mask-image: none; }
-  .btn, .opt, .icon-btn, .lessons li, .km-card, .side .sd-l, .side .sd-bab, .sd-les a { transition: none !important; transform: none !important; }
-}
+/* gerak Rendah */ .gerak-kurang .rv, .gerak-kurang .rv-h, .gerak-kurang .screen, .gerak-kurang .bar i, .gerak-kurang .ab-prog i, .gerak-kurang .score-ring, .gerak-kurang .navi-say img, .gerak-kurang .sp-navi, .gerak-kurang .hero img, .gerak-kurang .opt .L, .gerak-kurang .rip { animation: none !important; }
+  .gerak-kurang .rv-h { -webkit-mask-image: none; mask-image: none; }
+  .gerak-kurang .btn, .gerak-kurang .opt, .gerak-kurang .icon-btn, .gerak-kurang .lessons li, .gerak-kurang .km-card, .gerak-kurang .side .sd-l, .gerak-kurang .side .sd-bab, .gerak-kurang .sd-les a { transition: none !important; transform: none !important; }
 
 /* ---------- T02 perbandingan "versus" (B1-02): layar terbelah, sisi yang disentuh melebar ---------- */
 .vs { --wa: 1fr; --wb: 1fr; --split: 50%; position: relative; display: grid; grid-template-columns: var(--wa) var(--wb); grid-template-rows: repeat(var(--n), auto);
@@ -960,10 +958,8 @@ a { color: var(--pri); text-underline-offset: 3px; text-decoration-thickness: 1.
 .vd-o[aria-pressed="true"] { background: var(--c, var(--ai)); border-color: var(--c, var(--ai)); color: #fff; }
 .vd-o[aria-pressed="true"]::before { content: '✓ '; }
 
-@media (prefers-reduced-motion: reduce) {
-  .vs, .vs-knob, .vs-big { transition: none !important; }
-  .vs-a, .vs-b, .vs-r, .vs-knob, .vs-pilih.sel, .vd-bar i, .vd-play.on .vd-eq i { animation: none !important; }
-}
+/* gerak Rendah */ .gerak-kurang .vs, .gerak-kurang .vs-knob, .gerak-kurang .vs-big { transition: none !important; }
+  .gerak-kurang .vs-a, .gerak-kurang .vs-b, .gerak-kurang .vs-r, .gerak-kurang .vs-knob, .gerak-kurang .vs-pilih.sel, .gerak-kurang .vd-bar i, .gerak-kurang .vd-play.on .vd-eq i { animation: none !important; }
 
 /* ---------- khusus laptop & Mac (keputusan 24 Nov): tampilan HP/tablet dihapus sementara ----------
    Tata letak laptop berlaku di semua lebar; di bawah 1024 px halaman bisa digeser, dan di HP peramban
@@ -1010,7 +1006,7 @@ html { min-width: 1024px; }
 .kk-end { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 18px; background: var(--tetsukon); color: #fff; background-image: var(--nami); background-size: 240px auto; background-blend-mode: soft-light; }
 .kk-end .jp { flex: none; font-family: var(--mincho); font-size: 40px; font-weight: 800; color: #F0B9BC; }
 .kk-end p { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.5; }
-@media (prefers-reduced-motion: reduce) { .kk-in-kanan, .kk-in-kiri, .kk-navi { animation: none !important; } .kk-tab, .kk-ok { transition: none !important; } }
+/* gerak Rendah */ .gerak-kurang .kk-in-kanan, .gerak-kurang .kk-in-kiri, .gerak-kurang .kk-navi { animation: none !important; } .gerak-kurang .kk-tab, .gerak-kurang .kk-ok { transition: none !important; }
 
 /* =====================================================================================================
    Peta bab (pita navigasi) — di atas setiap slide bab dan di sampul bab
@@ -1181,7 +1177,7 @@ html.vt-larut[data-geser="buka"]::view-transition-new(root) { animation: vtTampa
 html.vt-larut[data-geser="tutup"]::view-transition-old(root) { animation: vtPudar .4s ease-in-out both, vtMenjauh .5s var(--ease) both; }
 html.vt-larut[data-geser="silang"]::view-transition-new(root) { animation: vtTampak .4s ease-in-out both, vtNaik .5s var(--ease) both; }
 
-/* Kurangi gerak (Pengaturan atau perangkat): app.js mengubah geser/buka/tutup menjadi pudar/silang; di sini perpindahan dibuang */
+/* Animasi Rendah (Pengaturan, atau otomatis dari perangkat): app.js mengubah geser/buka/tutup menjadi pudar/silang; di sini perpindahan dibuang */
 html.gerak-kurang[data-geser]::view-transition-new(isi) { animation: vtTampak .18s .06s ease-out both; }
 html.gerak-kurang[data-geser]::view-transition-old(root) { animation: vtPudar .1s ease-in both; }
 html.gerak-kurang[data-geser]::view-transition-new(root) { animation: vtTampak .18s .06s ease-out both; }
@@ -1199,10 +1195,8 @@ html.gerak-kurang.vt-isi::view-transition-new(root) { animation: none; }
 @keyframes vtMenjauh { to { transform: scale(.97); } }
 @keyframes vtTampak { from { opacity: 0; } }
 @keyframes vtPudar { to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .pb-dot.cur { animation: none; } .pl-bar i { animation: none; }
-  .pb-kj, .sp-kj, .sp-navi { transform: none !important; translate: none !important; transition: none; }
-}
+/* gerak Rendah */ .gerak-kurang .pb-dot.cur { animation: none; } .gerak-kurang .pl-bar i { animation: none; }
+  .gerak-kurang .pb-kj, .gerak-kurang .sp-kj, .gerak-kurang .sp-navi { transform: none !important; translate: none !important; transition: none; }
 .pita-hero .pb-seg:not(.cur) .pb-lab span { display: inline; }
 .screen.diam { animation: none; }
 
@@ -1239,7 +1233,7 @@ html.gerak-kurang.vt-isi::view-transition-new(root) { animation: none; }
 .soal-fb p { margin: 0; } .soal-fb .fb-h { font: 700 15px/1.2 var(--head); color: var(--good); } .soal-fb.no .fb-h { color: var(--warn); }
 .screen > .bottombar .btn[disabled] { opacity: .6; }
 @media (max-height: 760px) { .soal { min-height: 0; } .soal-kiri .q-stem { font-size: 17.5px; } .soal .opt { min-height: 56px; padding: 11px 14px; } }
-@media (prefers-reduced-motion: reduce) { .soal-navi, .soal-fb { animation: none !important; } }
+/* gerak Rendah */ .gerak-kurang .soal-navi, .gerak-kurang .soal-fb { animation: none !important; }
 /* layar soal memakai lebar penuh kolom; Navi di bawah teks soal (tidak menutupi teks) */
 .with-side > .screen.layar-soal { max-width: 1160px; }
 .soal-kiri .q-stem { padding-right: 0; }
@@ -1291,7 +1285,7 @@ a.jl-t:hover { transform: translateY(-2px); background: var(--cl); color: var(--
 .jl-hanko .jp { font-size: 24px; font-weight: 900; }
 .jl-hanko.on { background: #FFF7F6; box-shadow: 0 8px 18px -8px rgba(179, 40, 47, .55); animation: cap .7s var(--ease); }
 @media (max-width: 1180px) { .sk-list { grid-template-columns: 1fr; } .jalur { gap: 16px; padding: 12px 16px; } }
-@media (prefers-reduced-motion: reduce) { .jl-t.now, .jl-hanko.on, .jl-bar i { animation: none !important; } }
+/* gerak Rendah */ .gerak-kurang .jl-t.now, .gerak-kurang .jl-hanko.on, .gerak-kurang .jl-bar i { animation: none !important; }
 .with-side > .screen.layar-soal > .body { justify-content: center; }
 
 /* ---------- video animasi di slide (B2-09, B5-09; dibuat di sumber/video/) ----------
@@ -1370,10 +1364,8 @@ a.jl-t:hover { transform: translateY(-2px); background: var(--cl); color: var(--
 .vid-teks p { margin: 0 0 8px; }
 .gerak-kurang .vid-gbr, .gerak-kurang .vid-main::after, .gerak-kurang .vid-cincin, .gerak-kurang .vid-ikon, .gerak-kurang .vid-eq i, .gerak-kurang .vid-titik { animation: none !important; }
 .gerak-kurang .vid-cincin { opacity: 0; }
-@media (prefers-reduced-motion: reduce) {
-  .vid-gbr, .vid-main::after, .vid-cincin, .vid-ikon, .vid-eq i, .vid-titik { animation: none !important; }
-  .vid-cincin { opacity: 0; }
-}
+/* gerak Rendah */ .gerak-kurang .vid-gbr, .gerak-kurang .vid-main::after, .gerak-kurang .vid-cincin, .gerak-kurang .vid-ikon, .gerak-kurang .vid-eq i, .gerak-kurang .vid-titik { animation: none !important; }
+  .gerak-kurang .vid-cincin { opacity: 0; }
 
 /* =====================================================================================================
    Simulasi: jalur 13 momen, label situasi, reaksi Tanaka-san
@@ -1480,7 +1472,7 @@ a.jl-t:hover { transform: translateY(-2px); background: var(--cl); color: var(--
   .rp-nilai .big-num { font-size: 84px; }
   .rp-navi { height: 180px; }
 }
-@media (prefers-reduced-motion: reduce) { .rp-navi, .rp-jejak i, .rp-batang b i { animation: none !important; } }
+/* gerak Rendah */ .gerak-kurang .rp-navi, .gerak-kurang .rp-jejak i, .gerak-kurang .rp-batang b i { animation: none !important; }
 
 /* hasil Simulasi (layar gelap): ringkasan di kiri, pembahasan 13 momen di kanan */
 .screen.sim-hasil { max-width: 1240px; }
@@ -1546,7 +1538,7 @@ a.jl-t:hover { transform: translateY(-2px); background: var(--cl); color: var(--
 .switch::after { transition: transform .3s var(--spring); }
 .icon-btn:active, .ab-say:active { transform: scale(.92); }
 
-/* Mode "Kurangi gerak" (Pengaturan, atau prefers-reduced-motion perangkat) — bertingkat, bukan dimatikan total:
+/* Level animasi Rendah (.gerak-kurang: dipilih di Pengaturan, atau bawaan bila perangkat meminta gerak dikurangi) — bertingkat, bukan dimatikan total:
    T1 dibuang: geser, membesar, melayang, berputar, paralaks, denyut berulang.
    T2 dilunakkan: kemunculan isi jadi pudar ≤ 200 ms.  T3 tetap: pudar, perubahan warna, cincin fokus. */
 .gerak-kurang *, .gerak-kurang *::before, .gerak-kurang *::after {
@@ -2094,7 +2086,7 @@ a.jl-t:hover { transform: translateY(-2px); background: var(--cl); color: var(--
 .dt-opsi .ix-o.bad[disabled] { opacity: .6; }
 .dt .ix-fb { margin: 0 !important; }
 .dt-bar:empty, .dt-bar:has(> [hidden]:only-child) { display: none; }
-@media (prefers-reduced-motion: reduce) { .dt-main.on { animation: none; } }
+/* gerak Rendah */ .gerak-kurang .dt-main.on { animation: none; }
 .gerak-kurang .dt-main.on { animation: none; }
 
 /* ---------- tab bagian slide (B3-12 & B6-09 Tahap A/B, B5-08 Bagian A/B): satu layar per bagian ---------- */
@@ -2184,7 +2176,7 @@ a.jl-t:hover { transform: translateY(-2px); background: var(--cl); color: var(--
    KUIS BAB bernuansa Jepang (1 Des) — js/app.js scrKuis, hiasan jatuh js/hiasan.js
    Layar penuh: latar ilustrasi per bab (bernapas pelan + paralaks kursor), papan ema tergantung tali (berayun saat masuk),
    kartu fuda A–D, cap 正解 / 惜, lembar penjelasan dari bawah. Semua gerak transform/opacity (60 fps);
-   "Kurangi gerak": tanpa napas, ayun, getar, dan hiasan; perubahan cukup memudar singkat.
+   Animasi Rendah: tanpa napas, ayun, getar, dan hiasan; perubahan cukup memudar singkat.
    ===================================================================================================== */
 body.kuis-j { background: #1E2433; overflow: hidden; }
 #hiasan { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; opacity: 0; transition: opacity .8s ease; }
@@ -2401,7 +2393,7 @@ body.kuis-j { background: #1E2433; overflow: hidden; }
   .kj-hasil .kj-isi.kj-hs { padding: 18px 22px; }
 }
 
-/* ---------- kurangi gerak ---------- */
+/* ---------- animasi Rendah ---------- */
 .gerak-kurang .kj-gbr, .gerak-kurang .kj-sinar, .gerak-kurang .kj-o.salah, .gerak-kurang .kj-jejak li, .gerak-kurang .kj-tanda, .gerak-kurang .kj-runtun.pop, .gerak-kurang .kj-sbar em { animation: none !important; }
 .gerak-kurang .kj-papan, .gerak-kurang .kj-o, .gerak-kurang .kj-hud { animation: kjPudar .18s ease-out both !important; animation-delay: 0s !important; }
 .gerak-kurang .kj-papan.keluar { animation: kjPudarKeluar .12s ease-in forwards !important; }
@@ -2410,11 +2402,9 @@ body.kuis-j { background: #1E2433; overflow: hidden; }
 .gerak-kurang .kj-o:hover { transform: none !important; }
 @keyframes kjPudar { from { opacity: 0; } }
 @keyframes kjPudarKeluar { to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .kj-gbr, .kj-sinar, .kj-o.salah, .kj-jejak li, .kj-tanda, .kj-sbar em { animation: none !important; }
-  .kj-papan, .kj-o, .kj-hud, .kj-cap, .kj-lembar { animation: kjPudar .18s ease-out both !important; animation-delay: 0s !important; }
-  .kj-o:hover { transform: none !important; }
-}
+/* gerak Rendah */ .gerak-kurang .kj-gbr, .gerak-kurang .kj-sinar, .gerak-kurang .kj-o.salah, .gerak-kurang .kj-jejak li, .gerak-kurang .kj-tanda, .gerak-kurang .kj-sbar em { animation: none !important; }
+  .gerak-kurang .kj-papan, .gerak-kurang .kj-o, .gerak-kurang .kj-hud, .gerak-kurang .kj-cap, .gerak-kurang .kj-lembar { animation: kjPudar .18s ease-out both !important; animation-delay: 0s !important; }
+  .gerak-kurang .kj-o:hover { transform: none !important; }
 /* soal dengar (Bab 5): tombol putar + transkrip yang terbuka setelah menjawab */
 .kj-dengar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: -4px; }
 .kj-putar { flex: none; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 18px 6px 8px; border: 0; border-radius: 999px; background: var(--c); color: #fff; font: 700 14px/1 var(--sans);
@@ -2442,7 +2432,7 @@ body.kuis-j { background: #1E2433; overflow: hidden; }
 @keyframes kjGoyah { 15% { transform: translateX(-7px) rotate(-.6deg); } 35% { transform: translateX(6px) rotate(.5deg); } 55% { transform: translateX(-4px); } 75% { transform: translateX(2px); } 100% { transform: none; } }
 .gerak-kurang .kj-papan.goyah, .gerak-kurang .kj-kilat { animation: none !important; }
 .gerak-kurang .kj-coret path { animation: none; stroke-dashoffset: 0; }
-@media (prefers-reduced-motion: reduce) { .kj-papan.goyah, .kj-kilat { animation: none !important; } .kj-coret path { animation: none; stroke-dashoffset: 0; } }
+/* gerak Rendah */ .gerak-kurang .kj-papan.goyah, .gerak-kurang .kj-kilat { animation: none !important; } .gerak-kurang .kj-coret path { animation: none; stroke-dashoffset: 0; }
 
 /* =====================================================================================================
    SIDEBAR v2 (1 Des, masukan pemilik: ikon polos dan nomor bab kurang menarik)
@@ -2533,7 +2523,7 @@ html.vt-side::view-transition-old(isi), html.vt-side::view-transition-new(isi) {
 /* ============================================================ PETUNJUK PRE/POST-TEST v2 (3 Des)
    Panggung pembuka yang mengajak: judul besar berstabilo kuning, kalimat hook, tombol Mulai berdenyut, dan posisi peserta di
    perjalanan belajar ("Kamu di sini"). Di bawahnya "Yang diukur" ringkas (dua kolom), cara mengerjakan dalam tiga kartu, dan
-   Navi dalam kotak dialog bergaya visual novel. Gerak hanya transform/opacity; mati saat "Kurangi gerak". */
+   Navi dalam kotak dialog bergaya visual novel. Gerak hanya transform/opacity; mati saat animasi Rendah. */
 .tes-petunjuk > .body { padding-top: 18px; gap: 14px; }
 .tp-hero { display: grid; grid-template-columns: minmax(0, 1fr) 252px; gap: 22px; align-items: center; padding: 22px 26px !important; border-radius: 28px; isolation: isolate; }
 .tp-hero::before { content: ""; position: absolute; z-index: -1; left: -10%; top: -60%; width: 70%; height: 160%; pointer-events: none;
@@ -2651,10 +2641,8 @@ html.vt-side::view-transition-old(isi), html.vt-side::view-transition-new(isi) {
 }
 .gerak-kurang .tp-cta::after, .gerak-kurang .tp-jalan li.kini i::after { animation: none; opacity: 0; }
 .gerak-kurang .tp-judul span::before, .gerak-kurang .tp-kartu li, .gerak-kurang .tp-navi { animation: none; }
-@media (prefers-reduced-motion: reduce) {
-  .tp-cta::after, .tp-jalan li.kini i::after { animation: none; opacity: 0; }
-  .tp-judul span::before, .tp-kartu li, .tp-navi { animation: none; }
-}
+/* gerak Rendah */ .gerak-kurang .tp-cta::after, .gerak-kurang .tp-jalan li.kini i::after { animation: none; opacity: 0; }
+  .gerak-kurang .tp-judul span::before, .gerak-kurang .tp-kartu li, .gerak-kurang .tp-navi { animation: none; }
 
 /* =====================================================================================================
    LAYAR LEBAR (revisi ahli media butir 4, 3 Des)
@@ -2667,3 +2655,44 @@ html.vt-side::view-transition-old(isi), html.vt-side::view-transition-new(isi) {
 .with-side > .side { height: calc(100vh / var(--z, 1) - 64px); }
 .with-side > .screen { max-width: var(--kol, 1040px); min-height: calc(100vh / var(--z, 1) - 64px); }
 .with-side > .screen.wide, .with-side > .screen.fitur, .with-side > .screen.layar-soal { max-width: var(--kol-lebar, 1160px); }
+
+/* =====================================================================================================
+   LEVEL ANIMASI (revisi ahli media butir 2, 4 Des). Kelas di <html> dari terapkanGerak() di app.js:
+   - Rendah (.gerak-kurang): aturan "gerak Rendah" di atas: hanya pudar singkat, warna, cincin fokus, indikator.
+   - Sedang (.gerak-sedang, bawaan): transisi, umpan balik, tombol ajakan berdenyut, indikator rekam/putar tetap;
+     hiasan yang terus bergerak di sekitar materi dimatikan (Navi melayang, gambar bernapas, kilau, paralaks kursor,
+     loop logo pembuka yang ramai). Kamera rak, kelopak kuis, dan reaksi kursor pembuka diatur di JS-nya masing-masing.
+   - Tinggi (.gerak-tinggi): semua efek seperti sebelum 4 Des.
+   ===================================================================================================== */
+.gerak-sedang .navi-say img:not(:hover), .gerak-sedang .sp-navi, .gerak-sedang .hero img, .gerak-sedang .kk-navi, .gerak-sedang .soal-navi, .gerak-sedang .rp-navi { animation: none; }
+.gerak-sedang .vid-gbr, .gerak-sedang .vid-main::after, .gerak-sedang .adg-bg { animation: none; }
+.gerak-sedang .pb-kj, .gerak-sedang .sp-kj, .gerak-sedang .sp-navi, .gerak-sedang .vs-big { --px: 0; --py: 0; }   /* paralaks kursor sampul, pita, panel VS */
+/* pembuka: emblem tetap melayang pelan dan cahaya latar tetap bergeser; ayunan, napas, kelip, kilau, huruf bergelombang mati */
+.gerak-sedang .lh-hidup .lh-emb { animation: lhApung 7s ease-in-out 2.4s infinite; }
+.gerak-sedang .lh-hidup .lh-sapu, .gerak-sedang .lh-hidup .lh-isi > .lh-i, .gerak-sedang .lh-hidup .lh-bintang > .lh-i,
+.gerak-sedang .lh-hidup .lh-bintang > .lh-i::before, .gerak-sedang .lh-hidup .lh-bintang > .lh-i::after, .gerak-sedang .lh-hidup .lh-cap > .lh-i,
+.gerak-sedang .lh-hidup .lh-h > .lh-i, .gerak-sedang .ph-d1, .gerak-sedang .ph-d2, .gerak-sedang .ph-d3, .gerak-sedang .ph-b, .gerak-sedang .ph-bk { animation: none; }
+.gerak-sedang .ph-b { opacity: .4; }
+.gerak-sedang .ph-sorot { display: none; }
+
+/* Pengaturan: pilihan level animasi (tiga kartu radio, bisa dipilih dengan panah) */
+.set-gerak > b + .mini { display: block; margin-top: 2px; }
+.sg-pilih { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.sg-op { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 12px 14px 12px; border-radius: 16px; border: 1.5px solid var(--line);
+  background: #fff; cursor: pointer; transition: border-color .2s, background-color .2s, box-shadow .2s; }
+.sg-op:hover { border-color: color-mix(in srgb, var(--ai) 45%, var(--line)); }
+.sg-op input { position: absolute; opacity: 0; pointer-events: none; }
+.sg-op b { font: 700 15px/1.2 var(--head); color: var(--ink); }
+.sg-op small { font-size: 12.5px; font-weight: 600; color: var(--ink2); line-height: 1.35; }
+.sg-op:has(input:checked) { border-color: var(--ai); background: color-mix(in srgb, var(--ai) 7%, #fff); box-shadow: inset 0 0 0 1px var(--ai); }
+.sg-op:has(input:checked) b { color: var(--ai); }
+.sg-op:has(input:focus-visible) { outline: 3px solid color-mix(in srgb, var(--ai) 45%, transparent); outline-offset: 2px; }
+.sg-op:has(input:checked)::after { content: "✓"; position: absolute; right: 12px; top: 10px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ai); color: #fff; font: 800 12px/1 var(--sans); }
+/* ikon tiga batang: jumlah batang terisi = level */
+.sg-ik { display: flex; align-items: flex-end; gap: 3px; height: 18px; margin-bottom: 4px; }
+.sg-ik i { width: 6px; border-radius: 2px; background: var(--line); transition: background-color .2s; }
+.sg-ik i:nth-child(1) { height: 7px; } .sg-ik i:nth-child(2) { height: 12px; } .sg-ik i:nth-child(3) { height: 18px; }
+.sg-op[data-l="1"] .sg-ik i:nth-child(-n+1), .sg-op[data-l="2"] .sg-ik i:nth-child(-n+2), .sg-op[data-l="3"] .sg-ik i { background: #9AA3B5; }
+.sg-op[data-l="1"]:has(input:checked) .sg-ik i:nth-child(-n+1), .sg-op[data-l="2"]:has(input:checked) .sg-ik i:nth-child(-n+2), .sg-op[data-l="3"]:has(input:checked) .sg-ik i { background: var(--ai); }
+.sg-ket { margin: 10px 0 0; min-height: 3em; }

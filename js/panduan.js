@@ -4,13 +4,61 @@
    + artinya, pintasan keyboard), Jenis aktivitas (ikon yang sama dengan kotak "Supaya bisa lanjut" + contoh slide).
    Di atas: Navi dan tombol untuk mengulang tur sorot (js/tur.js).
    Status tiap tahap (selesai / terbuka / terkunci) dan tautan contoh slide mengikuti progres peserta.
+   Tab Tujuan dan waktu (revisi ahli media 3 Des: "tujuan pembelajaran dimasukkan", "kalkulasikan JP"): tujuan umum dan TIK 1–7
+   disalin dari GBIM (sumber/naskah/gbim.md); alokasi waktu dari durasi bab di data + durasi tes/simulasi GBIM, 1 JP = 45 menit.
    API: MN_PANDUAN.mount(el, ctx, tab) — ctx dari app.js: esc, ic, sampulMini, navi, slideLink, status, bab, S, ikTugas, kesBab. */
 (function () {
   var TAB = [
+    { k: 'tujuan', ik: 'trophy', t: 'Tujuan dan waktu' },
     { k: 'alur', ik: 'peta', t: 'Alur belajar' },
     { k: 'tombol', ik: 'klik', t: 'Tombol dan tanda' },
     { k: 'aktivitas', ik: 'kartu', t: 'Jenis aktivitas' }
   ];
+
+  /* ---------------------------------------------------------------- tab 0: tujuan dan waktu (sumber: GBIM) */
+  var TUJUAN_UMUM = 'Diberikan simulasi wawancara kerja berbahasa Jepang dalam multimedia, peserta pelatihan LPK tingkat N4 mampu menerapkan tahapan mensetsu, ' +
+    'mulai dari masuk ruangan, jikoshoukai, menjawab pertanyaan pewawancara, hingga menutup wawancara, sesuai etika dan budaya komunikasi kerja Jepang ' +
+    'dengan capaian skor minimal 75.';
+  var TIK = [
+    'Menjelaskan ciri khas mensetsu di perusahaan Jepang dan menyiapkan diri sebelum hari wawancara.',
+    'Menerapkan prinsip Hou-Ren-Sou dalam situasi kerja dan wawancara.',
+    'Menerapkan etika masuk ruangan, ojigi, dan sikap duduk sesuai urutan yang benar.',
+    'Menyusun dan mengucapkan jikoshoukai lima blok selama 30–60 detik.',
+    'Menjawab pertanyaan pewawancara, termasuk yang tidak terduga, dengan jujur dan sopan.',
+    'Menutup wawancara dan keluar ruangan sesuai etika, lalu menindaklanjutinya.',
+    'Menerapkan seluruh tahapan mensetsu dalam satu wawancara utuh dan menilai kesiapan dirinya.'
+  ];
+  var MENIT_JP = 45;
+  function tujuan(c) {
+    var esc = c.esc;
+    function menit(s) { var m = /(\d+)/.exec(s || ''); return m ? +m[1] : 0; }
+    var html = '<div class="pd-tu"><span class="pd-tu-lab">Tujuan umum</span><p>' + esc(TUJUAN_UMUM) + '</p>' +
+      '<span class="pd-tu-kkm"><b>75</b>Nilai minimal lulus<small>50% Simulasi + 50% Post-test</small></span></div>';
+    html += '<h3 class="pd-h">Setelah belajar di Mensetsu Navi, kamu mampu</h3><ol class="pd-tik">' + TIK.map(function (t, i) {
+      var b = c.bab[i], kj = b ? b.kj : '模擬面接', col = b ? b.col : '#0E2A47';
+      var lab = b ? b.label + ' · ' + b.title : 'Simulasi, Post-test, dan Rapor';
+      return '<li class="pd-tik-l" style="--c:' + col + '"><span class="pd-tik-g" aria-hidden="true">' + c.sampulMini(kj, col) + '</span>' +
+        '<span class="pd-tik-t"><small>' + esc(lab) + '</small><span>' + esc(t) + '</span></span></li>';
+    }).join('') + '</ol>';
+    /* alokasi waktu: tiga JP, tiap JP paling lama 45 menit */
+    function bab(n) { var b = c.bab[n - 1]; return { j: b.label + ' ' + b.title, m: menit(b.dur), col: b.col }; }
+    var JP = [
+      [{ j: 'Pre-test (10 soal)', m: 8, col: '#7E3420' }, bab(1), bab(2), bab(3)],
+      [bab(4), bab(5), bab(6)],
+      [{ j: 'Simulasi Mensetsu (13 momen)', m: 15, col: '#0E2A47' }, { j: 'Post-test (20 soal) dan Rapor', m: 15, col: '#7E3420' }]
+    ];
+    var total = 0;
+    html += '<h3 class="pd-h">Alokasi waktu</h3><div class="pd-jp">' + JP.map(function (g, i) {
+      var sub = g.reduce(function (a, x) { return a + x.m; }, 0); total += sub;
+      return '<div class="pd-jp-k"><div class="pd-jp-h"><b>JP ' + (i + 1) + '</b><span>±' + sub + ' menit</span></div><ul>' + g.map(function (x) {
+        return '<li style="--c:' + x.col + '"><i aria-hidden="true"></i><span>' + esc(x.j) + '</span><em>±' + x.m + ' mnt</em></li>';
+      }).join('') + '</ul></div>';
+    }).join('') + '</div>';
+    html += '<div class="pd-jp-total"><span class="pd-jp-ik" aria-hidden="true">' + c.ic('jam') + '</span><p><b>Total ±' + total + ' menit, setara ' + JP.length + ' JP</b> ' +
+      '(1 JP = ' + MENIT_JP + ' menit). Kamu boleh mencicilnya. Pembagian di atas hanya contoh untuk tiga kali belajar; setelah pre-test, urutan bab bebas. ' +
+      'Waktu tiap orang bisa berbeda, terutama bila mengulang kuis atau latihan rekam suara.</p></div>';
+    return html;
+  }
 
   /* ---------------------------------------------------------------- tab 1: alur belajar */
   function alur(c) {
@@ -109,11 +157,11 @@
 
   /* ---------------------------------------------------------------- pasang */
   function mount(el, c, tab) {
-    var esc = c.esc, aktif = TAB.some(function (t) { return t.k === tab; }) ? tab : 'alur', S = c.S;
+    var esc = c.esc, aktif = TAB.some(function (t) { return t.k === tab; }) ? tab : 'tujuan', S = c.S;
     var kesBab = c.kesBab();
     el.innerHTML =
       '<section class="pd-hero"><img class="pd-navi" src="' + c.navi('pose_menunjuk') + '" alt="">' +
-        '<div class="pd-hero-t"><h2 class="slide-h">Panduan Mensetsu Navi</h2><p>Semua yang perlu kamu tahu untuk belajar di sini: alur belajar, arti tombol dan tanda, serta cara menyelesaikan setiap aktivitas.</p>' +
+        '<div class="pd-hero-t"><h2 class="slide-h">Panduan Mensetsu Navi</h2><p>Semua yang perlu kamu tahu untuk belajar di sini: tujuan dan waktu belajar, alur belajar, arti tombol dan tanda, serta cara menyelesaikan setiap aktivitas.</p>' +
         '<div class="pd-tur"><button type="button" class="btn soft" data-tur="rak">' + c.ic('play') + 'Ulangi tur rak bab</button>' +
         '<button type="button" class="btn soft" data-tur="bab"' + (kesBab ? '' : ' disabled title="Terbuka setelah pre-test"') + '>' + c.ic('play') + 'Ulangi tur layar materi</button></div></div></section>' +
       '<div class="pd-tabs" role="tablist" aria-label="Bagian panduan">' + TAB.map(function (t) {
@@ -121,7 +169,7 @@
       }).join('') + '</div>' +
       TAB.map(function (t) {
         return '<section class="pd-panel" role="tabpanel" id="pdp-' + t.k + '" aria-labelledby="pdt-' + t.k + '"' + (t.k === aktif ? '' : ' hidden') + '>' +
-          (t.k === 'alur' ? alur(c) : t.k === 'tombol' ? tombol(c) : aktivitas(c)) + '</section>';
+          (t.k === 'tujuan' ? tujuan(c) : t.k === 'alur' ? alur(c) : t.k === 'tombol' ? tombol(c) : aktivitas(c)) + '</section>';
       }).join('');
     var tabs = el.querySelectorAll('.pd-tab');
     function pilih(k, fokus) {

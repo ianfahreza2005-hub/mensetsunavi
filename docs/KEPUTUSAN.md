@@ -191,6 +191,17 @@ harus rapi, menarik, nyaman, dan tidak membebani kognitif peserta.
    - Beban kognitif dijaga: tur maksimal 6 langkah satu kalimat pendek tiap kartu; panduan per tab, bukan satu halaman panjang;
      kotak tugas hanya di slide yang memang terkunci. Level animasi Rendah: tur tanpa geser, gembok tanpa goyang (kedip warna).
 
+5. **Tujuan pembelajaran dan JP (8 Des, dari catatan konsultasi resmi).** Catatan konsultasi ahli media (Kamis, 3 Des) memuat lima
+   masukan: (a) panduan penggunaan multimedia, (b) kursor rak buku jangan terlalu sensitif, (c) hiragana, romaji, dan arti diberi jarak,
+   (d) kalkulasikan JP Mensetsu Navi, (e) tujuan pembelajaran dimasukkan. (a) = butir 1, (c) = butir 3, (b) sebagian lewat kamera rak
+   yang lebih lembut di animasi Sedang/Rendah (butir 2). Butir 4 (layar lebar) berasal dari pemilik repo, bukan ahli media.
+   (d) dan (e) dikerjakan sebagai tab pertama halaman Panduan, **Tujuan dan waktu** (bawaan saat `#/panduan` dibuka):
+   - Tujuan umum (ABCD) dan TIK 1–7 disalin apa adanya dari GBIM (`sumber/naskah/gbim.md`), tiap TIK dengan sampul mini bab;
+     kartu nilai minimal lulus 75 (50% Simulasi + 50% Post-test). Bila GBIM berubah, ubah juga konstanta di `js/panduan.js`.
+   - Alokasi waktu: **1 JP = 45 menit**, total ±111 menit = 3 JP. JP 1: pre-test ±8 + Bab 1–3 (±40); JP 2: Bab 4–6 (±41);
+     JP 3: simulasi ±15 + post-test dan rapor ±15 (±30). Durasi bab dibaca dari `dur` di data; pre-test ±8 sesuai petunjuk tes
+     (10 soal), simulasi dan post-test dari GBIM. Ditulis sebagai contoh pembagian; urutan bab tetap bebas.
+
 ## Kuis bab 10 soal (2 Des)
 Permintaan pemilik repo: setiap kuis bab ditambah 5 soal baru yang sesuai materi tim, jadi kuis berisi 10 soal.
 - Bank soal tiap bab 15 butir (Soal 1–10 lama + Soal 11–15 baru); setiap percobaan menampilkan 10 soal acak dengan jumlah per indikator

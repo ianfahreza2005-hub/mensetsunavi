@@ -675,7 +675,7 @@
       '<div class="ab-prog" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="' + n + '" aria-label="Progres kursus"><i style="width:' + n * 10 + '%"></i></div>' +
       '<span class="ab-pn" title="Bagian kursus yang selesai: pre-test, stempel 6 bab, Simulasi, Post-test, dan Rapor"><b>' + n + '</b>/10 bagian</span>' + gtog() +
       '<button class="ab-say" aria-label="Putar audio slide">' + ic('speaker') + '</button>' +
-      '<a class="ab-bantu" href="#/panduan" aria-label="Panduan" title="Panduan: alur belajar, tombol, dan aktivitas">?</a>' +
+      '<a class="ab-bantu" href="#/panduan" aria-label="Panduan" title="Panduan: tujuan, alur belajar, tombol, dan aktivitas">?</a>' +
       '<a class="ab-user" href="#/akun" title="' + (AKUN.sudahMasuk() ? 'Akun' : 'Belajar tanpa akun · masuk untuk menyimpan progres') + '"><span class="ab-av">' + esc((S.name || 'P').charAt(0).toUpperCase()) + '</span><span class="ab-nm">' + esc(S.name || 'Peserta') + '</span></a></header>';
   }
   function scrBab(n, k) {

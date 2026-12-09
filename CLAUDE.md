@@ -26,7 +26,7 @@ Keputusan desain yang sudah dikunci ada di **`docs/KEPUTUSAN.md`**. Baca itu seb
 | `js/hiasan.js` | Hiasan jatuh layar kuis bab (sakura, momiji, daun, cahaya; kanvas 60 fps). API `MN_HIASAN.mulai/ledak/hembus/berhenti` |
 | `js/awan.js` | Transisi awan masuk/keluar buku (kanvas `#awan`, WebGL; cadangan gradasi CSS). API `MN_AWAN.tutup/buka` |
 | `js/tur.js` | Tur sorot otomatis sekali di rak dan slide materi pertama (`MN_TUR.cobaRak/cobaBab/ulang`); tanda di progres `tur` |
-| `js/panduan.js` | Halaman Panduan `#/panduan` (tab alur, tombol, aktivitas; ulangi tur). Kotak "Supaya bisa lanjut" ada di `js/interaktif.js`. Kelas `.kunci` khusus kutipan Kata Mutiara |
+| `js/panduan.js` | Halaman Panduan `#/panduan` (tab tujuan, alur, tombol, aktivitas, tentang: peta konsep, referensi, identitas pengembang; ulangi tur). Kotak "Supaya bisa lanjut" ada di `js/interaktif.js`. Kelas `.kunci` khusus kutipan Kata Mutiara |
 | `sw.js`, `manifest.webmanifest` | PWA offline. `tools/build_sw.py` memperbarui daftar precache + VERSION |
 | `assets/` | Maskot Navi (`assets/navi/*.webp`), latar (`assets/bg/`), ikon, nanti `assets/audio/` dan video |
 | `tools/pratinjau.py` | Membangun pratinjau untuk Artifact claude.ai (panel kanan aplikasi Claude) |
@@ -74,7 +74,7 @@ Kalau deploy gagal dengan "No artifacts named github-pages", itu gangguan GitHub
 - **Kode slide** (GLB-00, PRE-01, B3-07, SIM-05, RAP-01, …) adalah kunci bersama flowchart, storyboard, data, dan nama file aset.
   Jangan diganti. Aset audio: `assets/audio/narasi/<KODE>.mp3`.
 - Kode slide, kode template, treatment, dan rencana visual **tidak ditampilkan ke peserta**; hanya di Mode uji tim.
-- **Privasi:** responden angket ditulis anonim (R1–R4), tanpa nama/kontak. Jangan menaruh email atau data pribadi anggota di repo.
+- **Privasi:** responden angket ditulis anonim (R1–R4), tanpa nama/kontak. Jangan menaruh email atau data pribadi anggota di repo (pengecualian: nama + NIM anggota di tab Tentang Panduan, atas izin pemilik).
   Akun: jangan pernah meminta/menyimpan kata sandi Google, kunci akun layanan, atau data pengguna Firestore di repo. Peran Admin diatur di console.
 - Gaya v3 (lihat `docs/KEPUTUSAN.md`): 漆黒 #14171F, 月白 #EEECF1, 茜 #B3282F (hanko 済), 藍 #0F4C81, 鉄紺 #0E2A47.
   Warna bab 1–6: #0F4C81, #17706B, #B3282F, #9A5A12, #5E4391, #2D6A45; Simulasi #0E2A47; Post-test & Rapor #7E3420.

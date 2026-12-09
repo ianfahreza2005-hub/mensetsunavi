@@ -1,18 +1,22 @@
 /* Mensetsu Navi — halaman Panduan (#/panduan; revisi ahli media butir 1, 4 Des)
    Petunjuk lengkap navigasi dan struktur materi, untuk peserta yang belum terbiasa "meraba-raba" aplikasi.
-   Tiga tab supaya tidak membebani: Alur belajar (empat tahap + isi satu bab), Tombol dan tanda (tiruan kecil tombol asli
+   Tab dibuat ringkas supaya tidak membebani: Alur belajar (empat tahap + isi satu bab), Tombol dan tanda (tiruan kecil tombol asli
    + artinya, pintasan keyboard), Jenis aktivitas (ikon yang sama dengan kotak "Supaya bisa lanjut" + contoh slide).
    Di atas: Navi dan tombol untuk mengulang tur sorot (js/tur.js).
    Status tiap tahap (selesai / terbuka / terkunci) dan tautan contoh slide mengikuti progres peserta.
    Tab Tujuan dan waktu (revisi ahli media 3 Des: "tujuan pembelajaran dimasukkan", "kalkulasikan JP"): tujuan umum dan TIK 1–7
    disalin dari GBIM (sumber/naskah/gbim.md); alokasi waktu dari durasi bab di data + durasi tes/simulasi GBIM, 1 JP = 45 menit.
+   Tab Tentang (arahan dosen Pertemuan 11: peta konsep, referensi, identitas pengembang; 9 Des): peta konsep dari data bab
+   (judul + pelajaran) dikelompokkan menurut urutan wawancara, daftar rujukan APA 7 sesuai laporan akhir, dan identitas tim.
+   Nama dan NIM pengembang ditampilkan atas persetujuan pemilik repo (9 Des).
    API: MN_PANDUAN.mount(el, ctx, tab) — ctx dari app.js: esc, ic, sampulMini, navi, slideLink, status, bab, S, ikTugas, kesBab. */
 (function () {
   var TAB = [
     { k: 'tujuan', ik: 'trophy', t: 'Tujuan dan waktu' },
     { k: 'alur', ik: 'peta', t: 'Alur belajar' },
     { k: 'tombol', ik: 'klik', t: 'Tombol dan tanda' },
-    { k: 'aktivitas', ik: 'kartu', t: 'Jenis aktivitas' }
+    { k: 'aktivitas', ik: 'kartu', t: 'Jenis aktivitas' },
+    { k: 'tentang', ik: 'book', t: 'Tentang' }
   ];
 
   /* ---------------------------------------------------------------- tab 0: tujuan dan waktu (sumber: GBIM) */
@@ -155,13 +159,75 @@
     return html;
   }
 
+  /* ---------------------------------------------------------------- tab 4: tentang (peta konsep, referensi, identitas) */
+  var KELOMPOK = [
+    { j: 'Dasar', t: 'Kenali wawancara dan budaya kerja Jepang', bab: [1, 2] },
+    { j: 'Saat wawancara', t: 'Masuk, memperkenalkan diri, dan menjawab', bab: [3, 4, 5] },
+    { j: 'Penutup', t: 'Mengakhiri wawancara dengan baik', bab: [6] }
+  ];
+  /* rujukan: sama dengan Daftar Pustaka laporan akhir (APA 7) */
+  var RUJUKAN = [
+    ['Rujukan materi', [
+      'Coto Academy. (2025). <i>A guide to self-introductions in Japanese job interviews</i>. https://cotoacademy.com/jikoshoukai-self-introduction-in-japanese/',
+      'Goji, T. (2018). Cross-cultural adaptation in the workplace by foreign employees who graduated from a Japanese university: Experiences and meanings of assimilation and differentiation. <i>Multicultural Relations, 15</i>, 19–34. https://www.jstage.jst.go.jp/article/jsmrejournal/15/0/15_19/_article/-char/en',
+      'Immigration Services Agency of Japan. (2025). <span class="jp">外国人材の受入れ・共生のための総合的対応策（令和7年度改訂）</span> [Comprehensive measures for acceptance and coexistence with foreign nationals, FY2025 revision]. https://www.moj.go.jp/isa/support/coexistence/04_00094.html',
+      'Japan External Trade Organization. (2019). <i>FY2018 JETRO survey on business conditions of Japanese companies overseas</i> (Bagian 6: Utilization of foreign personnel). https://www.jetro.go.jp/ext_images/en/reports/survey/pdf/jafirms2018.pdf',
+      'Japan External Trade Organization. (t.t.). <i>Communicating with Japanese in business</i>. https://www.jetro.go.jp/ext_images/canada/pdfs/communicationwithjapanese.pdf',
+      'Kompas.com. (2026, 25 Juni). Sulit dapat kerja di Indonesia, anak muda serbu lowongan ke Jepang hingga Korea. https://megapolitan.kompas.com/read/2026/06/25/05545901/sulit-dapat-kerja-di-indonesia-anak-muda-serbu-lowongan-ke-jepang-hingga',
+      'Ministry of Health, Labour and Welfare. (2024). <span class="jp">外国人従業員とのコミュニケーションのコツ（コミュコツ）</span> [Tips for communication with foreign employees]. https://www.mhlw.go.jp/stf/newpage_37835.html',
+      'Ministry of Health, Labour and Welfare. (2026). <span class="jp">令和7年外国人雇用実態調査の結果を公表します</span> [2025 survey on employment situation of foreign workers]. https://www.mhlw.go.jp/stf/newpage_75722.html',
+      'Muryati, S., Astuti, B. S., Trismanto, T., Pramandhani, V. A., &amp; Cahyani, S. W. D. (2026). Adaptasi komunikasi dan penggunaan bahasa Jepang di tempat kerja: Studi pengalaman mahasiswa magang Indonesia di Jepang. <i>KIRYOKU, 10</i>(1), 132–145. https://ejournal.undip.ac.id/index.php/kiryoku/article/view/78554',
+      'Nurjaleka, L., Diner, L., Rosliyah, Y., &amp; Karyati, A. (2026). Workplace immersion and intercultural learning: Indonesian Japanese language learners in internship programs in Japan. <i>International Journal of Applied Linguistics</i>. https://doi.org/10.1111/ijal.70351',
+      'Ohayo Jepang Kompas.com. (2024). Cerita orang Indonesia wawancara kerja di Jepang, tak fasih bahasa Jepang tapi tetap lolos. https://ohayojepang.kompas.com/read/4784/cerita-orang-indonesia-wawancara-kerja-di-jepang-tak-fasih-bahasa-jepang-tapi-tetap-lolos',
+      'Wuri. (2023). <i>How to introduce yourself (jikoshokai) in Japanese job interview</i>. https://123-wuri.com/jikoshikai/'
+    ]],
+    ['Rujukan pengembangan media', [
+      'Hannafin, M. J., &amp; Peck, K. L. (1988). <i>The design, development, and evaluation of instructional software</i>. Macmillan.',
+      'Imbar, K., Ariani, D., Widyaningrum, R., &amp; Syahyani, R. (2021). Ragam storyboard untuk produksi media pembelajaran. <i>Jurnal Pembelajaran Inovatif, 4</i>(1), 108–120. https://doi.org/10.21009/JPI.041.14'
+    ]]
+  ];
+  var TIM = [['Ali Furqon Noerizky', '1101624053'], ['Iyan Fahreza Alifianto', '1101624021'], ['Siti Tumamah', '1101624003']];
+  function tentang(c) {
+    var esc = c.esc;
+    function tautan(r) { return r.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); }
+    /* peta konsep */
+    var html = '<h3 class="pd-h">Peta konsep</h3><div class="pk">' +
+      '<div class="pk-akar"><span class="jp">面接</span><b>Mensetsu</b><small>Wawancara kerja berbahasa Jepang untuk peserta LPK tingkat N4</small></div>' +
+      '<div class="pk-cabang">' + KELOMPOK.map(function (g) {
+        return '<div class="pk-g"><div class="pk-gh"><b>' + esc(g.j) + '</b><span>' + esc(g.t) + '</span></div><div class="pk-bab">' + g.bab.map(function (n) {
+          var b = c.bab[n - 1];
+          return '<div class="pk-b" style="--c:' + b.col + '"><div class="pk-bh"><span class="pk-sm" aria-hidden="true">' + c.sampulMini(b.kj, b.col) + '</span>' +
+            '<span><small>' + esc(b.label) + '</small><b>' + esc(b.title) + '</b></span></div><ul>' + b.lessons.map(function (l) {
+              return '<li>' + esc(l) + '</li>';
+            }).join('') + '</ul></div>';
+        }).join('') + '</div></div>';
+      }).join('') + '</div>' +
+      '<div class="pk-ujung"><span>Semua tahap digabung</span><div class="pk-u" style="--c:#0E2A47"><span class="jp">模擬面接</span><b>Simulasi Mensetsu</b><small>13 momen wawancara utuh</small></div>' +
+      '<span class="pk-ar" aria-hidden="true">' + c.ic('next') + '</span><div class="pk-u" style="--c:#7E3420"><span class="jp">修了</span><b>Post-test dan Rapor Kesiapan</b><small>Nilai minimal lulus 75</small></div></div></div>';
+    /* referensi */
+    html += '<h3 class="pd-h">Referensi</h3><div class="pd-ref">' + RUJUKAN.map(function (g) {
+      return '<div class="pd-ref-g"><b>' + esc(g[0]) + '</b><ol>' + g[1].map(function (r) { return '<li>' + tautan(r) + '</li>'; }).join('') + '</ol></div>';
+    }).join('') + '</div>';
+    /* identitas pengembang */
+    html += '<h3 class="pd-h">Identitas pengembang</h3><div class="pd-id">' +
+      '<div class="pd-id-k"><span class="pd-id-lab">Dikembangkan oleh</span><b>Kelompok 2 · Kelas TP A 2024</b><ul>' + TIM.map(function (t) {
+        return '<li><span>' + esc(t[0]) + '</span><em>' + esc(t[1]) + '</em></li>';
+      }).join('') + '</ul></div>' +
+      '<div class="pd-id-k"><span class="pd-id-lab">Dosen pengampu</span><b>Kunto Imbar Nursetyo, S.Pd., M.Pd.</b>' +
+      '<span class="pd-id-lab">Mata kuliah</span><p>Pengembangan Multimedia Pembelajaran</p>' +
+      '<span class="pd-id-lab">Institusi</span><p>Program Studi S1 Teknologi Pendidikan, Fakultas Ilmu Pendidikan, Universitas Negeri Jakarta, 2026</p></div>' +
+      '<div class="pd-id-k"><span class="pd-id-lab">Model pengembangan</span><p>Hannafin dan Peck: analisis kebutuhan, desain, pengembangan dan implementasi, serta evaluasi dan revisi</p>' +
+      '<span class="pd-id-lab">Sasaran</span><p>Peserta LPK tingkat N4 yang bersiap wawancara kerja berbahasa Jepang</p></div></div>';
+    return html;
+  }
+
   /* ---------------------------------------------------------------- pasang */
   function mount(el, c, tab) {
     var esc = c.esc, aktif = TAB.some(function (t) { return t.k === tab; }) ? tab : 'tujuan', S = c.S;
     var kesBab = c.kesBab();
     el.innerHTML =
       '<section class="pd-hero"><img class="pd-navi" src="' + c.navi('pose_menunjuk') + '" alt="">' +
-        '<div class="pd-hero-t"><h2 class="slide-h">Panduan Mensetsu Navi</h2><p>Semua yang perlu kamu tahu untuk belajar di sini: tujuan dan waktu belajar, alur belajar, arti tombol dan tanda, serta cara menyelesaikan setiap aktivitas.</p>' +
+        '<div class="pd-hero-t"><h2 class="slide-h">Panduan Mensetsu Navi</h2><p>Semua yang perlu kamu tahu untuk belajar di sini: tujuan dan waktu belajar, alur belajar, arti tombol dan tanda, cara menyelesaikan setiap aktivitas, serta peta konsep, referensi, dan identitas pengembang.</p>' +
         '<div class="pd-tur"><button type="button" class="btn soft" data-tur="rak">' + c.ic('play') + 'Ulangi tur rak bab</button>' +
         '<button type="button" class="btn soft" data-tur="bab"' + (kesBab ? '' : ' disabled title="Terbuka setelah pre-test"') + '>' + c.ic('play') + 'Ulangi tur layar materi</button></div></div></section>' +
       '<div class="pd-tabs" role="tablist" aria-label="Bagian panduan">' + TAB.map(function (t) {
@@ -169,7 +235,7 @@
       }).join('') + '</div>' +
       TAB.map(function (t) {
         return '<section class="pd-panel" role="tabpanel" id="pdp-' + t.k + '" aria-labelledby="pdt-' + t.k + '"' + (t.k === aktif ? '' : ' hidden') + '>' +
-          (t.k === 'tujuan' ? tujuan(c) : t.k === 'alur' ? alur(c) : t.k === 'tombol' ? tombol(c) : aktivitas(c)) + '</section>';
+          (t.k === 'tujuan' ? tujuan(c) : t.k === 'alur' ? alur(c) : t.k === 'tombol' ? tombol(c) : t.k === 'tentang' ? tentang(c) : aktivitas(c)) + '</section>';
       }).join('');
     var tabs = el.querySelectorAll('.pd-tab');
     function pilih(k, fokus) {

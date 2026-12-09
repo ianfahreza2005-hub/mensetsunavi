@@ -202,6 +202,18 @@ harus rapi, menarik, nyaman, dan tidak membebani kognitif peserta.
      JP 3: simulasi ±15 + post-test dan rapor ±15 (±30). Durasi bab dibaca dari `dur` di data; pre-test ±8 sesuai petunjuk tes
      (10 soal), simulasi dan post-test dari GBIM. Ditulis sebagai contoh pembagian; urutan bab tetap bebas.
 
+## Panduan, tab Tentang (9 Des)
+Arahan dosen Pertemuan 11: Panduan memuat peta konsep, referensi, dan identitas pengembang. Dikerjakan sebagai tab kelima
+halaman Panduan (`#/panduan/tentang`, `js/panduan.js`):
+- **Peta konsep**: akar Mensetsu → tiga kelompok menurut urutan wawancara (Dasar: Bab 1–2; Saat wawancara: Bab 3–5;
+  Penutup: Bab 6) → tiap bab dengan pelajarannya (dibaca dari `lessons` di data) → Simulasi Mensetsu → Post-test dan Rapor.
+- **Referensi**: rujukan materi dan rujukan pengembangan media, APA 7, sama dengan Daftar Pustaka laporan akhir. Rujukan
+  "Mariana, Malihah, dan Sukmayadi (2026)" tidak dicantumkan karena sumbernya belum ditemukan (9 Des); tambahkan bila tim
+  menemukan sumber aslinya. Judul Goji (2018), JETRO (2019), dan JETRO (t.t.) disesuaikan dengan dokumen aslinya.
+- **Identitas pengembang**: Kelompok 2 Kelas TP A 2024 dengan **nama dan NIM tiga anggota** (keputusan pemilik repo, 9 Des;
+  pengecualian dari aturan privasi umum, hanya untuk identitas pengembang), dosen pengampu, mata kuliah, institusi, model
+  pengembangan, dan sasaran. Nama responden dan ahli media tetap tidak dicantumkan di produk atau repo.
+
 ## Kuis bab 10 soal (2 Des)
 Permintaan pemilik repo: setiap kuis bab ditambah 5 soal baru yang sesuai materi tim, jadi kuis berisi 10 soal.
 - Bank soal tiap bab 15 butir (Soal 1–10 lama + Soal 11–15 baru); setiap percobaan menampilkan 10 soal acak dengan jumlah per indikator

@@ -63,6 +63,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 - Gerak dikurangi secara bertingkat: geser/membesar/melayang/denyut dibuang, kemunculan isi menjadi pudar singkat, pindah slide menjadi pudar.
 
 ### Diperbaiki
+- Halaman Panduan dan tur sorot kini ikut tersimpan untuk mode offline: `js/panduan.js` dan `js/tur.js` sebelumnya belum masuk daftar precache, sehingga juga tidak ikut di pratinjau. `tools/build_sw.py` kini memeriksa bahwa setiap skrip dan gaya lokal yang dipanggil `index.html` dan `rak.html` ada di daftar precache.
 - Buku yang dikembalikan ke rak (tombol Tutup atau kembali dari bab) tidak lagi berdiri miring; kembali ke pose semula.
 - Kode slide di teks naskah (mis. "pakai ungkapan di B5-09" di B5-08) dan di latihan lisan/simulasi rekam ("dari B4-14") tidak lagi tampil ke peserta; diganti judul slidenya.
 - Tombol Lanjut tidak lagi kehilangan efek denyut (dua @keyframes bernama "denyut" saling menimpa).

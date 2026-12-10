@@ -370,9 +370,9 @@
   function fmtStem(t) { return window.MN_JP ? MN_JP.kutipan(esc(t), { tetap: true }) : esc(t); }
   function fmtOpsi(t) { return window.MN_JP ? MN_JP.tumpuk(esc(t), { tetap: true }) : esc(t); }
   function fmtTeks(h) { return window.MN_JP ? MN_JP.sebaris(h, { tetap: true }) : h; }   /* h sudah di-escape */
-  function layarSoal(o) {   /* o = { meta, dots, stem, pose, kanan, kosa, jalur } */
+  function layarSoal(o) {   /* o = { meta, dots, stem | stemHtml, sesudahStem, pose, kanan, kosa, jalur } */
     return '<div class="soal"><div class="soal-kol"><section class="soal-kiri"><div class="soal-meta">' + o.meta + '</div>' + (o.dots || '') +
-      '<p class="q-stem">' + fmtStem(o.stem) + '</p><img class="soal-navi" src="' + navi(o.pose || 'exp_berpikir') + '" alt=""></section>' + (o.kosa || '') + '</div>' +
+      '<p class="q-stem">' + (o.stemHtml || fmtStem(o.stem)) + '</p>' + (o.sesudahStem || '') + '<img class="soal-navi" src="' + navi(o.pose || 'exp_berpikir') + '" alt=""></section>' + (o.kosa || '') + '</div>' +
       '<section class="soal-kanan">' + o.kanan + '</section></div>' + (o.jalur || '');
   }
   /* "Kosakata di soal ini" (khusus kuis bab; tidak di pre/post-test agar penilaian tetap murni).
@@ -506,27 +506,87 @@
         var p = perBab[b], pct = Math.round(p[0] / p[1] * 100), cls = pct >= 80 ? 'ok' : pct >= 50 ? 'mid' : 'no';
         return '<div><span>Bab ' + b + ' · ' + esc(D.bab[b - 1].title) + '</span><span class="tag ' + cls + '">' + p[0] + '/' + p[1] + '</span></div>';
       }).join('');
-      return show('<div class="screen">' + topbar(base, 'Hasil', 1) + '<div class="body">' +
+      var salah = N - right;
+      show('<div class="screen' + (isPre ? '' : ' tes-hasil') + '">' + topbar(base, 'Hasil', 1) + '<div class="body">' +
         '<div class="duo"><div class="duo-l duo-skor"><div class="score-ring" style="--p:' + score + '%"><span>' + score + '</span></div>' +
         '<p class="treat" style="text-align:center">' + right + ' dari ' + N + ' soal benar' + (isPre ? '. Ini peta kemampuan awalmu, bukan nilai kelulusan.' : '.') + '</p>' +
-        naviSay(isPre ? 'PRE-21' : 'RAP-01', isPre ? 'Bagus! Bab dengan hasil terendah sebaiknya kamu pelajari lebih dulu. Semua bab sudah terbuka di rak.' : 'Post-test selesai. Ayo lihat rapor kesiapanmu!', 'pose_jempol') + '</div>' +
+        naviSay(isPre ? 'PRE-21' : 'RAP-01', isPre ? 'Bagus! Bab dengan hasil terendah sebaiknya kamu pelajari lebih dulu. Semua bab sudah terbuka di rak.'
+          : salah ? 'Post-test selesai. Baca pembahasan soal yang belum tepat di bawah, lalu lihat rapor kesiapanmu.' : 'Post-test selesai, semua soal tepat! Ayo lihat rapor kesiapanmu.', 'pose_jempol') + '</div>' +
         '<div class="duo-r"><div class="card"><b>' + (isPre ? 'Peta Kemampuan Awal' : 'Hasil per bab') + '</b><div class="row-list" style="margin-top:10px">' + rows + '</div></div></div></div>' +
+        /* pembahasan hanya di post-test: butir pre-test ada di post-test, jadi kuncinya tidak boleh terbuka lebih awal */
+        (isPre ? '' : pembahasanTes(Q, ans)) +
         '</div>' + bottombar(null, '', isPre ? '#/rak' : '#/rapor', isPre ? 'Ke rak bab' : 'Lihat rapor') + '</div>');
+      if (!isPre) ikatPembahasan(view);
+      return;
     }
     var q = Q[i - 1], sel = testAns[kind][i - 1];
-    var qb = D.bab[q.bab - 1];
+    var qb = D.bab[q.bab - 1], dg = kjDengar(q, false);
     show('<div class="screen wide layar-soal"' + (isPre ? '' : ' style="--c:#7E3420;--cl:#F4E4DE"') + '>' + topbar(base, 'Soal ' + i + ' dari ' + N, (i - 1) / N) +
       '<div class="body">' + layarSoal({
         meta: '<span class="soal-no">Soal <b>' + i + '</b> dari ' + N + '</span><span class="soal-bab">' + esc(base + ' · materi ' + qb.label + ' ' + qb.title) + '</span>',
-        dots: titikSoal(N, i - 1), stem: cleanStem(q.stem), pose: sel ? 'exp_senang' : 'exp_berpikir',
+        dots: titikSoal(N, i - 1), stem: cleanStem(q.stem), stemHtml: dg.dengar ? dg.tanya : '', sesudahStem: dg.dengar, pose: sel ? 'exp_senang' : 'exp_berpikir',
         kanan: '<p class="soal-arah">' + (sel ? 'Jawabanmu: <b>' + sel + '</b>. Kamu masih bisa menggantinya.' : 'Pilih satu jawaban <span class="kbd">A</span>–<span class="kbd">D</span>') + '</p><div class="opts">' +
           q.opts.map(function (o, k) { var L = 'ABCD'[k]; return '<button class="opt' + (sel === L ? ' sel' : '') + '" data-l="' + L + '"><span class="L">' + L + '</span><span class="opt-t">' + fmtOpsi(o) + '</span></button>'; }).join('') + '</div>',
         jalur: jalurTes(N, testAns[kind], i, root)
       }) + '</div>' + bottombar(i > 1 ? root + (i - 1) : root + '0', i + ' / ' + N, root + (i + 1), i === N ? 'Selesai' : 'Lanjut', !sel) + '</div>');
     bindSayJa(view);
+    ikatPutar(view);
     view.querySelectorAll('.opt').forEach(function (b) {
       b.addEventListener('click', function () { testAns[kind][i - 1] = b.dataset.l; scrTest(kind, i); });
     });
+  }
+
+  /* Pembahasan post-test: semua soal (saring "Yang belum tepat"), tiap soal bisa dibuka: kunci, jawabanmu, penjelasan,
+     transkrip soal dengar, dan tautan slide acuan. Kode slide di penjelasan naskah ("(B1-05, B1-06)") diganti tautan judul. */
+  function pembahasanTes(Q, ans) {
+    var salah = Q.filter(function (q, k) { return ans[k] !== q.key; }).length;
+    var item = Q.map(function (q, k) {
+      var ok = ans[k] === q.key, b = D.bab[q.bab - 1], dg = kjDengar(q, true);
+      var ringkas = String(q.stem).split(/\n?Transkrip/)[0].replace(/\s*\((Arti|Romaji)[^)]*(ditampilkan|menguji)[^)]*\)/g, '');
+      var exp = String(q.exp || '').replace(/\s*\((?:B\d-\d\d[^)]*)\)\s*$/, '');
+      var acuan = tautanAcuan((q.remed || []).join(' '));
+      return '<li class="bh-i ' + (ok ? 'ok' : 'no') + '" data-ok="' + (ok ? 1 : 0) + '"><details><summary>' +
+        '<span class="bh-no" aria-hidden="true">' + (ok ? ic('check') : '✕') + '</span>' +
+        '<span class="bh-ring"><small style="--bc:' + b.col + '">Soal ' + (k + 1) + ' · ' + esc(b.label) + '</small><span class="bh-ptg">' + esc(ringkas) + '</span></span>' +
+        '<span class="tag ' + (ok ? 'ok' : 'no') + '">' + (ok ? 'Tepat' : 'Belum tepat') + '</span><i class="bh-panah" aria-hidden="true"></i></summary>' +
+        '<div class="bh-isi"><p class="q-stem">' + dg.tanya + '</p>' + dg.dengar +
+        '<ul class="bh-opsi">' + q.opts.map(function (o, j) {
+          var L = 'ABCD'[j], kunci = L === q.key, pilih = L === ans[k];
+          return '<li class="' + (kunci ? 'bh-kunci' : pilih ? 'bh-salah' : '') + '"><span class="L">' + L + '</span><span class="opt-t">' + fmtOpsi(o) + '</span>' +
+            (kunci ? '<em>' + (pilih ? 'Jawabanmu · kunci' : 'Kunci') + '</em>' : pilih ? '<em>Jawabanmu</em>' : '') + '</li>';
+        }).join('') + '</ul>' +
+        (exp ? '<div class="bh-exp"><b>Pembahasan</b><p>' + fmtTeks(esc(exp)) + '</p></div>' : '') +
+        (acuan ? '<p class="bh-pel">' + ic('book') + '<span>Pelajari lagi: ' + acuan + '</span></p>' : '') +
+        '</div></details></li>';
+    }).join('');
+    return '<section class="card bh" aria-labelledby="bh-judul"><div class="bh-kepala"><div><h3 class="sec-h" id="bh-judul">Pembahasan soal</h3>' +
+      '<p class="mini">Klik soal untuk melihat kunci, jawabanmu, penjelasan, dan materi yang perlu dibaca lagi.</p></div>' +
+      '<div class="kv-chips" role="group" aria-label="Saring soal">' +
+        '<button class="kv-chip' + (salah ? ' on' : '') + '" data-f="salah" aria-pressed="' + !!salah + '"' + (salah ? '' : ' disabled') + '>Belum tepat (' + salah + ')</button>' +
+        '<button class="kv-chip' + (salah ? '' : ' on') + '" data-f="semua" aria-pressed="' + !salah + '">Semua (' + Q.length + ')</button></div></div>' +
+      (salah ? '' : '<p class="bh-bagus">Semua soal tepat. Pembahasan tetap bisa kamu baca untuk mengulang.</p>') +
+      '<ol class="bh-list' + (salah ? ' hanya-salah' : '') + '">' + item + '</ol></section>';
+  }
+  function ikatPembahasan(root) {
+    var bh = root.querySelector('.bh'); if (!bh) return;
+    var list = bh.querySelector('.bh-list');
+    bh.querySelectorAll('.kv-chip').forEach(function (c) {
+      c.addEventListener('click', function () {
+        bh.querySelectorAll('.kv-chip').forEach(function (x) { x.classList.toggle('on', x === c); x.setAttribute('aria-pressed', x === c); });
+        list.classList.toggle('hanya-salah', c.dataset.f === 'salah');
+      });
+    });
+    bindSayJa(bh);
+    ikatPutar(bh);
+  }
+  /* #/post/bahas: pembahasan post-test terakhir, dibuka lagi dari rapor */
+  function scrBahas() {
+    var S = ST.get();
+    if (!S.post || !S.post.ans || S.post.ans.length < D.pre.length) return go('#/post/0');
+    show('<div class="screen tes-hasil">' + topbar('Post-test', 'Pembahasan', 1) + '<div class="body">' +
+      '<p class="treat">Skor post-test terakhirmu <b>' + S.post.score + '</b>. Ulangi bacaan pada soal yang belum tepat sebelum latihan wawancara berikutnya.</p>' +
+      pembahasanTes(D.pre, S.post.ans) + '</div>' + bottombar(S.sim && S.sim.done ? '#/rapor' : '#/rak', '', null) + '</div>');
+    ikatPembahasan(view);
   }
 
   /* ------------------------------------------------------------ slide bab */
@@ -867,14 +927,18 @@
     if (pick != null) kjIkatLembar(n);
     if (window.requestIdleCallback) requestIdleCallback(siapBunyi, { timeout: 3000 }); else setTimeout(siapBunyi, 1500);
   }
+  function ikatPutar(root, catatan) {
+    root.querySelectorAll('.kj-putar').forEach(function (pt) {
+      pt.addEventListener('click', function () {
+        pt.classList.add('main');
+        if (!(window.MN_IX && MN_IX.sayJa(pt.dataset.t, 0.9, function () { pt.classList.remove('main'); }))) { pt.classList.remove('main'); toast('Suara Jepang belum tersedia di perangkat ini.' + (catatan ? ' ' + catatan : '')); }
+      });
+    });
+  }
   function kjIkat(n) {
     var papan = view.querySelector('.kj-papan'); if (!papan) return;
     bindSayJa(papan);
-    var pt = papan.querySelector('.kj-putar');
-    if (pt) pt.addEventListener('click', function () {
-      pt.classList.add('main');
-      if (!(window.MN_IX && MN_IX.sayJa(pt.dataset.t, 0.9, function () { pt.classList.remove('main'); }))) { pt.classList.remove('main'); toast('Suara Jepang belum tersedia di perangkat ini. Transkrip muncul setelah menjawab.'); }
-    });
+    ikatPutar(papan, 'Transkrip muncul setelah menjawab.');
     papan.querySelectorAll('.kj-o:not([disabled])').forEach(function (bt) { bt.addEventListener('click', function () { kjJawab(n, bt.dataset.l); }); });
   }
   function kjIkatLembar(n) {
@@ -1198,7 +1262,8 @@
           '<div class="rp-batang"><span>Pre-test</span><b style="--v:' + pre + '%"><i></i></b><em>' + pre + '</em></div>' +
           '<div class="rp-batang post"><span>Post-test</span><b style="--v:' + sk.post + '%"><i></i></b><em>' + sk.post + '</em></div>' +
           '<p class="rp-ng"><span class="tag ' + (ng >= 0.7 ? 'ok' : ng >= 0.3 ? 'mid' : 'no') + '">N-gain ' + ng + ' · ' + ngKat + '</span></p>' +
-          '<p class="mini">Dibandingkan pada ' + sk.n + ' butir yang sama dengan pre-test. Post-test lengkap: ' + S.post.score + ' (' + D.pre.length + ' soal).</p></section>' +
+          '<p class="mini">Dibandingkan pada ' + sk.n + ' butir yang sama dengan pre-test. Post-test lengkap: ' + S.post.score + ' (' + D.pre.length + ' soal).</p>' +
+          (S.post.ans ? '<a class="btn ghost rp-bahas" href="#/post/bahas">' + ic('book') + 'Lihat pembahasan post-test</a>' : '') + '</section>' +
         '<section class="card rp-kartu rp-lebar"><h3 class="sec-h">Jejak Simulasi · 13 momen</h3>' +
           '<div class="rp-jejak">' + jejak + '</div><p class="mini rp-leg"><span class="ok"></span>tepat <span class="mid"></span>kurang tepat <span class="no"></span>perlu dilatih · Trust Meter akhir <b>' + S.sim.trust + '</b></p>' +
           (latih.length ? '<h3 class="sec-h" style="margin-top:14px">Momen yang perlu dilatih</h3><div class="sm-list">' + latih.join('') + '</div>'
@@ -1373,7 +1438,7 @@
     switch (p[0]) {
       case 'mulai': return scrMulai();
       case 'pre': return scrTest('pre', +p[1] || 0);
-      case 'post': return ST.status(8) === 'locked' ? (toast('Post-test terbuka setelah Simulasi.'), go('#/rak')) : scrTest('post', +p[1] || 0);
+      case 'post': return ST.status(8) === 'locked' ? (toast('Post-test terbuka setelah Simulasi.'), go('#/rak')) : p[1] === 'bahas' ? scrBahas() : scrTest('post', +p[1] || 0);
       case 'bab': return scrBab(+p[1], +p[2] || 0);
       case 'kuis': return scrKuis(+p[1]);
       case 'sim': return scrSim(+p[1] || 0);

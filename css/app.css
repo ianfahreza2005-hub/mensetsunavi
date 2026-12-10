@@ -3174,3 +3174,58 @@ html.gerak-rendah .ak-masuk { animation-duration: .15s; animation-name: akPudar;
 .pd-id-k ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .pd-id-k li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 10px; background: var(--ground); font-size: 14px; }
 .pd-id-k li em { font-style: normal; font-variant-numeric: tabular-nums; color: var(--ink2); }
+
+/* ---------- Pembahasan post-test (hasil post-test dan #/post/bahas) ---------- */
+.tes-hasil { --c: #7E3420; --cl: #F4E4DE; }
+.tes-hasil .body > .treat { margin-bottom: 12px; }
+.bh { margin-top: 16px; padding: 18px 20px; }
+.bh-kepala { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 12px; }
+.bh-kepala .sec-h { margin: 0 0 2px; }
+.bh-kepala .mini { margin: 0; }
+.bh .kv-chip:disabled { opacity: .45; cursor: default; }
+.bh-bagus { margin: 0 0 10px; padding: 10px 14px; border-radius: 12px; background: var(--goodL); color: var(--good); font-weight: 700; font-size: 14px; }
+.bh-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.bh-list.hanya-salah .bh-i[data-ok="1"] { display: none; }
+.bh-i details { border: 1.5px solid var(--line); border-left: 5px solid var(--good); border-radius: 14px; background: #fff; transition: box-shadow .2s var(--ease), border-color .2s var(--ease); }
+.bh-i.no details { border-left-color: var(--bad); }
+.bh-i details[open] { box-shadow: 0 6px 18px rgba(20, 23, 31, .08); }
+.bh-i summary { list-style: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 10px 14px; cursor: pointer; border-radius: 12px; }
+.bh-i summary::-webkit-details-marker { display: none; }
+.bh-i summary:hover { background: var(--ground); }
+.bh-i summary:focus-visible { outline: 3px solid var(--c); outline-offset: 2px; }
+.bh-no { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--goodL); color: var(--good); font-weight: 800; font-size: 14px; }
+.bh-no svg { width: 16px; height: 16px; }
+.bh-i.no .bh-no { background: var(--badL); color: var(--bad); }
+.bh-ring { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bh-ring small { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--bc, var(--ink2)); }
+.bh-ptg { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; color: var(--ink); }
+.bh-panah { width: 10px; height: 10px; border-right: 2px solid var(--ink2); border-bottom: 2px solid var(--ink2); transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s var(--ease); }
+details[open] > summary .bh-panah { transform: rotate(-135deg) translate(-2px, -2px); }
+.bh-isi { padding: 4px 18px 16px 56px; display: flex; flex-direction: column; gap: 12px; }
+.bh-isi .q-stem { font-size: 16px; }
+.bh-isi .kj-dengar { margin-top: 0; --c: #7E3420; }
+details[open] > .bh-isi { animation: bhBuka .28s var(--ease) both; }
+@keyframes bhBuka { from { opacity: 0; transform: translateY(-4px); } }
+.bh-opsi { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bh-opsi li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 12px; font-size: 14px; line-height: 1.45; }
+.bh-opsi .L { flex: none; width: 26px; height: 26px; border-radius: 8px; background: var(--ground); display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+.bh-opsi .opt-t { flex: 1; min-width: 0; }
+.bh-opsi em { flex: none; align-self: center; font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.bh-opsi li.bh-kunci { border-color: var(--good); background: var(--goodL); }
+.bh-opsi li.bh-kunci .L { background: var(--good); color: #fff; }
+.bh-opsi li.bh-kunci em { color: var(--good); }
+.bh-opsi li.bh-salah { border-color: var(--bad); background: var(--badL); }
+.bh-opsi li.bh-salah .L { background: var(--bad); color: #fff; }
+.bh-opsi li.bh-salah em { color: var(--bad); }
+.bh-exp { padding: 10px 14px; border-radius: 12px; background: var(--cl); }
+.bh-exp b { display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--c); margin-bottom: 2px; }
+.bh-exp p { margin: 0; font-size: 14px; line-height: 1.55; }
+.bh-pel { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 14px; }
+.bh-pel svg { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--c); }
+.bh-pel a { font-weight: 700; color: var(--c); }
+.rp-bahas { margin-top: 10px; align-self: flex-start; }
+.gerak-kurang details[open] > .bh-isi { animation: none; }
+/* soal dengar di panel soal pre/post-test (panel berwarna): tombol putar terang */
+.soal-kiri .kj-dengar { margin: 0; position: relative; z-index: 1; }
+.soal-kiri .kj-putar { align-self: flex-start; background: #fff; color: var(--c); box-shadow: 0 4px 14px rgba(0, 0, 0, .18); }
+.soal-kiri .kj-putar svg { background: var(--cl); }
